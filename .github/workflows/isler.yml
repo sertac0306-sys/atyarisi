@@ -5,6 +5,7 @@ on:
     - cron: "0 7 * * *"      # 10:00 sabah: program + galop + kupon (galop istekleri yavaş olabilir)
     - cron: "5 9 * * *"      # 12:05 sabah (geç yayımlanan program için; kuponu olan şehir atlanır)
     - cron: "10 9-19 * * *"  # 12:10-22:10 saat başı: koşmaz / AGF tazeleme
+    - cron: "25,40,55 9-20 * * *"  # 12:25-23:55 her 15 dk: canlı sonuçlar (biten koşular, ganyan, kupon ayakları)
     - cron: "40 20 * * *"    # 23:40 sonuçlar + kupon değerlendirme
     - cron: "40 21 * * *"    # 00:40 dünün isabet özeti
   workflow_dispatch:
@@ -46,6 +47,7 @@ jobs:
           case "${{ github.event.schedule }}" in
             "0 7 * * *"|"5 9 * * *") echo "is=sabah" >> $GITHUB_OUTPUT ;;
             "10 9-19 * * *") echo "is=tazele" >> $GITHUB_OUTPUT ;;
+            "25,40,55 9-20 * * *") echo "is=canli" >> $GITHUB_OUTPUT ;;
             "40 20 * * *") echo "is=aksam" >> $GITHUB_OUTPUT ;;
             "40 21 * * *") echo "is=isabet-bildir" >> $GITHUB_OUTPUT ;;
             *) echo "is=${{ github.event.inputs.is }}" >> $GITHUB_OUTPUT ;;
@@ -55,6 +57,7 @@ jobs:
       - name: Çalıştır
         run: |
           python -m app.cli ${{ steps.is.outputs.is }} ${{ github.event.inputs.gun }}
+          if [ "${{ steps.is.outputs.is }}" = "tazele" ]; then python -m app.cli canli || true; fi
           if [ "${{ steps.is.outputs.is }}" = "aksam" ]; then SHEET_CSV_URL="${{ secrets.SHEET_CSV_URL }}" python -m app.cli karsilastir ${{ github.event.inputs.gun }} || true; fi
       - name: Kaydet
         if: always()

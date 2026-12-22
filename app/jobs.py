@@ -351,27 +351,29 @@ def evaluate(s, cp: Coupon) -> None:
             cp.payout_tl = round(p["amount"] * settings.rules()["genel"]["birim_tl"], 2) if cp.status == "Tuttu" else 0.0
 
 
-def aksam(day: dt.date | None = None, tjk: Tjk | None = None) -> None:
-    """Sonuçları çeker, motorun geçmiş verisine ekler ve kuponları değerlendirir."""
+def aksam(day: dt.date | None = None, tjk: Tjk | None = None, final: bool = True) -> None:
+    """Sonuçları çeker, motorun geçmiş verisine ekler ve kuponları değerlendirir.
+    final=False (canlı): yalnız biten koşuların sırası/ganyanı ve kupon ayakları güncellenir; geçmişe ekleme, bildirim yok."""
     init_db()
     day = day or now().date()
     tjk = tjk or Tjk()
-    with _log("aksam", day) as L, SessionLocal() as s:
+    with _log("aksam" if final else "canli", day) as L, SessionLocal() as s:
         cities = sorted({r.city for r in s.scalars(select(Race).where(Race.date == day))})
         yil, msgs = [], []
         for slug in cities:
             c = BY_SLUG[slug]
             ctext = tjk.results_csv(day, c)
             cday = csvparse.parse(ctext, "sonuc") if ctext else None
-            try:  # sayfa yalnız geç çıkış bilgisi için; alınamazsa sorun değil
-                html_res = {i["no"]: rows for i, rows in htmlparse.parse_results(tjk.results_html(day, c))}
-            except Exception as e:
-                log.warning("aksam %s sonuç sayfası: %s", slug, e)
-                html_res = {}
+            html_res = {}
+            if final:
+                try:  # sayfa yalnız geç çıkış bilgisi için; alınamazsa sorun değil
+                    html_res = {i["no"]: rows for i, rows in htmlparse.parse_results(tjk.results_html(day, c))}
+                except Exception as e:
+                    log.warning("aksam %s sonuç sayfası: %s", slug, e)
             yil_races = []
             for cr in (cday.races if cday else []):
                 race = get_race(s, day, slug, cr.no)
-                if race is None or not cr.runners:
+                if race is None or not cr.runners or not any(x.pos for x in cr.runners):
                     continue
                 by_no = {r.no: r for r in race.runners}
                 names = {r.name: r.no for r in race.runners}
@@ -388,7 +390,7 @@ def aksam(day: dt.date | None = None, tjk: Tjk | None = None) -> None:
                 race.finished = any(r.pos == 1 for r in race.runners)
                 yil_races.append(race)
             s.commit()
-            if yil_races:
+            if yil_races and final:
                 L_ = [f"#{day.isoformat()}|{slug}"]
                 for race in yil_races:
                     L_.append("|".join(["R", str(race.no), race.type, str(race.dist), race.surface, race.breed]))
@@ -406,6 +408,9 @@ def aksam(day: dt.date | None = None, tjk: Tjk | None = None) -> None:
                                 + (f" · {cp.detail.get('odeme_text')}" if cp.detail.get("odeme_text") else "")
                                 + ("\n" + "; ".join(lost) if lost else ""))
             s.commit()
+        if not final:
+            L.msg = "canlı sonuçlar güncellendi"
+            return
         added = eng.append_results("".join(yil)) if any(yil) else 0
         L.msg = f"{len(msgs)} kupon değerlendirildi, geçmişe {added} gün-şehir eklendi"
         if msgs:
@@ -461,3 +466,50 @@ def zenginlestir(day: dt.date | None = None, tjk: Tjk | None = None) -> None:
             _galops(tjk, day, prog, races, c)
             s.commit()
             annotate(s, day, slug)
+
+
+def canli(day: dt.date | None = None, tjk: Tjk | None = None) -> None:
+    """Gün içi: biten koşuların sonuçları, ganyanları ve kupon ayakları (15 dakikada bir)."""
+    aksam(day, tjk, final=False)
+
+
+def yeniden(day: dt.date | None, sehir: str, tjk: Tjk | None = None) -> list[int]:
+    """Sertaç'ın isteğiyle bir şehrin bugünkü kuponlarını güncel kurallarla yeniden kurar.
+    İlk ayağına 20 dakikadan az kalan altılıya dokunulmaz. Eski kupon silinmez, pasif olur (sürüm +1)."""
+    init_db()
+    day = day or now().date()
+    tjk = tjk or Tjk()
+    R = settings.rules()
+    c = BY_SLUG[sehir]
+    cr = R["sehirler"].get(sehir, {})
+    made = []
+    with _log("yeniden", day) as L, SessionLocal() as s:
+        try:
+            prog = htmlparse.parse_program(tjk.program_html(day, c, tries=2)); cday = None
+        except Exception as e:
+            log.warning("yeniden %s: %s", sehir, e)
+            cday = csvparse.parse(tjk.program_csv(day, c, fresh=True), "program")
+            prog = htmlparse.program_from_csv(cday, eng.horse_ids())
+        races = _store_program(s, day, c, prog, cday)
+        s.commit()
+        ap = _ap_and_puan(races)
+        work = settings.DATA_DIR / "work" / day.isoformat()
+        agf = prog.agf() if cr.get("agf_kullan", True) else None
+        out = eng.run_canli(day, sehir, prog.prog_txt(), ap, agf, prog.bilgi(), prog.pist, work)
+        for cp in s.scalars(select(Coupon).where(Coupon.date == day, Coupon.city == sehir,
+                                                 Coupon.active.is_(True), Coupon.status == "Bekliyor")).all():
+            if race_dt(day, cp.first_time) - now() < dt.timedelta(minutes=R["genel"]["dokunma_dk"]):
+                continue
+            k = eng.build_coupon(day, sehir, cr.get("motor", "build"), out, work / f"{sehir}_prog.txt", ap,
+                                 prog.bilgi(), list(range(cp.first_race, cp.first_race + 6)))
+            cp.active = False
+            new = Coupon(date=day, city=sehir, bet=cp.bet, first_race=cp.first_race, first_time=cp.first_time,
+                         legs=k["legs"], tek_race=k["tek"], komb=k["komb"],
+                         cost_tl=k["komb"] * R["genel"]["birim_tl"], cov=k["cov"],
+                         motor=f"{k['motor']} · {puan.VERSION}", shadow=cp.shadow, is_main=cp.is_main,
+                         version=cp.version + 1, notes=[f"Yeniden kuruldu {now():%H:%M} (en çok {R['genel'].get('max_tl')} TL)"] + k["notes"],
+                         detail=dict(cp.detail or {}, onceki=cp.legs, tekler=k.get("tekler")))
+            s.add(new); s.commit(); made.append(new.id)
+        annotate(s, day, sehir)
+        L.msg = f"{len(made)} kupon yeniden kuruldu"
+    return made
