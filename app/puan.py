@@ -55,9 +55,11 @@ def _f(x):
         return None
 
 
-def race_puan(runners: list[dict], day: dt.date | None = None, dist: int = 0, surface: str = "") -> dict[str, float]:
-    """runners: [{no, name, hp, kg, jockey, galop}] -> {no: puan}."""
+def race_puan(runners: list[dict], day: dt.date | None = None, dist: int = 0, surface: str = "",
+              city: str = "") -> dict[str, float]:
+    """runners: [{no, name, hp, kg, jockey, galop}] -> {no: puan}. Şehrin kendi ağırlıkları varsa onlar kullanılır."""
     M = _model(); K = M["K"]
+    W = (M.get("sehirler") or {}).get(city, {}).get("w") or M["w"]
     H, J = history()
     day = day or dt.date.today()
     hps = [_f(r.get("hp")) for r in runners if _f(r.get("hp")) is not None]
@@ -86,7 +88,7 @@ def race_puan(runners: list[dict], day: dt.date | None = None, dist: int = 0, su
                  jr=(sum(jl) + 0.9) / (len(jl) + 10) * 10,
                  s3=(sum(1 for e in same if e[1] and e[1] <= 3) + 0.6) / (len(same) + 2),
                  kg=((_f(r.get("kg")) or kgm) - kgm) / 2)
-        s = sum(M["w"][i] * (x[k] - M["mu"][i]) / M["sd"][i] for i, k in enumerate(K))
+        s = sum(W[i] * (x[k] - M["mu"][i]) / M["sd"][i] for i, k in enumerate(K))
         out[r["no"]] = round(max(1.0, min(200.0, 60 * math.exp(s / 1.3))), 1)
     return out
 

@@ -67,5 +67,7 @@
   0.15486,
   -0.17678
  ],
- "kosu": 517
+ "kosu": 517,
+ "sehirler": {},
+ "not": "sehirler boşsa her şehir genel ağırlıkları kullanır. 22.12 testi: 517 koşuda şehir ağırlıkları hiçbir şehirde genel formülü geçemedi."
 }
