@@ -10,11 +10,24 @@ from . import export, jobs
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 p = argparse.ArgumentParser()
-p.add_argument("is_", choices=["sabah", "tazele", "aksam", "isabet", "isabet-bildir", "export"])
+p.add_argument("is_", choices=["sabah", "tazele", "aksam", "isabet", "isabet-bildir", "export", "teshis"])
 p.add_argument("gun", nargs="?")
 p.add_argument("--sehir")
 a = p.parse_args()
 day = dt.date.fromisoformat(a.gun) if a.gun else None
+if a.is_ == "teshis":  # bu makineden tjk.org ve CDN'e erişim var mı
+    import requests
+    from .tjk.client import BASE, CDN
+    d = day or jobs.now().date()
+    for u in [f"{BASE}/TR/YarisSever/Info/Page/GunlukYarisProgrami",
+              f"{CDN}/{d:%Y}/{d.isoformat()}/CSV/GunlukYarisProgrami/{d:%d.%m.%Y}-Adana-GunlukYarisProgrami-TR.csv",
+              f"{CDN}/{d:%Y}/{d.isoformat()}/CSV/GunlukYarisProgrami/{d:%d.%m.%Y}-Antalya-GunlukYarisProgrami-TR.csv"]:
+        try:
+            r = requests.get(u, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
+            print(r.status_code, len(r.content), u)
+        except Exception as e:
+            print("HATA", e, u)
+    raise SystemExit(0)
 try:
     if a.is_ == "sabah":
         print(jobs.sabah(day, only=a.sehir.split(",") if a.sehir else None))

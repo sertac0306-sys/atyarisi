@@ -25,6 +25,10 @@ BASE = "https://www.tjk.org"
 CDN = "https://medya-cdn.tjk.org/raporftp/TJKPDF"
 
 
+class TjkBlocked(RuntimeError):
+    pass
+
+
 class Tjk:
     def __init__(self, min_gap_s: float | None = None, cdn_gap_s: float = 2.0):
         r = settings.rules()["genel"]
@@ -41,13 +45,15 @@ class Tjk:
             wait = self._last[kind] + gap - time.monotonic()
             if wait > 0:
                 time.sleep(wait)
-            for attempt in range(3):
+            for attempt in range(2):
                 r = self.s.get(url, timeout=60)
                 self._last[kind] = time.monotonic()
-                if r.status_code == 429:
-                    log.warning("tjk 429, %ss bekleniyor", 90 * (attempt + 1))
-                    time.sleep(90 * (attempt + 1))
-                    continue
+                if r.status_code in (403, 429):
+                    if attempt == 0:
+                        log.warning("tjk %s, 60 sn bekleniyor", r.status_code)
+                        time.sleep(60)
+                        continue
+                    raise TjkBlocked(f"{url.split('?')[0]} -> HTTP {r.status_code} (erişim engellendi ya da istek sınırı)")
                 return r
             return r
 

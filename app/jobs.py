@@ -113,7 +113,11 @@ def sabah(day: dt.date | None = None, tjk: Tjk | None = None, only: list[str] | 
     shadow = R["genel"].get("puan_motoru", "golge") != "canli"
     made = []
     with _log("sabah", day) as L:
-        cities = tjk.cities_on(day)
+        try:
+            cities = tjk.cities_on(day)
+        except Exception as e:  # erişim sorunu "yarış yok" sanılmasın
+            notify.send(f"Sabah işi çalışmadı {day:%d.%m}", f"tjk.org'a ulaşılamadı: {e}", priority="high")
+            raise
         msgs = []
         for c in cities:
             cr = R["sehirler"].get(c.slug, {})
