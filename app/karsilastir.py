@@ -76,6 +76,13 @@ def run(day: dt.date, text: str | None = None) -> int:
         except Exception as e:
             log.warning("sheet okunamadı (bağlantı paylaşımı açık mı?): %s", e)
             return 0
+    try:
+        import json
+        from .settings import ROOT
+        (ROOT / "docs" / "data" / "sheet_kuponlar.json").write_text(
+            json.dumps(sheet_history(text), ensure_ascii=False), encoding="utf-8")
+    except Exception as e:
+        log.warning("sheet geçmişi yazılamadı: %s", e)
     rows = [r for r in sheet_rows(text) if r["date"] == day.isoformat()]
     n = 0
     with SessionLocal() as s:
@@ -106,3 +113,41 @@ def run(day: dt.date, text: str | None = None) -> int:
             n += 1
         s.commit()
     return n
+
+
+def _num(x):
+    try:
+        return float(str(x).replace(".", "").replace(",", "."))
+    except ValueError:
+        return None
+
+
+def sheet_history(text: str) -> list[dict]:
+    """Sheetteki bütün kuponlar (aynı altılı için tek satır, _pick kuralıyla): uygulamadaki 'Tüm kuponlar' sekmesi için."""
+    G: dict = {}
+    for r in list(csv.reader(io.StringIO(text)))[1:]:
+        r = r + [""] * 19
+        if not re.match(r"\d{4}-\d{2}-\d{2}", r[0].strip()):
+            continue
+        G.setdefault((r[0].strip(), r[1], r[2]), []).append(dict(
+            date=r[0].strip(), city=r[1], bet=r[2], raw=r[3:9], komb=r[9], cost=r[10], status=r[11], m=r[12], n=r[13],
+            kuran=r[14], not_=r[15], seri=r[17]))
+    out = []
+    for rows in G.values():
+        p = _pick(rows)
+        st = p["status"] if p["status"] in ("Tuttu", "Yattı") else ("Bekliyor" if "Bekl" in p["status"] else p["status"])
+        legs = [leg_horses(c) for c in p["raw"]]
+        lr = {}
+        if st in ("Tuttu", "Yattı"):
+            for i, c in enumerate(p["raw"]):
+                ek = "eküri" in c and "✓" in c
+                lr[str(i + 1)] = {"won": ("(1)" in c) or ek or (st == "Tuttu" and "kazandı" not in c)}
+        m = re.match(r"\s*(\d)/(\d)", p["m"])
+        hits = int(m.group(1)) if m else (sum(x["won"] for x in lr.values()) if lr else None)
+        pm = re.match(r"\s*([\d.,]+)", p["n"])
+        out.append(dict(date=p["date"], city=_k(p["city"]).replace(" ", ""), bet=p["bet"],
+                        legs={str(i + 1): l for i, l in enumerate(legs)}, tekler=[i + 1 for i, l in enumerate(legs) if len(l) == 1],
+                        komb=_num(p["komb"]), cost_tl=_num(p["cost"]), status=st, hits=hits,
+                        payout_tl=(_num(pm.group(1)) if st == "Tuttu" and pm else 0), leg_results=lr,
+                        is_main="Ana" in p["seri"], kaynak="sheet"))
+    return out
