@@ -53,7 +53,12 @@ function kuponlar(){const m=$('#m');
     return `<div class="card"><div class="top"><span class="city">${cn(c.city)} · ${c.bet}</span>
       <span>${c.is_main?'<span class="badge main">Ana kupon</span> ':''}${c.shadow?'<span class="badge">Gölge</span>':''}</span></div>
       <div class="meta">İlk ayak ${c.first_time} · ${c.komb} komb. · ${c.cost_tl.toLocaleString('tr-TR')} TL · tahmini isabet ${pct(c.cov)} · ${st}${c.payout_tl?' · '+c.payout_tl.toLocaleString('tr-TR')+' TL':''}</div>
-      <div class="legs">${legs}</div>${c.notes&&c.notes.length?`<div class="meta">${c.notes.join(' · ')}</div>`:''}</div>`}).join('')}
+      <div class="legs">${legs}</div>${sh(c)}${c.notes&&c.notes.length?`<div class="meta">${c.notes.join(' · ')}</div>`:''}</div>`}).join('')}
+function sh(c){const x=c.sheet;if(!x)return'';
+  const legs=Object.entries(x.legs).map(([k,v])=>{const w=x.sonuc[k];const same=v.slice().sort().join()===(c.legs[k]||[]).slice().sort().join();
+    return `<div class="leg ${+k===x.tek?'tek':''} ${w===true?'won':w===false?'lost':''}" style="${same?'opacity:.55':''}"><b>${k}. koşu</b><span>${v.join(' ')}</span>${+k===x.tek?'<i>TEK</i>':''}</div>`}).join('');
+  const sk=x.hits==null?'':` · Sheet ${x.hits}/6, backend ${c.hits??'–'}/6`;
+  return `<div class="meta">Sheetteki kupon (Claude) · aynı ayak ${x.ayni_ayak}/6${x.ayni_tek?' · aynı tek':' · farklı tek'}${sk}</div><div class="legs">${legs}</div>`}
 function git(c,no){tab='p';city=c;draw();setTimeout(()=>{const e=document.getElementById('r-'+c+'-'+no);e&&e.scrollIntoView({behavior:'smooth',block:'start'})},50)}
 function program(){const m=$('#m');const keys=Object.keys(G.kosular||{});
   if(!keys.length){m.innerHTML='<p class="empty">Bu gün için program yok.</p>';return}

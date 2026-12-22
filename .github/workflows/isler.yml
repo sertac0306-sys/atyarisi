@@ -53,7 +53,9 @@ jobs:
       - name: Motor geçmişini kur
         run: cd engine && python build.py
       - name: Çalıştır
-        run: python -m app.cli ${{ steps.is.outputs.is }} ${{ github.event.inputs.gun }}
+        run: |
+          python -m app.cli ${{ steps.is.outputs.is }} ${{ github.event.inputs.gun }}
+          if [ "${{ steps.is.outputs.is }}" = "aksam" ]; then SHEET_CSV_URL="${{ secrets.SHEET_CSV_URL }}" python -m app.cli karsilastir ${{ github.event.inputs.gun }} || true; fi
       - name: Kaydet
         if: always()
         run: |

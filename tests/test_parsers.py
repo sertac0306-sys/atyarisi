@@ -89,3 +89,13 @@ def test_puan_v1():
           dict(no="2", name="YOK BOYLE AT", hp="30", kg="59", jockey="X", galop=None)]
     p = puan.race_puan(rs, dt.date(2026, 12, 22), 1300, "Kum")
     assert set(p) == {"1", "2"} and p["1"] > p["2"] and all(1 <= v <= 200 for v in p.values())
+
+
+def test_karsilastir_ayak():
+    from app.karsilastir import leg_horses, sheet_rows
+    assert leg_horses("'8-1-6-11") == ["8", "1", "6", "11"]
+    assert leg_horses("9 (3) - 7 (4) - 1 (1) - 10 (9)") == ["9", "7", "1", "10"]
+    assert leg_horses("5 (3)   6 kazandı") == ["5"]
+    assert leg_horses("7 (4, eküri: 4 birinci ✓) - 3 (9) - 8 (12)") == ["7", "3", "8"]
+    rows = sheet_rows('Tarih,Şehir,Bahis,A1,A2,A3,A4,A5,A6\n2026-12-22,Adana,1. altılı,8-3-4,1,8-1-6-11,3-14-8,9-2,10-7-5-9,288,360,Bekliyor,,,Claude,Not,G,Deneme\n')
+    assert rows[0]["city"] == "adana" and rows[0]["legs"][1] == ["1"]
