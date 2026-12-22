@@ -65,3 +65,18 @@ def test_galop_html():
     import datetime as dt
     s = galop.summarize(g["3"], "A", dt.date(2026, 12, 22))
     assert s["s400"] == 27.4 and s["mesafe"] == 600 and s["gun"] == 2 and 50 <= s["puan"] <= 95
+
+
+def test_beygir_galop():
+    from app.tjk import beygir
+    from app import galop
+    import datetime as dt
+    g = beygir.parse((F / "beygir_galop.html").read_text(encoding="utf-8"))
+    a = g["ADANA"]["1"]["1"]
+    assert len(a) == 2 and a[0]["sureler"] == {"400": "0.30.00", "600": "0.45.90"} and a[0]["caba"] == "ÇR" and a[0]["hip"] == "Adana"
+    m = galop.summarize(g["ADANA"]["1"]["5"], "A", dt.date(2026, 12, 22))
+    assert m["tarih"] == "20.12.2026" and m["s400"] == 29.5 and m["mesafe"] == 800 and m["sayi21"] == 2 and m["caba"] == "rahat"
+    assert 5 <= m["puan"] <= 95
+    old = galop.summarize(a, "A", dt.date(2026, 12, 22))
+    assert old["sayi21"] == 0 and old["puan"] < m["puan"]
+    assert beygir.key("Şanlıurfa") == "SANLIURFA" and beygir.key("İstanbul") == "ISTANBUL"

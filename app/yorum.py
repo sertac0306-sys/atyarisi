@@ -49,12 +49,14 @@ def yorum(r, race, rank: int, n: int, kupon: str) -> str:
         out.append(f"{r.kg} kg ile koşacak, jokeyi {kisi(r.jockey)}.")
     g = r.galop or {}
     if g.get("tarih"):
-        parca = f"Son galobu {g['tarih']} tarihinde {g.get('hip') or '?'} ({g.get('pist') or '?'})"
+        parca = f"Son galobu {g['tarih']} tarihinde {g.get('hip') or '?'}" + (f", {g['caba']}" if g.get("caba") else "")
         if g.get("mesafe") and g.get("sure"):
             parca += f", {g['mesafe']} m {tr(g['sure'], 2)} sn"
         if g.get("s400"):
             parca += f", son 400 m {tr(g['s400'], 2)} sn"
         parca += f" (galop puanı {g['puan']})." if g.get("puan") is not None else "."
+        if g.get("sayi21") is not None:
+            parca += f" Son 21 günde {g['sayi21']} galop yaptı."
         out.append(parca)
     else:
         out.append("Galop kaydı alınamadı.")

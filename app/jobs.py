@@ -95,27 +95,35 @@ def _program(tjk: Tjk, day: dt.date, c: City, cday: csvparse.CsvDay) -> htmlpars
         return p
 
 
-def _galops(tjk: Tjk, day: dt.date, prog: htmlparse.HtmlProgram, races: list[Race]) -> dict:
-    """Her koşu için tjk idman sayfası (koşu başına 1 istek). tjk.org GitHub sunucularına sık sık istek sınırı (429)
-    uyguladığı için her koşu 60 sn arayla 4 kez denenir; yine alınamayan koşu galopsuz kalır."""
+def _galops(tjk: Tjk, day: dt.date, prog: htmlparse.HtmlProgram | None, races: list[Race], city: City) -> dict:
+    """Galoplar önce beygir.com/galoplar sayfasından (tek istek, bütün şehirler); o şehir yoksa tjk idman sayfası."""
     from . import galop as G
+    from .tjk import beygir
+    src = getattr(tjk, "beygir_galop", None)
+    try:
+        allg = src() if src else beygir.parse(beygir.fetch())
+    except Exception as e:
+        log.warning("beygir.com galopları alınamadı: %s", e)
+        allg = {}
+    cg = allg.get(beygir.key(city.name), {})
     out = {}
-    byno = {r.no: r for r in races}
-    for hr in prog.races:
-        race = byno.get(int(hr.no))
-        hid = next((h.horse_id for h in hr.runners if h.horse_id), "")
-        if race is None or not hr.kod or not hid:
-            continue
-        try:
-            raw = htmlparse.parse_galop(tjk.galop_html(hr.kod, hid))
-        except Exception as e:
-            log.warning("galop alınamadı (%s R%s): %s", race.city, race.no, e)
+    hk = {int(h.no): h for h in (prog.races if prog else [])}
+    for race in races:
+        raw = cg.get(str(race.no))
+        if raw is None and race.no in hk and hk[race.no].kod:  # yedek: tjk idman sayfası (yalnız son idman)
+            hid = next((h.horse_id for h in hk[race.no].runners if h.horse_id), "")
+            try:
+                raw = {n: [g] for n, g in htmlparse.parse_galop(tjk.galop_html(hk[race.no].kod, hid, tries=1)).items()}
+            except Exception as e:
+                log.warning("galop alınamadı (%s R%s): %s", race.city, race.no, e)
+                raw = None
+        if not raw:
             continue
         d = {}
         for r in race.runners:
             if r.no in raw:
                 g = G.summarize(raw[r.no], race.breed, day)
-                r.galop, r.galop_puan = g, g["puan"]
+                r.galop, r.galop_puan = g, g.get("puan")
                 d[r.no] = g
         out[str(race.no)] = d
     return G.engine_file(out)
@@ -189,7 +197,7 @@ def sabah(day: dt.date | None = None, tjk: Tjk | None = None, only: list[str] | 
                 prog = _program(tjk, day, c, cday)
                 with SessionLocal() as s:
                     races = _store_program(s, day, c, prog, cday)
-                    gal = _galops(tjk, day, prog, races)
+                    gal = _galops(tjk, day, prog, races, c)
                     ap = _ap_and_puan(races)
                     work = settings.DATA_DIR / "work" / day.isoformat()
                     agf = prog.agf() if cr.get("agf_kullan", True) else None
@@ -445,9 +453,10 @@ def zenginlestir(day: dt.date | None = None, tjk: Tjk | None = None) -> None:
             c = BY_SLUG[slug]
             races = s.scalars(select(Race).where(Race.date == day, Race.city == slug)).all()
             try:
-                prog = htmlparse.parse_program(tjk.program_html(day, c, tries=2))
-                _galops(tjk, day, prog, races)
+                prog = htmlparse.parse_program(tjk.program_html(day, c, tries=1))
             except Exception as e:
                 log.warning("zenginlestir %s: %s", slug, e)
+                prog = None
+            _galops(tjk, day, prog, races, c)
             s.commit()
             annotate(s, day, slug)

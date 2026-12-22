@@ -62,7 +62,10 @@ class FakeTjk:
             parts.append("</tbody></table></div></div>")
         return "".join(parts) + "</body></html>"
 
-    def galop_html(self, kod, hid):
+    def beygir_galop(self):
+        return {}
+
+    def galop_html(self, kod, hid, tries=1):
         rows = [r for r in self.d["rows"] if r["c"] == self._city and r["k"] == str(kod)]
         heads = ["At No", "At Adı", "1000", "800", "600", "400", "200", "İ. Tarihi", "Pist", "İ. Türü", "İdman Hipodromu", "-"]
         h = "<table class='tablesorter'><thead><tr>" + "".join(f"<th>{x}</th>" for x in heads) + "</tr></thead><tbody>"
