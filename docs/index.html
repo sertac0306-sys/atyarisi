@@ -36,6 +36,7 @@ tr.h{cursor:pointer}tr.in td:first-child{box-shadow:inset 3px 0 var(--acc)}tr.in
 .w1{color:var(--ok);font-weight:700}.empty{color:var(--mut);text-align:center;padding:40px 0}
 .g{display:inline-block;min-width:24px;text-align:center;border-radius:6px;padding:0 4px;font-weight:600}.g.hi{background:var(--okbg);color:var(--ok)}.g.lo{background:var(--nobg);color:var(--no)}
 .sonuc{font-weight:600;color:inherit}
+td.m{color:var(--mut)}
 </style></head><body>
 <header><div class="row"><h1>Altılı <small class="meta" id="g"></small></h1><input type="date" id="d"></div>
 <nav><button id="t1" class="on">Kuponlar</button><button id="t2">Program</button><button id="t3">Tüm kuponlar</button></nav></header>
@@ -125,11 +126,11 @@ function program(){const m=$('#m');const keys=Object.keys(G.kosular||{});
   races.map(r=>{const kc=inCoupon(r.city,r.no);const tek=kc.some(x=>x.tek);const picks=new Set(kc.flatMap(x=>x.legs));const done=r.atlar.some(a=>a.sira);
     return `<div class="card" id="r-${r.city}-${r.no}"><div class="rh"><b>${r.no}. koşu · ${r.time}</b><span>${kc.length?(tek?'<span class="tek">TEK</span> ':'')+'<span class="badge">Kupon ayağı</span>':''}</span></div>
     <div class="meta">${r.type} · ${r.dist} m ${r.surface}${r.pist?' · Pist: '+r.pist:''}</div>${done?`<div class="meta sonuc">${r.atlar.filter(a=>a.sira&&a.sira<=4).sort((x,y)=>x.sira-y.sira).map(a=>`${a.sira}. ${a.no} ${a.ad}${a.sira===1&&a.ganyan?' (ganyan '+gny(a.ganyan)+')':''}`).join(' · ')}</div>`:''}
-    <table><tr><th>No</th><th>At</th><th class="n">Puan</th><th class="n">Şans</th><th class="n">Galop</th><th class="n">AGF</th>${done?'<th class="n">Sıra</th><th class="n">Gny</th>':''}</tr>
+    <table><tr><th>No</th><th>At</th><th class="n">Puan</th><th class="n">Şans</th><th class="n">Galop</th><th class="n">AGF</th>${done?'<th class="n">Sıra</th><th class="n">Gny</th>':'<th class="n" title="tjk muhtemel ganyan">Gny</th>'}</tr>
     ${r.atlar.map((a,i)=>{const gp=a.galop_puan;const gc=gp==null?'':gp>=60?'hi':gp<40?'lo':'';
       return `<tr class="h ${picks.has(a.no)?'in':''}" onclick="ac(this)"><td class="n">${a.no}</td><td><span class="ad ${a.kosmaz?'ks':''}">${a.ad.toLocaleLowerCase('tr').split(' ').map(cap).join(' ')}</span><span class="sub">${(a.jokey||'').replace(' AP',' (ap)')} · ${a.kilo} kg · HP ${a.hp||'-'}</span></td>
-      <td class="n">${a.puan==null?'':Math.round(a.puan)}</td><td class="n">${pct(a.p)}</td><td class="n">${gp==null?'–':`<span class="g ${gc}">${gp}</span>`}</td><td class="n">${a.agf==null?'':'%'+String(a.agf).replace('.',',')}</td>${done?`<td class="n ${a.sira===1?'w1':''}">${a.sira??''}</td><td class="n">${a.ganyan?gny(a.ganyan):''}</td>`:''}</tr>
-      <tr class="y" hidden><td colspan="${done?8:6}">${a.yorum||''}<div class="meta">${a.baba?'Baba '+a.baba+' · Anne '+a.anne+' · ':''}${a.yas||''}${a.antrenor?' · Antrenör '+a.antrenor:''}${a.son6?' · Son 6: '+a.son6:''}${a.derece?' · Derece '+a.derece:''}${a.ganyan?' · Ganyan '+gny(a.ganyan):''}</div></td></tr>`}).join('')}
+      <td class="n">${a.puan==null?'':Math.round(a.puan)}</td><td class="n">${pct(a.p)}</td><td class="n">${gp==null?'–':`<span class="g ${gc}">${gp}</span>`}</td><td class="n">${a.agf==null?'':'%'+String(a.agf).replace('.',',')}</td>${done?`<td class="n ${a.sira===1?'w1':''}">${a.sira??''}</td><td class="n">${a.ganyan?gny(a.ganyan):''}</td>`:`<td class="n m">${a.ganyan_m?gny(a.ganyan_m):''}</td>`}</tr>
+      <tr class="y" hidden><td colspan="${done?8:7}">${a.yorum||''}<div class="meta">${a.baba?'Baba '+a.baba+' · Anne '+a.anne+' · ':''}${a.yas||''}${a.antrenor?' · Antrenör '+a.antrenor:''}${a.son6?' · Son 6: '+a.son6:''}${a.derece?' · Derece '+a.derece:''}${a.ganyan?' · Ganyan '+gny(a.ganyan):''}</div></td></tr>`}).join('')}
     </table></div>`}).join('')}
 function ac(tr){const y=tr.nextElementSibling;y.hidden=!y.hidden}
 init();
