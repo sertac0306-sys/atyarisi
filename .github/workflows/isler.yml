@@ -1,5 +1,5 @@
 # Zamanlanmış işler (GitHub Actions, ücretsiz kota içinde). Saatler UTC'dir: Türkiye = UTC+3.
-name: isler
+name: isler 
 on:
   schedule:
     # Tek zamanlama: her 10 dakikada "oto" saate bakıp gerekeni yapar (sabah kupon, koşmaz/AGF, canlı sonuç, akşam).
