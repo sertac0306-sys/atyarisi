@@ -22,11 +22,13 @@ if a.is_ == "teshis":  # bu makineden tjk.org ve CDN'e erişim var mı
     for u in [f"{BASE}/TR/YarisSever/Info/Page/GunlukYarisProgrami",
               f"{CDN}/{d:%Y}/{d.isoformat()}/CSV/GunlukYarisProgrami/{d:%d.%m.%Y}-Adana-GunlukYarisProgrami-TR.csv",
               f"{CDN}/{d:%Y}/{d.isoformat()}/CSV/GunlukYarisProgrami/{d:%d.%m.%Y}-Antalya-GunlukYarisProgrami-TR.csv"]:
-        try:
-            r = requests.get(u, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
-            print(r.status_code, len(r.content), u)
-        except Exception as e:
-            print("HATA", e, u)
+        for ua in ("atyarisi-backend/0.1 (kisisel kullanim)", "python-requests"):
+            try:
+                r = requests.get(u, timeout=30, headers={"User-Agent": ua})
+                print(r.status_code, len(r.content), ua, u)
+            except Exception as e:
+                print("HATA", e, u)
+            import time; time.sleep(5)
     raise SystemExit(0)
 try:
     if a.is_ == "sabah":
