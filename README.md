@@ -18,9 +18,10 @@ gönderir. Claude'a ya da bir bilgisayara bağlı değildir. Maliyet: 0 TL.
 - Bildirim: isteğe bağlı (ntfy, Telegram veya Expo); ayarlanmazsa gönderilmez.
 - Kurallar: `config/rules.yaml` (birim fiyat, 20 dk kuralı, şehir motorları, İzmir'de AGF yok).
 
-## Önemli: puan-v0 ve gölge mod
-Eski düzende At Puanları'ndaki 0-200 puanı Claude yazıyordu. Burada formülle hesaplanıyor (`app/puan.py`:
-handikap puanı %55 + son 4 koşu formu %45). Bu bir model değişikliği olduğu için `rules.yaml` içinde
+## Önemli: puan-v1 ve gölge mod
+Eski düzende At Puanları'ndaki 0-200 puanı Claude yazıyordu. Burada formülle hesaplanıyor (`app/puan.py`, ağırlıklar
+`config/puan_v1.json`): 12.10–16.12 arasındaki 517 koşuya uydurulmuş koşu içi lojit. Zaman bloklu çapraz doğrulamada
+Claude'un puanıyla başa baş, biraz daha iyi (log-olabilirlik −1,969'a −2,008; favori %29,2'ye %26,7). Bu bir model değişikliği olduğu için `rules.yaml` içinde
 `puan_motoru: golge` ile başlar: kuponlar "GÖLGE" etiketiyle gelir. Eski sistemle bir süre karşılaştırıp onaylanınca
 `canli` yapılır. Bursa ve Şanlıurfa'da şehir modelinde puan ağırlığı zaten 0'dır.
 

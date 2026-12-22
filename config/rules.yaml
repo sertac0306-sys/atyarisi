@@ -7,7 +7,7 @@ genel:
   dokunma_dk: 20            # ilk ayağa bu kadar dakikadan az kalan altılı değiştirilmez
   kosmaz_kontrol_dk: 30     # gün içi koşmaz/AGF tazeleme aralığı
   tjk_istek_arasi_sn: 15    # tjk.org sayfa istekleri arası bekleme (CSV/CDN için 2 sn)
-  # Puan motoru: 'canli' kuponda kullanılır; 'golge' ise kupon kurulur, kaydedilir, bildirimi
+  # Puan motoru (app/puan.py, puan-v1): 'canli' kuponda kullanılır; 'golge' ise kupon kurulur, kaydedilir, bildirimi
   # "GÖLGE" etiketiyle gider. Sertaç onaylayana kadar golge.
   puan_motoru: golge
 

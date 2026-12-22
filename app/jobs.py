@@ -149,7 +149,8 @@ def annotate(s, day: dt.date, city: str) -> None:
 def _ap_and_puan(races: list[Race]) -> dict:
     ap = {}
     for race in races:
-        pu = puan.race_puan([dict(no=r.no, hp=r.hp, son6=r.son6, galop=r.galop_puan) for r in race.runners])
+        pu = puan.race_puan([dict(no=r.no, name=r.name, hp=r.hp, kg=r.kg, jockey=r.jockey, galop=r.galop_puan)
+                             for r in race.runners], race.date, race.dist, race.surface)
         for r in race.runners:
             r.puan = pu.get(r.no)
         ap[str(race.no)] = {r.no: dict(puan=r.puan, galop=None, stil=None) for r in race.runners}

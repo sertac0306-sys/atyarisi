@@ -80,3 +80,12 @@ def test_beygir_galop():
     old = galop.summarize(a, "A", dt.date(2026, 12, 22))
     assert old["sayi21"] == 0 and old["puan"] < m["puan"]
     assert beygir.key("Şanlıurfa") == "SANLIURFA" and beygir.key("İstanbul") == "ISTANBUL"
+
+
+def test_puan_v1():
+    from app import puan
+    import datetime as dt
+    rs = [dict(no="1", name="MEGA STAR", hp="90", kg="58,5", jockey="M.S.ÇELİK", galop=60),
+          dict(no="2", name="YOK BOYLE AT", hp="30", kg="59", jockey="X", galop=None)]
+    p = puan.race_puan(rs, dt.date(2026, 12, 22), 1300, "Kum")
+    assert set(p) == {"1", "2"} and p["1"] > p["2"] and all(1 <= v <= 200 for v in p.values())
