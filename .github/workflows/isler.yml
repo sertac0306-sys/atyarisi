@@ -59,7 +59,7 @@ jobs:
         run: |
           git config user.name "atyarisi-bot"
           git config user.email "atyarisi-bot@users.noreply.github.com"
-          git add data/atyarisi.db engine/yil.txt site/data || true
+          git add data/atyarisi.db engine/yil.txt docs/data || true
           git diff --cached --quiet && exit 0
           git commit -m "${{ steps.is.outputs.is }} $(TZ=Europe/Istanbul date +%F_%H:%M)"
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

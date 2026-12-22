@@ -13,9 +13,9 @@ gönderir. Claude'a ya da bir bilgisayara bağlı değildir. Maliyet: 0 TL.
 | 00:40 | `isabet-bildir` | Dünün ayak ve tek isabeti, şehir şehir. |
 
 - Çalıştırıcı: **GitHub Actions** (`.github/workflows/isler.yml`). Özel repo kotası ayda 2.000 dakika; tahmini kullanım ~1.000 dk.
-- Veri: `data/atyarisi.db` (SQLite) ve `site/data/*.json`, her işten sonra repoya yazılır.
-- Uygulama: `site/` (tek sayfa, telefonda "Ana ekrana ekle").
-- Bildirim: ntfy, Telegram veya Expo (hepsi ücretsiz).
+- Veri: `data/atyarisi.db` (SQLite) ve `docs/data/*.json`, her işten sonra repoya yazılır.
+- Uygulama: `docs/` (tek sayfa), GitHub Pages ile https://sertac0306-sys.github.io/atyarisi/ adresinde. Telefonda "Ana Ekrana Ekle".
+- Bildirim: isteğe bağlı (ntfy, Telegram veya Expo); ayarlanmazsa gönderilmez.
 - Kurallar: `config/rules.yaml` (birim fiyat, 20 dk kuralı, şehir motorları, İzmir'de AGF yok).
 
 ## Önemli: puan-v0 ve gölge mod
@@ -24,19 +24,12 @@ handikap puanı %55 + son 4 koşu formu %45). Bu bir model değişikliği olduğ
 `puan_motoru: golge` ile başlar: kuponlar "GÖLGE" etiketiyle gelir. Eski sistemle bir süre karşılaştırıp onaylanınca
 `canli` yapılır. Bursa ve Şanlıurfa'da şehir modelinde puan ağırlığı zaten 0'dır.
 
-## Kurulum (bir kez, ~15 dakika)
-1. GitHub'da **özel (private)** bir repo aç (ör. `atyarisi`) ve bu klasörü oraya gönder.
-2. Bildirim: telefona **ntfy** uygulamasını kur, uzun ve tahmin edilemez bir konu adına abone ol
-   (ör. `sertac-altili-7f3k9q`). Repo → Settings → Secrets and variables → Actions → `NTFY_URL` =
-   `https://ntfy.sh/sertac-altili-7f3k9q`. (İstersen Telegram için `TELEGRAM_TOKEN` ve `TELEGRAM_CHAT_ID`.)
-3. Repo → Actions → "isler" → **Run workflow** → `is: sabah`. Bitince bildirim gelmeli ve
-   `site/data/` altında bugünün dosyası oluşmalı.
-   - **tjk.org GitHub'dan erişimi engellerse** (403/zaman aşımı): Mac'te `bash scripts/mac_kur.sh`
-     çalıştır; aynı işler Mac açıkken launchd ile çalışır ve sonuçları repoya gönderir. GitHub'daki
-     zamanlamayı da `isler.yml`'deki `schedule` satırlarını silerek kapat.
-4. Uygulama: **Cloudflare Pages** (ücretsiz) → Create → Connect to Git → bu repo → Build command boş,
-   Output directory `site`. Her push'ta güncellenir. Sadece senin görmen için Cloudflare Zero Trust →
-   Access ile e-posta korumalı yap (50 kullanıcıya kadar ücretsiz).
+## Kurulum durumu
+- Repo: herkese açık, GitHub Actions açık (işler `.github/workflows/isler.yml`).
+- Uygulama: Settings → Pages → "Deploy from a branch" → `main` / `/docs`.
+- tjk.org sayfaları GitHub sunucularına sık sık 429 (istek sınırı) veriyor. Bu yüzden veri önce
+  medya-cdn.tjk.org'daki CSV dosyalarından alınır; sayfa alınamazsa eküri, koşmaz ve pist bilgisi o çalıştırmada eksik kalır.
+  Sorun büyürse aynı işler Mac'te `bash scripts/mac_kur.sh` ile çalıştırılabilir.
 
 ## Yerelde çalıştırma
 ```bash

@@ -1,6 +1,6 @@
 """Elle / GitHub Actions'tan çalıştırma:
 python -m app.cli <sabah|tazele|aksam|isabet|isabet-bildir|export> [YYYY-MM-DD] [--sehir izmir,bursa]
-Her işten sonra site/data dosyaları güncellenir."""
+Her işten sonra docs/data dosyaları güncellenir."""
 import argparse
 import datetime as dt
 import json

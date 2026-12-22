@@ -102,6 +102,6 @@ def run_job(job: str, day: dt.date | None = None, x_api_key: str = Header(defaul
     return {"basladi": job, "gun": (day or jobs.now().date()).isoformat()}
 
 
-# Uygulama: site/ klasörü (statik). Veri dosyaları her işten sonra app.export ile güncellenir.
-(settings.ROOT / "site" / "data").mkdir(parents=True, exist_ok=True)
-app.mount("/app", StaticFiles(directory=settings.ROOT / "site", html=True), name="site")
+# Uygulama: docs/ klasörü (statik). Veri dosyaları her işten sonra app.export ile güncellenir.
+(settings.ROOT / "docs" / "data").mkdir(parents=True, exist_ok=True)
+app.mount("/app", StaticFiles(directory=settings.ROOT / "docs", html=True), name="site")

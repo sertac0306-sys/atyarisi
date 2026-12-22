@@ -10,7 +10,7 @@ cat > ~/Library/LaunchAgents/com.atyarisi.$1.plist <<PL
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict><key>Label</key><string>com.atyarisi.$1</string>
 <key>ProgramArguments</key><array><string>/bin/bash</string><string>-lc</string>
-<string>cd "$DIR" && set -a && [ -f .env ] && . ./.env; set +a; .venv/bin/python -m app.cli $4 >> data/launchd.log 2>&1 && git add data site/data engine/yil.txt && git commit -qm "$4 mac" && git push -q || true</string></array>
+<string>cd "$DIR" && set -a && [ -f .env ] && . ./.env; set +a; .venv/bin/python -m app.cli $4 >> data/launchd.log 2>&1 && git add data docs/data engine/yil.txt && git commit -qm "$4 mac" && git push -q || true</string></array>
 <key>StartCalendarInterval</key>$2</dict></plist>
 PL
 launchctl unload ~/Library/LaunchAgents/com.atyarisi.$1.plist 2>/dev/null || true

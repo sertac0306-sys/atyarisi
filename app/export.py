@@ -1,4 +1,4 @@
-"""Veritabanını statik JSON dosyalarına döker (site/data). Sunucusuz kurulumda uygulama bu dosyaları okur.
+"""Veritabanını statik JSON dosyalarına döker (docs/data). Sunucusuz kurulumda uygulama bu dosyaları okur.
 Kullanım: python -m app.export [gün sayısı, varsayılan 14]"""
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from . import jobs, settings
 from .db import Coupon, Race, SessionLocal, init_db
 from .main_payload import coupon_dict, race_dict
 
-SITE = settings.ROOT / "site" / "data"
+SITE = settings.ROOT / "docs" / "data"
 
 
 def run(days: int = 14) -> None:
