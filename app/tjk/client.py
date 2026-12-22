@@ -76,6 +76,12 @@ class Tjk:
     def results_html(self, day: dt.date, c: City) -> str:
         return self._page("GunlukYarisSonuclari", day, c, tries=1)
 
+    def galop_html(self, kosu_kodu: str, at_kodu: str) -> str:
+        url = f"{BASE}/TR/YarisSever/Info/idmanpisti/Kosu?KosuKodu={kosu_kodu}&Atkodu={at_kodu}"
+        r = self._get(url, "tjk", tries=1)
+        r.raise_for_status()
+        return r.text
+
     # --- CSV dosyaları ---
     def _csv(self, kind: str, day: dt.date, c: City) -> str | None:
         url = f"{CDN}/{day:%Y}/{day.isoformat()}/CSV/{kind}/{day:%d.%m.%Y}-{quote(c.name)}-{kind}-TR.csv"

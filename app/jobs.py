@@ -95,10 +95,52 @@ def _program(tjk: Tjk, day: dt.date, c: City, cday: csvparse.CsvDay) -> htmlpars
         return p
 
 
+def _galops(tjk: Tjk, day: dt.date, prog: htmlparse.HtmlProgram, races: list[Race]) -> dict:
+    """Her koşu için tjk idman sayfası (koşu başına 1 istek). İstek sınırına takılırsa kalanlar atlanır."""
+    from . import galop as G
+    out = {}
+    byno = {r.no: r for r in races}
+    for hr in prog.races:
+        race = byno.get(int(hr.no))
+        hid = next((h.horse_id for h in hr.runners if h.horse_id), "")
+        if race is None or not hr.kod or not hid:
+            continue
+        try:
+            raw = htmlparse.parse_galop(tjk.galop_html(hr.kod, hid))
+        except Exception as e:
+            log.warning("galop alınamadı (%s R%s): %s – kalan koşular atlanıyor", race.city, race.no, e)
+            break
+        d = {}
+        for r in race.runners:
+            if r.no in raw:
+                g = G.summarize(raw[r.no], race.breed, day)
+                r.galop, r.galop_puan = g, g["puan"]
+                d[r.no] = g
+        out[str(race.no)] = d
+    return G.engine_file(out)
+
+
+def annotate(s, day: dt.date, city: str) -> None:
+    """At yorumlarını yazar (kupon bilgisi dahil)."""
+    from .yorum import yorum
+    cps = s.scalars(select(Coupon).where(Coupon.date == day, Coupon.city == city, Coupon.active.is_(True))).all()
+    for race in s.scalars(select(Race).where(Race.date == day, Race.city == city)):
+        legs = [c for c in cps if str(race.no) in c.legs]
+        order = sorted([r for r in race.runners if not r.scratched], key=lambda r: -(r.p or 0))
+        rank = {r.no: i + 1 for i, r in enumerate(order)}
+        for r in race.runners:
+            k = ""
+            if legs:
+                ins = [c for c in legs if r.no in c.legs[str(race.no)]]
+                k = ("tek" if any(c.tek_race == race.no for c in ins) else "var") if ins else "yok"
+            r.yorum = yorum(r, race, rank.get(r.no, len(order)), len(order), k)
+    s.commit()
+
+
 def _ap_and_puan(races: list[Race]) -> dict:
     ap = {}
     for race in races:
-        pu = puan.race_puan([dict(no=r.no, hp=r.hp, son6=r.son6) for r in race.runners])
+        pu = puan.race_puan([dict(no=r.no, hp=r.hp, son6=r.son6, galop=r.galop_puan) for r in race.runners])
         for r in race.runners:
             r.puan = pu.get(r.no)
         ap[str(race.no)] = {r.no: dict(puan=r.puan, galop=None, stil=None) for r in race.runners}
@@ -146,10 +188,11 @@ def sabah(day: dt.date | None = None, tjk: Tjk | None = None, only: list[str] | 
                 prog = _program(tjk, day, c, cday)
                 with SessionLocal() as s:
                     races = _store_program(s, day, c, prog, cday)
+                    gal = _galops(tjk, day, prog, races)
                     ap = _ap_and_puan(races)
                     work = settings.DATA_DIR / "work" / day.isoformat()
                     agf = prog.agf() if cr.get("agf_kullan", True) else None
-                    out = eng.run_canli(day, c.slug, prog.prog_txt(), ap, agf, prog.bilgi(), prog.pist, work)
+                    out = eng.run_canli(day, c.slug, prog.prog_txt(), ap, agf, prog.bilgi(), prog.pist, work, gal)
                     for race in races:
                         K = {a["no"]: a for a in out["kosular"].get(str(race.no), {}).get("atlar", [])}
                         for r in race.runners:
@@ -176,6 +219,7 @@ def sabah(day: dt.date | None = None, tjk: Tjk | None = None, only: list[str] | 
                                     detail=dict(dikkat=k.get("dikkat"), bans=k.get("bans"), pist=prog.pist))
                         s.add(cp); s.commit(); made.append(cp.id)
                         msgs.append(notify.coupon_text(cp))
+                    annotate(s, day, c.slug)
             except Exception as e:
                 log.exception("sabah %s", c.slug)
                 msgs.append(f"{c.name}: HATA – {e}")
@@ -248,6 +292,7 @@ def tazele(day: dt.date | None = None, tjk: Tjk | None = None) -> None:
                              notes=[f"ÇIKAN AT {now():%H:%M}: {', '.join(hit)}"] + k["notes"],
                              detail=dict(cp.detail or {}, onceki=cp.legs))
                 s.add(new); s.commit()
+                annotate(s, day, slug)
                 notify.send(f"ÇIKAN AT – {c.name} {cp.bet}", f"{', '.join(hit)} koşmuyor; kupon yenilendi.\n\n"
                             + notify.coupon_text(new), priority="high")
 
@@ -387,3 +432,21 @@ def isabet_bildir(day: dt.date | None = None) -> None:
     a = sum(o["ayak"] for o in t.values()); w = sum(o["tut"] for o in t.values())
     lines.append(f"TÜMÜ: ayak {w}/{a} (%{100 * w / max(a, 1):.0f})")
     notify.send(f"İsabet {day:%d.%m}", "\n".join(lines), priority="low")
+
+
+def zenginlestir(day: dt.date | None = None, tjk: Tjk | None = None) -> None:
+    """Kuponlara dokunmadan galopları ve at yorumlarını (yeniden) yazar."""
+    init_db()
+    day = day or now().date()
+    tjk = tjk or Tjk()
+    with SessionLocal() as s:
+        for slug in sorted({r.city for r in s.scalars(select(Race).where(Race.date == day))}):
+            c = BY_SLUG[slug]
+            races = s.scalars(select(Race).where(Race.date == day, Race.city == slug)).all()
+            try:
+                prog = htmlparse.parse_program(tjk.program_html(day, c, tries=2))
+                _galops(tjk, day, prog, races)
+            except Exception as e:
+                log.warning("zenginlestir %s: %s", slug, e)
+            s.commit()
+            annotate(s, day, slug)

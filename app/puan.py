@@ -12,7 +12,7 @@ import re
 
 PLACE_PTS = {"1": 100, "2": 80, "3": 65, "4": 50, "5": 40, "6": 30, "7": 20, "8": 15, "9": 10, "0": 5}
 RECENT_W = [0.4, 0.3, 0.2, 0.1]
-VERSION = "puan-v0 (HP %55 + form %45, x1,5)"
+VERSION = "puan-v0.1 (HP %55 + form %45, x1,5; galop ağırlığı 0,75)"
 
 
 def form_score(son6: str) -> float | None:
@@ -26,7 +26,8 @@ def form_score(son6: str) -> float | None:
 
 
 def race_puan(runners: list[dict]) -> dict[str, float]:
-    """runners: [{no, hp, son6}] -> {no: puan 0-200}."""
+    """runners: [{no, hp, son6, galop}] -> {no: puan 0-200}.
+    Galop puanı varsa eski sistemdeki gibi: Δ = koşunun en yüksek puanı × (galop − 50) / 100 × 0,75."""
     hps = {}
     for r in runners:
         try:
@@ -42,5 +43,10 @@ def race_puan(runners: list[dict]) -> dict[str, float]:
             hs = 30.0
         fs = form_score(r.get("son6", ""))
         fs = 40.0 if fs is None else fs
-        out[r["no"]] = round(max(0.0, min(200.0, 1.5 * (0.55 * hs + 0.45 * fs))), 1)
-    return out
+        out[r["no"]] = 1.5 * (0.55 * hs + 0.45 * fs)
+    top = max(out.values(), default=0)
+    for r in runners:
+        g = r.get("galop")
+        if g is not None:
+            out[r["no"]] += top * (g - 50) / 100 * 0.75
+    return {k: round(max(0.0, min(200.0, v)), 1) for k, v in out.items()}

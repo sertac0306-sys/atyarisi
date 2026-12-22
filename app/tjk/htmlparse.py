@@ -54,6 +54,7 @@ class HtmlRace:
     breed: str
     runners: list[HtmlRunner] = field(default_factory=list)
     ekuri: list[list[str]] = field(default_factory=list)
+    kod: str = ""   # tjk koşu kodu (galop sayfası için)
 
 
 @dataclass
@@ -99,7 +100,8 @@ def parse_program(html: str) -> HtmlProgram:
         dm = DM_RE.search(rd)
         breed = "I" if "İngiliz" in rd else ("A" if "Arap" in rd else "")
         race = HtmlRace(no=m.group(1), time=m.group(2), type=m.group(3).strip(), dist=dm.group(1) if dm else "",
-                        surface=dm.group(2) if dm else "", breed=breed)
+                        surface=dm.group(2) if dm else "", breed=breed,
+                        kod=(re.search(r"(\d+)$", kd.get("id") or "") or [None, ""])[1])
         ek_el = kd.select_one("span.tablo-ekuri") or (all_ek[ki] if ki < len(all_ek) else None)
         ekn = re.findall(r"\((\d+)\)", _t(ek_el)) if ek_el is not None else []
         if len(ekn) > 1:
@@ -202,3 +204,28 @@ def program_from_csv(cday, hid_by_name: dict[str, str]) -> HtmlProgram:
                                            scratched=False, agf=x.agf, taki=x.taki))
         races.append(race)
     return HtmlProgram(pist="", races=races)
+
+
+def parse_galop(html: str) -> dict[str, dict]:
+    """tjk 'idmanpisti/Kosu' sayfası: koşudaki her atın son idmanı. {at no: {mesafeler, tarih, pist, tur, hip}}"""
+    soup = BeautifulSoup(html, "lxml")
+    t = soup.select_one("table.tablesorter") or soup.find("table")
+    if t is None:
+        return {}
+    heads = [_t(th) for th in t.select("thead th")]
+    out = {}
+    for tr in t.select("tbody tr"):
+        tds = [_t(td) for td in tr.find_all("td")]
+        if len(tds) < len(heads) - 1 or not tds[0].strip().isdigit():
+            continue
+        row = dict(zip(heads, tds))
+        times = {h: row[h] for h in heads if h.isdigit() and row.get(h)}
+        out[tds[0].strip()] = dict(sureler=times, tarih=row.get("İ. Tarihi", ""), pist=row.get("Pist", ""),
+                                   tur=row.get("İ. Türü", ""), hip=row.get("İdman Hipodromu", ""))
+    return out
+
+
+def sec(t: str) -> float | None:
+    """'0.45.90' -> 45.9, '1.01.50' -> 61.5"""
+    m = re.match(r"(\d+)\.(\d+)\.(\d+)$", (t or "").strip())
+    return int(m.group(1)) * 60 + int(m.group(2)) + int(m.group(3)) / 100 if m else None

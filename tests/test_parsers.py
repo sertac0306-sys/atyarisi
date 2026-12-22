@@ -51,3 +51,17 @@ def test_results_html_to_yil():
     y = htmlparse.yil_lines("2026-12-21", "bursa", res).splitlines()
     assert y[0] == "#2026-12-21|bursa" and y[1] == "R|1|Handikap 16 /H2|1800|Kum|I"
     assert y[2] == "CROWN JEWEL|3|1|3y d d|58|Y.GÖKÇE|D.ERGİN|1.57.61|1|Yarım Boy||61|555"
+
+
+def test_galop_html():
+    html = """<table class="tablesorter"><thead><tr><th>At No</th><th>At Adı</th><th>800</th><th>600</th><th>400</th><th>200</th>
+    <th>İ. <br>Tarihi</th><th>Pist </th><th>İ. <br>Türü</th><th>İdman <br>Hipodromu</th><th>-</th></tr></thead><tbody>
+    <tr><td><b> 3 </b></td><td><a> ROCKSTAR</a></td><td></td><td> 0.42.20 </td><td> 0.27.40 </td><td></td>
+    <td><span>20.12.2026</span></td><td> Kum<span> - </span> İç </td><td> Galop </td><td> Ankara </td><td>Detay</td></tr></tbody></table>"""
+    g = htmlparse.parse_galop(html)
+    assert g["3"]["sureler"] == {"600": "0.42.20", "400": "0.27.40"} and g["3"]["hip"] == "Ankara"
+    assert g["3"]["tarih"] == "20.12.2026" and g["3"]["tur"] == "Galop"
+    from app import galop
+    import datetime as dt
+    s = galop.summarize(g["3"], "A", dt.date(2026, 12, 22))
+    assert s["s400"] == 27.4 and s["mesafe"] == 600 and s["gun"] == 2 and 50 <= s["puan"] <= 95

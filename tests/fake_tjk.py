@@ -39,6 +39,7 @@ class FakeTjk:
         return dict(sorted(out.items()))
 
     def program_html(self, day, c, tries=3):
+        self._city = c.name
         parts = ['<html><body><div class="conditions-race"><span class="raceWeatherBrown"> Kum: Normal </span></div>']
         for k, info in self._races(c.name).items():
             tm, rest = info.split(" · ", 1)
@@ -60,6 +61,16 @@ class FakeTjk:
                     f'<td class="gunluk-GunlukYarisProgrami-AGFORAN">{agf}</td></tr>')
             parts.append("</tbody></table></div></div>")
         return "".join(parts) + "</body></html>"
+
+    def galop_html(self, kod, hid):
+        rows = [r for r in self.d["rows"] if r["c"] == self._city and r["k"] == str(kod)]
+        heads = ["At No", "At Adı", "1000", "800", "600", "400", "200", "İ. Tarihi", "Pist", "İ. Türü", "İdman Hipodromu", "-"]
+        h = "<table class='tablesorter'><thead><tr>" + "".join(f"<th>{x}</th>" for x in heads) + "</tr></thead><tbody>"
+        for i, r in enumerate(rows):
+            s400 = f"0.{25 + i % 4}.{(i * 37) % 100:02d}"
+            h += (f"<tr><td><b>{r['no']}</b></td><td><a>{r['at']}</a></td><td></td><td></td><td>0.40.10</td><td>{s400}</td><td></td>"
+                  f"<td><span>18.12.2026</span></td><td>Kum</td><td>Galop</td><td>{self._city}</td><td>Detay</td></tr>")
+        return "<html><body>" + h + "</tbody></table></body></html>"
 
     def program_csv(self, day, c, fresh=False):
         L = [f"{c.name};(1. Yarış Günü);{day:%d/%m/%Y}"]

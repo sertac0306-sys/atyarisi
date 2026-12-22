@@ -45,6 +45,8 @@ def test_e2e(env, monkeypatch):
         assert {c.city for c in cps} == {"adana", "antalya"}
         n = s.scalar(select(Runner).where(Runner.p.is_not(None)).limit(1))
         assert n is not None and n.puan is not None
+        g = s.scalar(select(Runner).where(Runner.galop_puan.is_not(None)).limit(1))
+        assert g is not None and g.galop["s400"] and "galop puanı" in g.yorum and "Model şansı" in g.yorum
     # tekrar çalıştırınca ikinci kupon kurulmaz
     assert jobs.sabah(day, tjk=fake) == []
     # gün içi: Adana 1. altılının kupondaki bir atı koşmuyor -> yeni sürüm

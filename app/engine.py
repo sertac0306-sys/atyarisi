@@ -19,7 +19,7 @@ from .settings import ENGINE_DIR
 
 
 def run_canli(day: dt.date, city: str, prog_txt: str, ap: dict, agf: dict | None, bilgi: dict, pist: str,
-              workdir: Path) -> dict:
+              workdir: Path, galop: dict | None = None) -> dict:
     workdir.mkdir(parents=True, exist_ok=True)
     f = {k: workdir / f"{city}_{k}" for k in ("prog.txt", "ap.json", "agf.json", "bilgi.json", "out.json")}
     f["prog.txt"].write_text(prog_txt, encoding="utf-8")
@@ -31,6 +31,10 @@ def run_canli(day: dt.date, city: str, prog_txt: str, ap: dict, agf: dict | None
            "--ap", str(f["ap.json"]), "--bilgi", str(f["bilgi.json"]), "--pist", pist_kisa, "--out", str(f["out.json"])]
     if agf:
         cmd += ["--agf", str(f["agf.json"])]
+    if galop:
+        gp = workdir / f"{city}_galop.json"
+        gp.write_text(json.dumps(galop, ensure_ascii=False), encoding="utf-8")
+        cmd += ["--galop", str(gp)]
     r = subprocess.run(cmd, cwd=ENGINE_DIR, capture_output=True, text=True, timeout=300)
     if r.returncode != 0:
         raise RuntimeError(f"canli.py hata ({city}): {r.stderr[-1500:]}")

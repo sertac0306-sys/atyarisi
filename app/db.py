@@ -65,6 +65,9 @@ class Runner(Base):
     p: Mapped[float | None] = mapped_column(Float, nullable=True)          # motor olasılığı
     q_tek: Mapped[float | None] = mapped_column(Float, nullable=True)
     notes: Mapped[list] = mapped_column(JSON, default=list)
+    galop: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    galop_puan: Mapped[float | None] = mapped_column(Float, nullable=True)
+    yorum: Mapped[str] = mapped_column(Text, default="")
     pos: Mapped[int | None] = mapped_column(Integer, nullable=True)        # bitiş sırası
     time: Mapped[str] = mapped_column(String(12), default="")
     ganyan: Mapped[float | None] = mapped_column(Float, nullable=True)
@@ -127,6 +130,16 @@ SessionLocal = sessionmaker(engine, expire_on_commit=False)
 
 def init_db():
     Base.metadata.create_all(engine)
+    # Basit göç: sonradan eklenen sütunlar (var olan veritabanında yoksa eklenir)
+    from sqlalchemy import inspect, text
+    ins = inspect(engine)
+    for table in Base.metadata.sorted_tables:
+        have = {c["name"] for c in ins.get_columns(table.name)}
+        for col in table.columns:
+            if col.name not in have:
+                typ = col.type.compile(engine.dialect)
+                with engine.begin() as cx:
+                    cx.execute(text(f'ALTER TABLE {table.name} ADD COLUMN {col.name} {typ}'))
 
 
 def get_race(s: Session, date: dt.date, city: str, no: int) -> Race | None:
