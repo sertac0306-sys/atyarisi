@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       is:
-        description: "sabah | tazele | aksam | isabet-bildir | export"
+        description: "sabah | tazele | aksam | isabet-bildir | export | teshis"
         required: true
         default: sabah
       gun:
