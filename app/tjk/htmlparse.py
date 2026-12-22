@@ -187,3 +187,18 @@ def yil_lines(date_iso: str, slug: str, results) -> str:
             lines.append("|".join([h.name, h.no, h.pos, h.age, h.kg, h.jockey, h.trainer, h.time, h.start, h.fark,
                                    h.late_start, h.hp, h.horse_id]))
     return "\n".join(lines) + "\n" if len(lines) > 1 else ""
+
+
+def program_from_csv(cday, hid_by_name: dict[str, str]) -> HtmlProgram:
+    """tjk.org sayfası alınamadığında program CSV'sinden aynı yapıyı kurar.
+    Eksikler: eküri, koşmaz ve pist bilgisi yok; at kimliği adla (motor geçmişinden) eşleştirilir."""
+    races = []
+    for r in cday.races:
+        race = HtmlRace(no=str(r.no), time=r.time, type=r.type, dist=str(r.dist or 0), surface=r.surface,
+                        breed=r.breed)
+        for x in r.runners:
+            race.runners.append(HtmlRunner(no=x.no, name=x.name, horse_id=hid_by_name.get(x.name, ""), age=x.age,
+                                           kg=x.kg, jockey=x.jockey, trainer=x.trainer, start=x.start, hp=x.hp,
+                                           scratched=False, agf=x.agf, taki=x.taki))
+        races.append(race)
+    return HtmlProgram(pist="", races=races)

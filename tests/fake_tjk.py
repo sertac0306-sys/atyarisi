@@ -38,7 +38,7 @@ class FakeTjk:
                 out[int(k)] = info
         return dict(sorted(out.items()))
 
-    def program_html(self, day, c):
+    def program_html(self, day, c, tries=3):
         parts = ['<html><body><div class="conditions-race"><span class="raceWeatherBrown"> Kum: Normal </span></div>']
         for k, info in self._races(c.name).items():
             tm, rest = info.split(" · ", 1)
@@ -61,7 +61,7 @@ class FakeTjk:
             parts.append("</tbody></table></div></div>")
         return "".join(parts) + "</body></html>"
 
-    def program_csv(self, day, c):
+    def program_csv(self, day, c, fresh=False):
         L = [f"{c.name};(1. Yarış Günü);{day:%d/%m/%Y}"]
         for k, info in self._races(c.name).items():
             tm, rest = info.split(" · ", 1)
@@ -104,4 +104,22 @@ class FakeTjk:
         return "".join(parts) + "</body></html>"
 
     def results_csv(self, day, c):
-        return None
+        L = [f"{c.name};(1. Yarış Günü);{day:%d/%m/%Y}"]
+        any_ = False
+        for k, info in self._races(c.name).items():
+            order = self.results.get((c.name, k))
+            if not order:
+                continue
+            any_ = True
+            tm, rest = info.split(" · ", 1)
+            dm = rest.split(" , ")[-2]
+            L.append(f"{k}. Kosu :   {tm};{rest.split(' , ')[0]}; x; {dm.split()[-2]}m; {dm.split()[-1]};;;;Rekor Derece :1.00.00")
+            L.append("At No;At İsmi;Yaş;Orijin(Baba);Orijin(Anne);Kilo;Jokey Adı;Sahip Adı;Antrenör Adı;St;AGF;H;Derece;Ganyan;Fark")
+            rows = {r["no"]: r for r in self.d["rows"] if r["c"] == c.name and r["k"] == str(k)}
+            for pos, no in enumerate(order, 1):
+                r = rows[no]
+                L.append(";".join([str(pos), (r["at"] + " " + r["taki"]).strip(), r["yas"], "S", "D", r["kg"], r["jok"],
+                                   r["sahip"], r["ant"], r["st"], "", r["hp"], "1:30.00", "2,00", ""]))
+            L.append(f"GANYAN({order[0]}) :2,00 TL")
+            L.append("")
+        return "\r\n".join(L) if any_ else None

@@ -88,3 +88,21 @@ def test_e2e(env, monkeypatch):
 def app_export():
     import app.export
     return app.export
+
+
+def test_sayfa_engellenirse_csv_yedegi(env, monkeypatch):
+    from tests.fake_tjk import FakeTjk
+    from app.tjk.client import TjkBlocked
+    jobs = env
+    monkeypatch.setattr(jobs, "now", lambda: dt.datetime(2026, 12, 22, 9, 0, tzinfo=jobs.TZ))
+    monkeypatch.setattr(jobs.notify, "send", lambda *a, **k: None)
+
+    class Engelli(FakeTjk):
+        def program_html(self, day, c, tries=3):
+            raise TjkBlocked("HTTP 429")
+
+        def results_html(self, day, c):
+            raise TjkBlocked("HTTP 429")
+
+    f = Engelli(F / "prog_20261222.json", starts={"Adana": [1]})
+    assert len(jobs.sabah(dt.date(2026, 12, 22), tjk=f)) == 1

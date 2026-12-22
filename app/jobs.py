@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime as dt
 import logging
+import re
 import traceback
 from zoneinfo import ZoneInfo
 
@@ -83,6 +84,17 @@ def _store_program(s, day: dt.date, c: City, prog: htmlparse.HtmlProgram, cday: 
     return out
 
 
+def _program(tjk: Tjk, day: dt.date, c: City, cday: csvparse.CsvDay) -> htmlparse.HtmlProgram:
+    """Önce tjk.org sayfası (eküri, koşmaz, pist, at kimliği); istek sınırına takılırsa CSV yedeği."""
+    try:
+        return htmlparse.parse_program(tjk.program_html(day, c))
+    except Exception as e:
+        log.warning("%s program sayfası alınamadı (%s); CSV ile devam", c.name, e)
+        p = htmlparse.program_from_csv(cday, eng.horse_ids())
+        p.pist = "bilinmiyor (CSV yedeği)"
+        return p
+
+
 def _ap_and_puan(races: list[Race]) -> dict:
     ap = {}
     for race in races:
@@ -127,9 +139,11 @@ def sabah(day: dt.date | None = None, tjk: Tjk | None = None, only: list[str] | 
                 if s0.scalar(select(Coupon.id).where(Coupon.date == day, Coupon.city == c.slug).limit(1)):
                     continue
             try:
-                prog = htmlparse.parse_program(tjk.program_html(day, c))
                 ctext = tjk.program_csv(day, c)
-                cday = csvparse.parse(ctext, "program") if ctext else None
+                if not ctext:
+                    continue
+                cday = csvparse.parse(ctext, "program")
+                prog = _program(tjk, day, c, cday)
                 with SessionLocal() as s:
                     races = _store_program(s, day, c, prog, cday)
                     ap = _ap_and_puan(races)
@@ -191,9 +205,18 @@ def tazele(day: dt.date | None = None, tjk: Tjk | None = None) -> None:
         cities = sorted({r.city for r in s.scalars(select(Race).where(Race.date == day, Race.finished.is_(False)))})
         for slug in cities:
             c = BY_SLUG[slug]
-            prog = htmlparse.parse_program(tjk.program_html(day, c))
+            try:
+                prog = htmlparse.parse_program(tjk.program_html(day, c, tries=2))
+                cday = None
+            except Exception as e:  # sayfa yoksa CSV'den yalnız AGF tazelenir (koşmaz bilgisi yok)
+                log.warning("tazele %s: %s", slug, e)
+                ctext = tjk.program_csv(day, c, fresh=True)
+                if not ctext:
+                    continue
+                cday = csvparse.parse(ctext, "program")
+                prog = htmlparse.program_from_csv(cday, eng.horse_ids())
             ts = dt.datetime.utcnow()
-            races = _store_program(s, day, c, prog, None)
+            races = _store_program(s, day, c, prog, cday)
             for race in races:
                 for r in race.runners:
                     s.add(AgfSnapshot(taken_at=ts, date=day, city=slug, race_no=race.no, no=r.no, agf=r.agf))
@@ -283,32 +306,41 @@ def aksam(day: dt.date | None = None, tjk: Tjk | None = None) -> None:
         yil, msgs = [], []
         for slug in cities:
             c = BY_SLUG[slug]
-            res = htmlparse.parse_results(tjk.results_html(day, c))
             ctext = tjk.results_csv(day, c)
             cday = csvparse.parse(ctext, "sonuc") if ctext else None
-            csv_r = {r.no: r for r in (cday.races if cday else [])}
-            for info, rows in res:
-                race = get_race(s, day, slug, int(info["no"]))
-                if race is None or not rows:
+            try:  # sayfa yalnız geç çıkış bilgisi için; alınamazsa sorun değil
+                html_res = {i["no"]: rows for i, rows in htmlparse.parse_results(tjk.results_html(day, c))}
+            except Exception as e:
+                log.warning("aksam %s sonuç sayfası: %s", slug, e)
+                html_res = {}
+            yil_races = []
+            for cr in (cday.races if cday else []):
+                race = get_race(s, day, slug, cr.no)
+                if race is None or not cr.runners:
                     continue
                 by_no = {r.no: r for r in race.runners}
-                for h in rows:
-                    r = by_no.get(h.no)
-                    if r is None:
-                        continue
-                    r.pos = int(h.pos) if h.pos.isdigit() else None
-                    r.time, r.fark, r.late_start = h.time, h.fark, h.late_start
-                cr = csv_r.get(race.no)
-                if cr:
-                    race.payouts = cr.payouts
-                    names = {r.name: r.no for r in race.runners}
-                    for x in cr.runners:
-                        no = csvparse.match_name(x.name, names)
-                        if no and no in by_no:
-                            by_no[no].ganyan = x.ganyan
+                names = {r.name: r.no for r in race.runners}
+                for x in cr.runners:
+                    no = csvparse.match_name(x.name, names)
+                    if no and no in by_no:
+                        r = by_no[no]
+                        r.pos, r.ganyan, r.fark = x.pos, x.ganyan, x.fark
+                        r.time = "" if x.time.startswith("Derece") else x.time.replace(":", ".")
+                for h in html_res.get(str(cr.no), []):
+                    if h.no in by_no:
+                        by_no[h.no].late_start = h.late_start
+                race.payouts = cr.payouts
                 race.finished = any(r.pos == 1 for r in race.runners)
+                yil_races.append(race)
             s.commit()
-            yil.append(htmlparse.yil_lines(day.isoformat(), slug, res))
+            if yil_races:
+                L_ = [f"#{day.isoformat()}|{slug}"]
+                for race in yil_races:
+                    L_.append("|".join(["R", str(race.no), race.type, str(race.dist), race.surface, race.breed]))
+                    for r in sorted((r for r in race.runners if r.pos), key=lambda r: r.pos):
+                        L_.append("|".join([r.name, r.no, str(r.pos), r.age, r.kg, r.jockey, r.trainer, r.time,
+                                            re.sub(r"\D.*", "", r.start or ""), r.fark, r.late_start, r.hp, r.horse_id]))
+                yil.append("\n".join(L_) + "\n")
             for cp in s.scalars(select(Coupon).where(Coupon.date == day, Coupon.city == slug, Coupon.active.is_(True))):
                 evaluate(s, cp)
                 if cp.status in ("Tuttu", "Yattı"):

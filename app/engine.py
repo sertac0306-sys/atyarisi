@@ -89,3 +89,18 @@ def append_results(yil_text: str) -> int:
                 f.write("\n".join(b) + "\n")
         subprocess.run([sys.executable, "build.py"], cwd=ENGINE_DIR, check=True, capture_output=True)
     return len(blocks)
+
+
+_HID: dict | None = None
+
+
+def horse_ids() -> dict[str, str]:
+    """At adı -> tjk at kimliği (motor geçmişindeki en son kayıt)."""
+    global _HID
+    if _HID is None:
+        _HID = {}
+        for ln in (ENGINE_DIR / "yil.txt").read_text(encoding="utf-8").splitlines():
+            f = ln.split("|")
+            if len(f) >= 13 and not ln.startswith(("#", "R|")) and f[12]:
+                _HID[f[0]] = f[12]
+    return _HID
