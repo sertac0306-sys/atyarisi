@@ -2,16 +2,13 @@
 name: isler
 on:
   schedule:
-    - cron: "0 7 * * *"      # 10:00 sabah: program + galop + kupon (galop istekleri yavaş olabilir)
-    - cron: "5 9 * * *"      # 12:05 sabah (geç yayımlanan program için; kuponu olan şehir atlanır)
-    - cron: "10 9-19 * * *"  # 12:10-22:10 saat başı: koşmaz / AGF tazeleme
-    - cron: "25,40,55 9-20 * * *"  # 12:25-23:55 her 15 dk: canlı sonuçlar (biten koşular, ganyan, kupon ayakları)
-    - cron: "40 20 * * *"    # 23:40 sonuçlar + kupon değerlendirme
-    - cron: "40 21 * * *"    # 00:40 dünün isabet özeti
+    # Tek zamanlama: her 10 dakikada "oto" saate bakıp gerekeni yapar (sabah kupon, koşmaz/AGF, canlı sonuç, akşam).
+    # GitHub zamanlamaları gecikebilir/atlanabilir; dışarıdan (cron-job.org) workflow_dispatch ile de tetiklenebilir.
+    - cron: "*/10 * * * *"
   workflow_dispatch:
     inputs:
       is:
-        description: "sabah | tazele | aksam | isabet-bildir | export | teshis | zenginlestir"
+        description: "oto | sabah | tazele | canli | aksam | karsilastir | yeniden | export | teshis | zenginlestir"
         required: true
         default: sabah
       gun:
@@ -34,6 +31,7 @@ jobs:
       TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       TZ_NAME: Europe/Istanbul
+      SHEET_CSV_URL: ${{ secrets.SHEET_CSV_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -45,6 +43,7 @@ jobs:
         id: is
         run: |
           case "${{ github.event.schedule }}" in
+            "*/10 * * * *") echo "is=oto" >> $GITHUB_OUTPUT ;;
             "0 7 * * *"|"5 9 * * *") echo "is=sabah" >> $GITHUB_OUTPUT ;;
             "10 9-19 * * *") echo "is=tazele" >> $GITHUB_OUTPUT ;;
             "25,40,55 9-20 * * *") echo "is=canli" >> $GITHUB_OUTPUT ;;

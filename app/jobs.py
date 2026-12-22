@@ -513,3 +513,52 @@ def yeniden(day: dt.date | None, sehir: str, tjk: Tjk | None = None) -> list[int
         annotate(s, day, sehir)
         L.msg = f"{len(made)} kupon yeniden kuruldu"
     return made
+
+
+def _ran(job: str, day: dt.date, since: dt.datetime | None = None) -> bool:
+    with SessionLocal() as s:
+        q = select(JobLog).where(JobLog.job == job, JobLog.date == day, JobLog.ok.is_(True))
+        if since:
+            q = q.where(JobLog.started_at >= since)
+        return s.scalars(q).first() is not None
+
+
+def oto(tjk: Tjk | None = None) -> str:
+    """Tek giriş noktası: 10-15 dakikada bir çağrılır, saate göre ne gerekiyorsa onu yapar (Türkiye saati).
+    09:30-13:00 sabah (kuponu olan şehir atlanır) · 11:00-23:59 canlı sonuçlar, saatte bir koşmaz/AGF ·
+    23:30-02:00 günün akşam işi (bir kez) ve karşılaştırma. Zamanlayıcı geç kalsa ya da bir çağrıyı atlasa da iş kaybolmaz."""
+    t = now()
+    day, hm = t.date(), t.hour * 60 + t.minute
+    tjk = tjk or Tjk()
+    done = []
+    if hm < 120:  # gece yarısından sonra: dünün akşam işi yapılmadıysa
+        y = day - dt.timedelta(days=1)
+        if not _ran("aksam", y):
+            aksam(y, tjk); done.append(f"aksam {y}")
+            try:
+                from . import karsilastir
+                karsilastir.run(y)
+            except Exception as e:
+                log.warning("karşılaştırma: %s", e)
+        return ", ".join(done) or "yapılacak iş yok"
+    if 9 * 60 + 30 <= hm <= 13 * 60:
+        try:
+            sabah(day, tjk); done.append("sabah")
+        except Exception as e:  # sabah hatası günün geri kalanını durdurmasın
+            log.exception("oto sabah: %s", e); done.append(f"sabah HATA {e}")
+    if hm >= 11 * 60:
+        utc_hour = dt.datetime.utcnow().replace(minute=0, second=0, microsecond=0)
+        if not _ran("tazele", day, since=utc_hour):
+            try:
+                tazele(day, tjk); done.append("tazele")
+            except Exception as e:
+                log.exception("oto tazele: %s", e)
+        canli(day, tjk); done.append("canlı")
+    if hm >= 23 * 60 + 30 and not _ran("aksam", day):
+        aksam(day, tjk); done.append("aksam")
+        try:
+            from . import karsilastir
+            karsilastir.run(day)
+        except Exception as e:
+            log.warning("karşılaştırma: %s", e)
+    return ", ".join(done) or "yapılacak iş yok"
