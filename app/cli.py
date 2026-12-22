@@ -20,15 +20,16 @@ if a.is_ == "teshis":  # bu makineden tjk.org ve CDN'e erişim var mı
     from .tjk.client import BASE, CDN
     d = day or jobs.now().date()
     for u in [f"{BASE}/TR/YarisSever/Info/Page/GunlukYarisProgrami",
-              f"{CDN}/{d:%Y}/{d.isoformat()}/CSV/GunlukYarisProgrami/{d:%d.%m.%Y}-Adana-GunlukYarisProgrami-TR.csv",
-              f"{CDN}/{d:%Y}/{d.isoformat()}/CSV/GunlukYarisProgrami/{d:%d.%m.%Y}-Antalya-GunlukYarisProgrami-TR.csv"]:
-        for ua in ("atyarisi-backend/0.1 (kisisel kullanim)", "python-requests"):
+              f"{BASE}/TR/YarisSever/Info/Page/GunlukYarisProgrami?QueryParameter_Tarih={d:%d/%m/%Y}",
+              f"{BASE}/TR/YarisSever/Info/Sehir/GunlukYarisProgrami?SehirId=1&QueryParameter_Tarih={d:%d}%2F{d:%m}%2F{d:%Y}&SehirAdi=Adana&Era=today",
+              f"{BASE}/TR/YarisSever/Info/Sehir/GunlukYarisSonuclari?SehirId=4&QueryParameter_Tarih=21%2F12%2F2026&SehirAdi=Bursa&Era=today"]:
+        for ua in ("atyarisi-backend/0.1 (kisisel kullanim)",):
             try:
                 r = requests.get(u, timeout=30, headers={"User-Agent": ua})
                 print(r.status_code, len(r.content), ua, u)
             except Exception as e:
                 print("HATA", e, u)
-            import time; time.sleep(5)
+            import time; time.sleep(15)
     raise SystemExit(0)
 try:
     if a.is_ == "sabah":
