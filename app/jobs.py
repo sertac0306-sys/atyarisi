@@ -549,8 +549,7 @@ def oto(tjk: Tjk | None = None) -> str:
         except Exception as e:  # sabah hatası günün geri kalanını durdurmasın
             log.exception("oto sabah: %s", e); done.append(f"sabah HATA {e}")
     if hm >= 11 * 60:
-        utc_hour = dt.datetime.utcnow().replace(minute=0, second=0, microsecond=0)
-        if not _ran("tazele", day, since=utc_hour):
+        if not _ran("tazele", day, since=dt.datetime.utcnow() - dt.timedelta(minutes=19)):  # koşmaz, AGF, muhtemel ganyan
             try:
                 tazele(day, tjk); done.append("tazele")
             except Exception as e:
