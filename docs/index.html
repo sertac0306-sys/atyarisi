@@ -42,14 +42,14 @@ $('#t1').onclick=()=>{tab='k';draw()};$('#t2').onclick=()=>{tab='p';draw()};
 async function init(){const ix=await fetch('data/index.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({dates:[]}));
   d.value=ix.dates[0]||new Date(Date.now()+3*36e5).toISOString().slice(0,10);$('#g').textContent=ix.guncel?'· '+ix.guncel.slice(11,16):'';load()}
 async function load(){G=await fetch('data/'+d.value+'.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({kuponlar:[],kosular:{}}));city=null;draw()}
-function inCoupon(c,no){const r=[];for(const k of G.kuponlar){const v=k.legs[no];if(v&&k.city===c)r.push({legs:v,tek:k.tek_race==no})}return r}
+function inCoupon(c,no){const r=[];for(const k of G.kuponlar){const v=k.legs[no];if(v&&k.city===c)r.push({legs:v,tek:(k.tekler||[k.tek_race]).includes(+no)})}return r}
 function draw(){$('#t1').classList.toggle('on',tab==='k');$('#t2').classList.toggle('on',tab==='p');tab==='k'?kuponlar():program()}
 function kuponlar(){const m=$('#m');
   if(!G.kuponlar.length){m.innerHTML='<p class="empty">Bu gün için kupon yok.</p>';return}
   m.innerHTML=G.kuponlar.map(c=>{
     const st=c.status==='Tuttu'?'<span class="ok">TUTTU</span>':c.status==='Yattı'?`<span class="no">${c.hits}/6</span>`:c.status;
-    const legs=Object.entries(c.legs).map(([k,v])=>{const lr=c.leg_results[k]||{};const cls=[+k===c.tek_race?'tek':'',lr.won===true?'won':lr.won===false?'lost':''].join(' ');
-      return `<div class="leg ${cls}" onclick="git('${c.city}',${k})"><b>${k}. koşu</b><span>${v.join(' ')}</span>${+k===c.tek_race?'<i>TEK</i>':''}${lr.won===false?`<small>${lr.winner[0]} kazandı</small>`:''}</div>`}).join('');
+    const legs=Object.entries(c.legs).map(([k,v])=>{const lr=c.leg_results[k]||{};const cls=[(c.tekler||[c.tek_race]).includes(+k)?'tek':'',lr.won===true?'won':lr.won===false?'lost':''].join(' ');
+      return `<div class="leg ${cls}" onclick="git('${c.city}',${k})"><b>${k}. koşu</b><span>${v.join(' ')}</span>${(c.tekler||[c.tek_race]).includes(+k)?'<i>TEK</i>':''}${lr.won===false?`<small>${lr.winner[0]} kazandı</small>`:''}</div>`}).join('');
     return `<div class="card"><div class="top"><span class="city">${cn(c.city)} · ${c.bet}</span>
       <span>${c.is_main?'<span class="badge main">Ana kupon</span> ':''}${c.shadow?'<span class="badge">Gölge</span>':''}</span></div>
       <div class="meta">İlk ayak ${c.first_time} · ${c.komb} komb. · ${c.cost_tl.toLocaleString('tr-TR')} TL · tahmini isabet ${pct(c.cov)} · ${st}${c.payout_tl?' · '+c.payout_tl.toLocaleString('tr-TR')+' TL':''}</div>

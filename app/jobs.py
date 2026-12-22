@@ -226,7 +226,7 @@ def sabah(day: dt.date | None = None, tjk: Tjk | None = None, only: list[str] | 
                                     legs=k["legs"], tek_race=k["tek"], komb=k["komb"],
                                     cost_tl=k["komb"] * R["genel"]["birim_tl"], cov=k["cov"],
                                     motor=f"{k['motor']} · {puan.VERSION}", shadow=shadow, notes=k["notes"],
-                                    detail=dict(dikkat=k.get("dikkat"), bans=k.get("bans"), pist=prog.pist))
+                                    detail=dict(dikkat=k.get("dikkat"), bans=k.get("bans"), pist=prog.pist, tekler=k.get("tekler")))
                         s.add(cp); s.commit(); made.append(cp.id)
                         msgs.append(notify.coupon_text(cp))
                     annotate(s, day, c.slug)
@@ -300,7 +300,7 @@ def tazele(day: dt.date | None = None, tjk: Tjk | None = None) -> None:
                              cost_tl=k["komb"] * R["genel"]["birim_tl"], cov=k["cov"], motor=cp.motor,
                              shadow=cp.shadow, is_main=cp.is_main, version=cp.version + 1,
                              notes=[f"ÇIKAN AT {now():%H:%M}: {', '.join(hit)}"] + k["notes"],
-                             detail=dict(cp.detail or {}, onceki=cp.legs))
+                             detail=dict(cp.detail or {}, onceki=cp.legs, tekler=k.get("tekler")))
                 s.add(new); s.commit()
                 annotate(s, day, slug)
                 notify.send(f"ÇIKAN AT – {c.name} {cp.bet}", f"{', '.join(hit)} koşmuyor; kupon yenilendi.\n\n"
