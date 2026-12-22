@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+engine/races.pkl
+data/work/
+.env
+.pytest_cache/

@@ -1,0 +1,65 @@
+# Zamanlanmış işler (GitHub Actions, ücretsiz kota içinde). Saatler UTC'dir: Türkiye = UTC+3.
+name: isler
+on:
+  schedule:
+    - cron: "30 7 * * *"     # 10:30 sabah: program + kupon
+    - cron: "5 9 * * *"      # 12:05 sabah (geç yayımlanan program için; kuponu olan şehir atlanır)
+    - cron: "10 9-19 * * *"  # 12:10-22:10 saat başı: koşmaz / AGF tazeleme
+    - cron: "40 20 * * *"    # 23:40 sonuçlar + kupon değerlendirme
+    - cron: "40 21 * * *"    # 00:40 dünün isabet özeti
+  workflow_dispatch:
+    inputs:
+      is:
+        description: "sabah | tazele | aksam | isabet-bildir | export"
+        required: true
+        default: sabah
+      gun:
+        description: "YYYY-MM-DD (boş = bugün)"
+        required: false
+
+concurrency:            # iki iş aynı anda çalışmaz (aynı altılıya iki kupon riski yok)
+  group: atyarisi
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  calis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      NTFY_URL: ${{ secrets.NTFY_URL }}
+      TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      TZ_NAME: Europe/Istanbul
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Hangi iş
+        id: is
+        run: |
+          case "${{ github.event.schedule }}" in
+            "30 7 * * *"|"5 9 * * *") echo "is=sabah" >> $GITHUB_OUTPUT ;;
+            "10 9-19 * * *") echo "is=tazele" >> $GITHUB_OUTPUT ;;
+            "40 20 * * *") echo "is=aksam" >> $GITHUB_OUTPUT ;;
+            "40 21 * * *") echo "is=isabet-bildir" >> $GITHUB_OUTPUT ;;
+            *) echo "is=${{ github.event.inputs.is }}" >> $GITHUB_OUTPUT ;;
+          esac
+      - name: Motor geçmişini kur
+        run: cd engine && python build.py
+      - name: Çalıştır
+        run: python -m app.cli ${{ steps.is.outputs.is }} ${{ github.event.inputs.gun }}
+      - name: Kaydet
+        if: always()
+        run: |
+          git config user.name "atyarisi-bot"
+          git config user.email "atyarisi-bot@users.noreply.github.com"
+          git add data/atyarisi.db engine/yil.txt site/data || true
+          git diff --cached --quiet && exit 0
+          git commit -m "${{ steps.is.outputs.is }} $(TZ=Europe/Istanbul date +%F_%H:%M)"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

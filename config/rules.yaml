@@ -1,0 +1,26 @@
+# Şehir şehir kupon kuralları. Burada olmayan bir değişiklik koda değil bu dosyaya yapılır.
+# Olasılık modelinin kendisi engine/ klasöründeki eski atmodel paketidir (canli.py, kupon_kur.py);
+# oradaki MA kuralları (170-229) olduğu gibi çalışır.
+
+genel:
+  birim_tl: 1.25            # 6'lı ganyan birim fiyatı
+  dokunma_dk: 20            # ilk ayağa bu kadar dakikadan az kalan altılı değiştirilmez
+  kosmaz_kontrol_dk: 30     # gün içi koşmaz/AGF tazeleme aralığı
+  tjk_istek_arasi_sn: 15    # tjk.org sayfa istekleri arası bekleme (CSV/CDN için 2 sn)
+  # Puan motoru: 'canli' kuponda kullanılır; 'golge' ise kupon kurulur, kaydedilir, bildirimi
+  # "GÖLGE" etiketiyle gider. Sertaç onaylayana kadar golge.
+  puan_motoru: golge
+
+sehirler:
+  istanbul:   {motor: build, aktif: true}
+  bursa:      {motor: build, aktif: true}
+  sanliurfa:  {motor: build, aktif: true}
+  ankara:     {motor: build, aktif: true}
+  kocaeli:    {motor: build, aktif: true}
+  adana:      {motor: build, aktif: true}
+  antalya:    {motor: build, aktif: true}
+  elazig:     {motor: build, aktif: true}
+  diyarbakir: {motor: build, aktif: true}
+  # İzmir: MA 211 + 212 + 213 – puan^1,3 × İzmir çarpanları, su doldurma, 288 kombinasyon / 360 TL.
+  # AGF İzmir'de hiçbir aşamada kullanılmaz.
+  izmir:      {motor: build_su, aktif: true, agf_kullan: false}

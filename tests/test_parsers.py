@@ -1,0 +1,53 @@
+from pathlib import Path
+from app.tjk import csvparse, htmlparse
+
+F = Path(__file__).parent / "fixtures"
+
+
+def test_program_csv():
+    d = csvparse.parse((F / "adana_program_20261222.csv").read_text(encoding="utf-8"), "program")
+    assert d.city == "Adana" and d.date == "22/12/2026"
+    r = d.races[0]
+    assert (r.no, r.time, r.dist, r.surface, r.breed) == (1, "14.30", 1800, "Kum", "A")
+    assert r.type == "SATIŞ 1/DHÖW"
+    assert len(r.runners) == 12
+    h = r.runners[2]
+    assert (h.no, h.name, h.taki, h.agf, h.agf_rank, h.hp) == ("3", "ROCKSTAR", ["KG", "K"], 19.26, 2, "85")
+    assert r.runners[3].name == "KAŞEMUM KARA"
+    assert "1. 6'LI GANYAN" in r.bets_start and "1. ÇİFTE" in r.bets_start
+    assert csvparse.altili_starts(d) == [("1. altılı", 1)]
+
+
+def test_result_csv_and_payouts():
+    d = csvparse.parse((F / "bursa_sonuc_20261221.csv").read_text(encoding="utf-8"), "sonuc")
+    r1 = d.races[0]
+    assert r1.runners[0].pos == 1 and r1.runners[0].name == "CROWN JEWEL" and r1.runners[0].ganyan == 7.6
+    assert r1.payouts[0] == dict(bet="GANYAN", combo="3", text="7,60 TL", amount=7.6, carried=False)
+    p7 = {p["bet"]: p for p in d.races[1].payouts}
+    assert p7["6'LI GANYAN"]["amount"] == 583273.43 and p7["6'LI GANYAN"]["combo"] == "1/7/1/2/6/1"
+    assert p7["7'Lİ GANYAN"]["carried"] is True
+    assert csvparse.match_name("BEYLERİNBEYİ DB SKG SK", {"BEYLERİNBEYİ": "2", "BEY": "9"}) == "2"
+
+
+def test_program_html():
+    p = htmlparse.parse_program((F / "program_ornek.html").read_text(encoding="utf-8"))
+    assert p.pist == "Kum: Normal"
+    assert [r.no for r in p.races] == ["1", "2"]
+    r = p.races[0]
+    assert (r.type, r.dist, r.surface, r.breed) == ("SATIŞ 1/DHÖW", "1800", "Kum", "A")
+    assert r.runners[0].horse_id == "101866" and r.runners[0].name == "ASIL OĞUL"
+    assert r.runners[2].scratched and r.runners[2].name == "ROCKSTAR" and r.runners[2].kg == "59,5"
+    assert p.kosmaz == ["1-3"]
+    assert p.bilgi()["ekuri"] == {"1": ["2", "3"]}
+    assert p.agf() == {"1": {"1": 3.0, "2": 2.0}, "2": {"1": 58.4}}
+    first = p.prog_txt().splitlines()[:2]
+    assert first == ["R|1|SATIŞ 1/DHÖW|1800|Kum|A", "ASIL OĞUL|1|5y k a|59,5|K.C.ABİŞ AP|A.DİNÇ|1|50|101866|"]
+
+
+def test_results_html_to_yil():
+    res = htmlparse.parse_results((F / "sonuc_ornek.html").read_text(encoding="utf-8"))
+    info, rows = res[0]
+    assert info["no"] == "1" and rows[0].no == "3" and rows[1].late_start == "1,5 Boy"
+    y = htmlparse.yil_lines("2026-12-21", "bursa", res).splitlines()
+    assert y[0] == "#2026-12-21|bursa" and y[1] == "R|1|Handikap 16 /H2|1800|Kum|I"
+    assert y[2] == "CROWN JEWEL|3|1|3y d d|58|Y.GÖKÇE|D.ERGİN|1.57.61|1|Yarım Boy||61|555"
