@@ -75,6 +75,8 @@ def _store_program(s, day: dt.date, c: City, prog: htmlparse.HtmlProgram, cday: 
             r.sort, r.name, r.horse_id, r.age, r.kg = i, h.name, h.horse_id, h.age, h.kg
             r.jockey, r.trainer, r.start, r.hp, r.scratched = h.jockey, h.trainer, h.start, h.hp, h.scratched
             r.agf = h.agf if h.agf is not None else (x.agf if x else None)
+            if getattr(h, 'gny', None):
+                r.ganyan_m = h.gny
             if x:
                 r.taki, r.sire, r.dam, r.owner, r.son6, r.best_time = x.taki, x.sire, x.dam, x.owner, x.son6, x.best_time
                 r.agf_rank = x.agf_rank

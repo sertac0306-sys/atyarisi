@@ -42,7 +42,7 @@ def run(days: int = 14) -> None:
             rows.append(dict(date=c.date.isoformat(), city=c.city, bet=c.bet, first_time=c.first_time, legs=d["legs"],
                              tekler=d.get("tekler"), komb=c.komb, cost_tl=c.cost_tl, status=c.status, hits=c.hits,
                              payout_tl=c.payout_tl, leg_results=c.leg_results or {}, is_main=c.is_main,
-                             shadow=c.shadow, version=c.version, odeme_text=(c.detail or {}).get("odeme_text"),
+                             shadow=c.shadow, version=c.version, odeme_text=(c.detail or {}).get("odeme_text"), odeme=(c.detail or {}).get("odeme"),
                              sheet=(c.detail or {}).get("sheet")))
         (SITE / "kuponlar.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
     (SITE / "index.json").write_text(json.dumps(dict(dates=dates, guncel=jobs.now().isoformat()), ensure_ascii=False),

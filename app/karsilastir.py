@@ -149,5 +149,6 @@ def sheet_history(text: str) -> list[dict]:
                         legs={str(i + 1): l for i, l in enumerate(legs)}, tekler=[i + 1 for i, l in enumerate(legs) if len(l) == 1],
                         komb=_num(p["komb"]), cost_tl=_num(p["cost"]), status=st, hits=hits,
                         payout_tl=(_num(pm.group(1)) if st == "Tuttu" and pm else 0), leg_results=lr,
-                        is_main="Ana" in p["seri"], kaynak="sheet"))
+                        is_main="Ana" in p["seri"], kaynak="sheet",
+                        odeme_text=(re.search(r"\(([^()]*(?:ödedi|devretti|çıkmadı)[^()]*)\)", p["n"]) or [None, None])[1]))
     return out

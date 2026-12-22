@@ -47,8 +47,42 @@ let G=null,tab='k',city=null;const d=$('#d');d.onchange=load;
 $('#t1').onclick=()=>{tab='k';draw()};$('#t2').onclick=()=>{tab='p';draw()};$('#t3').onclick=()=>{tab='h';draw()};
 async function init(){const ix=await fetch('data/index.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({dates:[]}));
   d.value=ix.dates[0]||new Date(Date.now()+3*36e5).toISOString().slice(0,10);$('#g').textContent=ix.guncel?'· '+ix.guncel.slice(11,16):'';load()}
-async function load(){G=await fetch('data/'+d.value+'.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({kuponlar:[],kosular:{}}));city=null;draw()}
+async function load(){G=await fetch('data/'+d.value+'.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({kuponlar:[],kosular:{}}));city=null;draw();canliSonuc()}
 function inCoupon(c,no){const r=[];for(const k of G.kuponlar){const v=k.legs[no];if(v&&k.city===c)r.push({legs:v,tek:(k.tekler||[k.tek_race]).includes(+no)})}return r}
+
+// ---- Canlı sonuçlar: tjk CDN sonuç CSV'si tarayıcıdan dakikada bir okunur (CORS açık) ----
+const CNM={adana:'Adana',izmir:'İzmir',istanbul:'İstanbul',bursa:'Bursa',ankara:'Ankara',sanliurfa:'Şanlıurfa',elazig:'Elazığ',diyarbakir:'Diyarbakır',kocaeli:'Kocaeli',antalya:'Antalya'};
+const isoTR=()=>new Date(Date.now()+3*36e5).toISOString().slice(0,10);
+const num=x=>{const v=parseFloat(String(x||'').trim().replace(/\./g,'').replace(',','.'));return isNaN(v)?null:v};
+function parsePay(ln){return ln.split(/,\s(?=(?:\d+\. )?[0-9A-ZÇĞİÖŞÜ' ]+\()/).map(x=>{const m=x.trim().match(/^(.*?)\(([^)]*)\)\s*:\s*(.*)$/);if(!m)return null;const v=m[3].trim().replace(/,$/,'');const a=v.match(/^([\d.]+,\d+)\s*TL/);return {bet:m[1].trim(),combo:m[2],text:v,amount:a?num(a[1]):null}}).filter(Boolean)}
+function eslestir(atlar,nm){let best=null;for(const a of atlar){const n=(a.ad||'').toUpperCase();if(nm===n||nm.startsWith(n+' ')){if(!best||n.length>best.ad.length)best=a}}return best}
+function parseSonuc(c,t){let k=null,hdr=false,ch=false;
+  for(const ln of t.split(/\r?\n/)){const m=ln.match(/^(\d+)\. Kosu/);if(m){k=+m[1];hdr=false;continue}
+    if(k==null)continue;const R=(G.kosular||{})[c+'|'+k];if(!R)continue;
+    if(ln.startsWith('At No;')){hdr=true;continue}
+    if(hdr&&/^\d+;/.test(ln)){const f=ln.split(';');const pos=+f[0];const a=eslestir(R.atlar,(f[1]||'').trim().toUpperCase());
+      if(a&&pos&&(f[12]||'').trim()){const g=num(f[13]);if(a.sira!==pos||(g!=null&&a.ganyan!==g)){a.sira=pos;if(g!=null)a.ganyan=g;ch=true}}continue}
+    if(/GANYAN\(/.test(ln)){hdr=false;const p=parsePay(ln);if(JSON.stringify(p)!==JSON.stringify(R.payouts||[])){R.payouts=p;ch=true}}}
+  return ch}
+function kuponCanli(){for(const c of G.kuponlar||[]){const lr={};let hits=0,done=true;
+  for(const k of Object.keys(c.legs)){const R=(G.kosular||{})[c.city+'|'+k];const w=R?R.atlar.filter(a=>a.sira===1).map(a=>a.no):[];
+    if(!w.length){done=false;continue}let won=w.some(x=>c.legs[k].includes(x)),ek=null;
+    if(!won&&R.ekuri)for(const g of R.ekuri){const gg=(Array.isArray(g)?g:[g]).map(String);if(w.some(x=>gg.includes(x))){const e=c.legs[k].find(x=>gg.includes(x));if(e){won=true;ek=e}}}
+    lr[k]={winner:w,won,ekuri:ek};hits+=won}
+  c.leg_results=lr;c.hits=hits;
+  if(done&&Object.keys(lr).length===Object.keys(c.legs).length){c.status=hits===Object.keys(c.legs).length?'Tuttu':'Yattı';
+    const last=G.kosular[c.city+'|'+Math.max(...Object.keys(c.legs).map(Number))];const nm=c.bet.replace('altılı',"6'LI GANYAN");
+    const p=((last&&last.payouts)||[]).find(p=>p.bet===nm||p.bet==="6'LI GANYAN");
+    if(p){c.odeme_text=p.text;c.odeme=p.amount;c.payout_tl=c.status==='Tuttu'&&p.amount?Math.round(p.amount*125)/100:0}}}}
+let canliT=null;
+async function canliSonuc(){if(!G||d.value!==isoTR())return;const [y,m,dd]=d.value.split('-');
+  const cities=[...new Set(Object.keys(G.kosular||{}).map(k=>k.split('|')[0]))];let ch=false;
+  for(const c of cities){if(!CNM[c])continue;const u=`https://medya-cdn.tjk.org/raporftp/TJKPDF/${y}/${d.value}/CSV/GunlukYarisSonuclari/${dd}.${m}.${y}-${encodeURIComponent(CNM[c])}-GunlukYarisSonuclari-TR.csv?t=${Date.now()}`;
+    try{const t=await fetch(u,{cache:'no-store'}).then(r=>r.ok?r.text():'');if(t)ch=parseSonuc(c,t)||ch}catch(e){}}
+  if(ch){kuponCanli();if(tab!=='h')draw()}
+  $('#g').textContent='· canlı sonuç '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
+setInterval(canliSonuc,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)canliSonuc()});
+
 function draw(){$('#t1').classList.toggle('on',tab==='k');$('#t2').classList.toggle('on',tab==='p');$('#t3').classList.toggle('on',tab==='h');tab==='k'?kuponlar():tab==='p'?program():tumu()}
 function kuponlar(){const m=$('#m');
   if(!G.kuponlar.length){m.innerHTML='<p class="empty">Bu gün için kupon yok.</p>';return}
@@ -58,7 +92,7 @@ function kuponlar(){const m=$('#m');
       return `<div class="leg ${cls}" onclick="git('${c.city}',${k})"><b>${k}. koşu</b><span>${v.join(' ')}</span>${(c.tekler||[c.tek_race]).includes(+k)?'<i>TEK</i>':''}${lr.winner?`<small>${kaz(c.city,k)}</small>`:''}</div>`}).join('');
     return `<div class="card"><div class="top"><span class="city">${cn(c.city)} · ${c.bet}</span>
       <span>${c.is_main?'<span class="badge main">Ana kupon</span> ':''}${c.shadow?'<span class="badge">Gölge</span>':''}</span></div>
-      <div class="meta">İlk ayak ${c.first_time} · ${c.komb} komb. · ${c.cost_tl.toLocaleString('tr-TR')} TL · tahmini isabet ${pct(c.cov)} · ${st}${c.payout_tl?' · '+c.payout_tl.toLocaleString('tr-TR')+' TL':''}</div>
+      <div class="meta">İlk ayak ${c.first_time} · ${c.komb} komb. · ${c.cost_tl.toLocaleString('tr-TR')} TL · tahmini isabet ${pct(c.cov)} · ${st}${c.payout_tl?' · kazanç '+TL(c.payout_tl):''}${c.odeme_text?' · 6\'lı '+c.odeme_text.replace(/ TL$/,' TL')+' ödedi':''}</div>
       <div class="legs">${legs}</div>${sh(c)}${c.notes&&c.notes.length?`<div class="meta">${c.notes.join(' · ')}</div>`:''}</div>`}).join('')}
 function sh(c){const x=c.sheet;if(!x)return'';
   const legs=Object.entries(x.legs).map(([k,v])=>{const w=x.sonuc[k];const same=v.slice().sort().join()===(c.legs[k]||[]).slice().sort().join();
@@ -70,7 +104,7 @@ function kaz(c,no){const r=(G.kosular||{})[c+'|'+no];if(!r)return'';const w=r.at
 function gny(x){return Number(x).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})}
 const TL=x=>Number(x||0).toLocaleString('tr-TR',{maximumFractionDigits:0})+' TL';
 let HS={},src='app';
-async function tumu(){const m=$('#m');const f=src==='app'?'kuponlar':'sheet_kuponlar';if(!HS[f])HS[f]=await fetch('data/'+f+'.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>[]);const H=HS[f];
+async function tumu(){const m=$('#m');const f=src==='app'?'kuponlar':'sheet_kuponlar';if(!HS[f])HS[f]=await fetch('data/'+f+'.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>[]);let H=HS[f];if(src==='app'&&G&&d.value===isoTR()){const L={};for(const c of G.kuponlar||[])L[c.city+'|'+c.bet]=c;H=H.map(r=>r.date===d.value&&L[r.city+'|'+r.bet]?Object.assign({},r,{status:L[r.city+'|'+r.bet].status,hits:L[r.city+'|'+r.bet].hits,leg_results:L[r.city+'|'+r.bet].leg_results,odeme_text:L[r.city+'|'+r.bet].odeme_text,payout_tl:L[r.city+'|'+r.bet].payout_tl}):r)}
   const chips=`<div class="chips"><button class="chip ${src==='app'?'on':''}" onclick="src='app';tumu()">Uygulama</button><button class="chip ${src==='sheet'?'on':''}" onclick="src='sheet';tumu()">Sheet (Claude)</button></div>`;
   if(!H.length){m.innerHTML=chips+'<p class="empty">Henüz kupon yok.</p>';return}
   const done=H.filter(c=>c.status==='Tuttu'||c.status==='Yattı');const won=done.filter(c=>c.status==='Tuttu');
@@ -81,7 +115,7 @@ async function tumu(){const m=$('#m');const f=src==='app'?'kuponlar':'sheet_kupo
   H.map(c=>{const ks=Object.keys(c.legs).sort((a,b)=>a-b);const tek=c.tekler||[];
     const ch=ks.map(k=>{const r=c.leg_results[k]||{};return `<i class="${r.won===true?'w':r.won===false?'l':''} ${tek.includes(+k)?'t':''}" title="${k}. koşu: ${c.legs[k].join('-')}"></i>`}).join('');
     const st=c.status==='Tuttu'?`<span class="st ok">TUTTU<br>${TL(c.payout_tl)}</span>`:c.status==='Yattı'?`<span class="st no">${c.hits}/6</span>`:`<span class="st">${Object.keys(c.leg_results).length?c.hits+'/'+Object.keys(c.leg_results).length:'Bekliyor'}</span>`;
-    return `<div class="hrow" ${src==='app'?`onclick="d.value='${c.date}';tab='k';load()"`:''}><div class="m">${c.date.split('-').reverse().join('.')}<br>${c.first_time||''}</div><div><span class="c">${cn(c.city)} · ${c.bet}</span> <span class="m">${c.komb} komb. · ${TL(c.cost_tl)}${c.is_main?' · ana':''}${c.sheet&&c.sheet.hits!=null?' · sheet '+c.sheet.hits+'/6':''}</span><div class="chips6">${ch}</div></div>${st}</div>`}).join('')}
+    return `<div class="hrow" ${src==='app'?`onclick="d.value='${c.date}';tab='k';load()"`:''}><div class="m">${c.date.split('-').reverse().join('.')}<br>${c.first_time||''}</div><div><span class="c">${cn(c.city)} · ${c.bet}</span> <span class="m">${c.komb} komb. · ${TL(c.cost_tl)}${c.is_main?' · ana':''}${c.sheet&&c.sheet.hits!=null?' · sheet '+c.sheet.hits+'/6':''}${c.odeme_text?' · '+(/ödedi|devretti|çıkmadı/.test(c.odeme_text)?c.odeme_text:"6'lı "+c.odeme_text+' ödedi'):''}</span><div class="chips6">${ch}</div></div>${st}</div>`}).join('')}
 function git(c,no){tab='p';city=c;draw();setTimeout(()=>{const e=document.getElementById('r-'+c+'-'+no);e&&e.scrollIntoView({behavior:'smooth',block:'start'})},50)}
 function program(){const m=$('#m');const keys=Object.keys(G.kosular||{});
   if(!keys.length){m.innerHTML='<p class="empty">Bu gün için program yok.</p>';return}

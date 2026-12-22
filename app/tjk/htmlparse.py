@@ -42,6 +42,7 @@ class HtmlRunner:
     scratched: bool
     agf: float | None = None
     taki: list[str] = field(default_factory=list)
+    gny: float | None = None  # tjk programındaki muhtemel ganyan
 
 
 @dataclass
@@ -88,6 +89,14 @@ class HtmlProgram:
         return dict(pist=self.pist, ekuri=ek, kosmaz=self.kosmaz)
 
 
+def _gny(t: str) -> float | None:
+    m = re.search(r"\d+(?:[.,]\d+)?", t or "")
+    if not m:
+        return None
+    v = float(m.group().replace(",", "."))
+    return v if 0 < v < 999 else None
+
+
 def parse_program(html: str) -> HtmlProgram:
     soup = BeautifulSoup(html, "lxml")
     races = []
@@ -124,7 +133,8 @@ def parse_program(html: str) -> HtmlProgram:
                 kg=_t(c("Kilo")).replace("Fazla Kilo", "").strip(), jockey=re.sub(r"\s*AP\s*Apranti\b", " AP", _t(c("JokeAdi"))),
                 trainer=_t(c("AntronorAdi")), start=_t(c("StartId")), hp=_t(c("Hc")), scratched=scratched,
                 agf=float(agm.group(1).replace(",", ".")) if agm else None,
-                taki=[_t(s) for s in atc.select("span.aciklamaFancy")]))
+                taki=[_t(s) for s in atc.select("span.aciklamaFancy")],
+                gny=_gny(_t(c("Gny")))))
         races.append(race)
     pist_el = soup.select_one("div.conditions-race span.raceWeatherBrown")
     return HtmlProgram(pist=_t(pist_el), races=races)

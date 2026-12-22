@@ -59,6 +59,7 @@ class Runner(Base):
     son6: Mapped[str] = mapped_column(String(20), default="")
     best_time: Mapped[str] = mapped_column(String(12), default="")
     scratched: Mapped[bool] = mapped_column(Boolean, default=False)
+    ganyan_m: Mapped[float | None] = mapped_column(Float, nullable=True)  # muhtemel ganyan (tjk programı)
     agf: Mapped[float | None] = mapped_column(Float, nullable=True)
     agf_rank: Mapped[int | None] = mapped_column(Integer, nullable=True)
     puan: Mapped[float | None] = mapped_column(Float, nullable=True)       # puan-v0
