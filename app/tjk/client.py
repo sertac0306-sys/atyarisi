@@ -76,9 +76,9 @@ class Tjk:
     def results_html(self, day: dt.date, c: City) -> str:
         return self._page("GunlukYarisSonuclari", day, c, tries=1)
 
-    def galop_html(self, kosu_kodu: str, at_kodu: str) -> str:
+    def galop_html(self, kosu_kodu: str, at_kodu: str, tries: int = 4) -> str:
         url = f"{BASE}/TR/YarisSever/Info/idmanpisti/Kosu?KosuKodu={kosu_kodu}&Atkodu={at_kodu}"
-        r = self._get(url, "tjk", tries=1)
+        r = self._get(url, "tjk", tries=tries)
         r.raise_for_status()
         return r.text
 

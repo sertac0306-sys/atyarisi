@@ -7,7 +7,7 @@ gönderir. Claude'a ya da bir bilgisayara bağlı değildir. Maliyet: 0 TL.
 ## Nasıl çalışır
 | Saat (TR) | İş | Ne yapar |
 |---|---|---|
-| 10:30 ve 12:05 | `sabah` | Günün şehirleri → program (HTML + CSV) → puan-v0 → canli.py → kupon. Kuponu olan şehir ikinci kez kurulmaz. |
+| 10:00 ve 12:05 | `sabah` | Günün şehirleri → program (CSV + sayfa) → galoplar → puan-v0.1 → canli.py → kupon → at yorumları. Kuponu olan şehir ikinci kez kurulmaz. |
 | 12:10–22:10 saat başı | `tazele` | Koşmaz ve AGF. Kupondaki at koşmazsa ve ilk ayağa 20 dk'dan fazla varsa kupon yeni sürümle kurulur. |
 | 23:40 | `aksam` | Sonuçlar + ikramiyeler → kuponlar Tuttu/Yattı (eküri kuralı MA 220) → motor geçmişine (yil.txt) eklenir. |
 | 00:40 | `isabet-bildir` | Dünün ayak ve tek isabeti, şehir şehir. |

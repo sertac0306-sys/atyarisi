@@ -2,7 +2,7 @@
 name: isler
 on:
   schedule:
-    - cron: "30 7 * * *"     # 10:30 sabah: program + kupon
+    - cron: "0 7 * * *"      # 10:00 sabah: program + galop + kupon (galop istekleri yavaş olabilir)
     - cron: "5 9 * * *"      # 12:05 sabah (geç yayımlanan program için; kuponu olan şehir atlanır)
     - cron: "10 9-19 * * *"  # 12:10-22:10 saat başı: koşmaz / AGF tazeleme
     - cron: "40 20 * * *"    # 23:40 sonuçlar + kupon değerlendirme
@@ -27,7 +27,7 @@ permissions:
 jobs:
   calis:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     env:
       NTFY_URL: ${{ secrets.NTFY_URL }}
       TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
@@ -44,7 +44,7 @@ jobs:
         id: is
         run: |
           case "${{ github.event.schedule }}" in
-            "30 7 * * *"|"5 9 * * *") echo "is=sabah" >> $GITHUB_OUTPUT ;;
+            "0 7 * * *"|"5 9 * * *") echo "is=sabah" >> $GITHUB_OUTPUT ;;
             "10 9-19 * * *") echo "is=tazele" >> $GITHUB_OUTPUT ;;
             "40 20 * * *") echo "is=aksam" >> $GITHUB_OUTPUT ;;
             "40 21 * * *") echo "is=isabet-bildir" >> $GITHUB_OUTPUT ;;

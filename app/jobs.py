@@ -96,7 +96,8 @@ def _program(tjk: Tjk, day: dt.date, c: City, cday: csvparse.CsvDay) -> htmlpars
 
 
 def _galops(tjk: Tjk, day: dt.date, prog: htmlparse.HtmlProgram, races: list[Race]) -> dict:
-    """Her koşu için tjk idman sayfası (koşu başına 1 istek). İstek sınırına takılırsa kalanlar atlanır."""
+    """Her koşu için tjk idman sayfası (koşu başına 1 istek). tjk.org GitHub sunucularına sık sık istek sınırı (429)
+    uyguladığı için her koşu 60 sn arayla 4 kez denenir; yine alınamayan koşu galopsuz kalır."""
     from . import galop as G
     out = {}
     byno = {r.no: r for r in races}
@@ -108,8 +109,8 @@ def _galops(tjk: Tjk, day: dt.date, prog: htmlparse.HtmlProgram, races: list[Rac
         try:
             raw = htmlparse.parse_galop(tjk.galop_html(hr.kod, hid))
         except Exception as e:
-            log.warning("galop alınamadı (%s R%s): %s – kalan koşular atlanıyor", race.city, race.no, e)
-            break
+            log.warning("galop alınamadı (%s R%s): %s", race.city, race.no, e)
+            continue
         d = {}
         for r in race.runners:
             if r.no in raw:
