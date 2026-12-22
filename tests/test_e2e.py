@@ -39,7 +39,7 @@ def test_e2e(env, monkeypatch):
     with SessionLocal() as s:
         cps = s.scalars(select(Coupon)).all()
         for c in cps:
-            assert len(c.legs) == 6 and 1 <= sum(len(v) == 1 for v in c.legs.values()) <= 3 and c.komb <= 160 and c.cost_tl <= 200
+            assert len(c.legs) == 6 and 1 <= sum(len(v) == 1 for v in c.legs.values()) <= 3 and c.komb <= 144 and c.cost_tl <= 180
             assert c.shadow is True
         assert sum(c.is_main for c in cps) == 1
         assert {c.city for c in cps} == {"adana", "antalya"}

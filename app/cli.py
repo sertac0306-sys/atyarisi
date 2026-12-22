@@ -43,7 +43,17 @@ try:
     elif a.is_ == "canli":
         jobs.canli(day)
     elif a.is_ == "yeniden":
-        print(jobs.yeniden(day, a.sehir))
+        if a.sehir:
+            print(jobs.yeniden(day, a.sehir))
+        else:  # şehir verilmezse: bugün bekleyen kuponu olan bütün şehirler (ilk ayağa 20 dk'dan az kalanlara dokunulmaz)
+            from sqlalchemy import select as _sel
+            from .db import Coupon, SessionLocal
+            with SessionLocal() as s:
+                d = day or jobs.now().date()
+                cs = sorted({c.city for c in s.scalars(_sel(Coupon).where(Coupon.date == d, Coupon.active.is_(True),
+                                                                            Coupon.status == "Bekliyor"))})
+            for c in cs:
+                print(c, jobs.yeniden(day, c))
     elif a.is_ == "karsilastir":
         from . import karsilastir
         print(karsilastir.run(day or dt.date.today()))
