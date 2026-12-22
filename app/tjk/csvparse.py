@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 # Ad sütununun sonuna eklenen takı kısaltmaları (tjk "aciklamaFancy" işaretleri).
 TAKI = {"KG", "K", "DB", "SK", "SKG", "BB", "GKR", "ÖG", "AG", "KK", "YP", "T", "BG", "TK", "ÇK", "BK", "AP", "SG", "GK"}
 
-RACE_RE = re.compile(r"^(\d+)\. Kosu\s*:\s*(\d{1,2}[.:]\d{2})\s*;(.*)$")
+RACE_RE = re.compile(r"^(\d+)\. Kosu\s*:\s*(?:[^;]*?\s)?(\d{1,2}[.:]\d{2})\s*;(.*)$")  # adlı koşu: "6. Kosu :  ANAVARZA KOŞUSU 17.00;"
 DIST_RE = re.compile(r"(\d{3,4})m\s*;\s*(Kum|Çim|Sentetik)")
 AGF_RE = re.compile(r"%\s*([\d.,]+)\s*\((\d+)\)")
 BET_START_RE = re.compile(r"^((?:\d+\. )?\d'(?:LI|Lİ|LÜ|LU) GANYAN) Bu koşudan başlar$")

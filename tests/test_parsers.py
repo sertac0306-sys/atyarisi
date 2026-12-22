@@ -99,3 +99,8 @@ def test_karsilastir_ayak():
     assert leg_horses("7 (4, eküri: 4 birinci ✓) - 3 (9) - 8 (12)") == ["7", "3", "8"]
     rows = sheet_rows('Tarih,Şehir,Bahis,A1,A2,A3,A4,A5,A6\n2026-12-22,Adana,1. altılı,8-3-4,1,8-1-6-11,3-14-8,9-2,10-7-5-9,288,360,Bekliyor,,,Claude,Not,G,Deneme\n')
     assert rows[0]["city"] == "adana" and rows[0]["legs"][1] == ["1"]
+
+
+def test_adli_kosu_basligi():
+    from app.tjk.csvparse import RACE_RE
+    assert RACE_RE.match("6. Kosu :  ANAVARZA KOŞUSU 17.00;G 3/DHT").groups()[:2] == ("6", "17.00")
