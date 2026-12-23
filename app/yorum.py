@@ -165,6 +165,32 @@ def _bu_kosu(r) -> str | None:
     return f"Bu koşuda başta {y(r.erken)}, ortada {y(r.orta)}, son düzlükte {y(r.son_duzluk)} sıradaydı; {r.pos}. bitirdi."
 
 
+def _hiz(r, race) -> str | None:
+    """Son 3 koşunun en iyi hız derecesi (aynı hipodrom, mesafe, pist ve ırkın normal derecesine göre) ve alandaki yeri."""
+    from . import puan
+    d = getattr(race, "date", None)
+    if not d:
+        return None
+    z = puan.hiz(r.name, d)
+    if z is None:
+        return None
+    alan = [x for x in (puan.hiz(o.name, d) for o in race.runners if not o.scratched) if x is not None]
+    sira = 1 + sum(1 for x in alan if x > z + 1e-9)
+    if z >= 1:
+        t = "o koşuların normal derecesinden belirgin hızlı"
+    elif z >= 0.3:
+        t = "o koşuların normal derecesinden biraz hızlı"
+    elif z > -0.3:
+        t = "o koşuların normal derecesi civarında"
+    else:
+        t = "o koşuların normal derecesinden yavaş"
+    ek = ""
+    if len(alan) >= 4:
+        ek = "; alanın en hızlı dereceli atı" if sira == 1 else "; alandaki en hızlı üç dereceden biri" if sira <= 3 else \
+             "; alanın en yavaş dereceli atlarından" if sira > len(alan) - 2 else ""
+    return f"Son 3 koşusundaki en iyi derecesi {t}{ek}."
+
+
 def yorum(r, race, rank: int, n: int, kupon: str, gecmis: list[str] | None = None) -> str:
     """r: Runner, race: Race. rank/n/kupon eski imza için duruyor; ekranda ayrıca gösterildiği için yoruma girmiyor."""
     if r.scratched:
@@ -189,6 +215,12 @@ def yorum(r, race, rank: int, n: int, kupon: str, gecmis: list[str] | None = Non
             out.append("Alanın en yüksek handikap puanlı atı.")
     except (ValueError, TypeError):
         pass
+    try:
+        hz = _hiz(r, race)
+    except Exception:
+        hz = None
+    if hz:
+        out.append(hz)
     out.append(_galop(r.galop or {}))
     st = _stil(gecmis or [])
     if st:
