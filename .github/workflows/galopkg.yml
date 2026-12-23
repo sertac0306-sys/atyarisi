@@ -1,0 +1,49 @@
+# yenibeygir.com'dan geçmiş galopları binici kilosuyla toplar (tek seferlik test verisi).
+name: galopkg
+on:
+  workflow_dispatch:
+jobs:
+  topla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        aralik: ["2026-06-01_2026-06-30", "2026-07-01_2026-07-31", "2026-08-01_2026-08-31", "2026-09-01_2026-09-30", "2026-10-01_2026-10-31", "2026-11-01_2026-11-30", "2026-12-01_2026-12-22"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: |
+          A="${{ matrix.aralik }}"
+          python scripts/galop_kg_arsiv.py "${A%_*}" "${A#*_}" "gkg_${A}.csv"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gkg_${{ matrix.aralik }}
+          path: gkg_*.csv
+  birlestir:
+    needs: topla
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: parcalar
+      - run: |
+          mkdir -p data
+          f=$(ls parcalar/*/*.csv | head -1)
+          head -1 "$f" > data/galop_kg_arsiv.csv
+          for x in parcalar/*/*.csv; do tail -n +2 "$x" >> data/galop_kg_arsiv.csv; done
+          wc -l data/galop_kg_arsiv.csv
+          git config user.name atyarisi-bot
+          git config user.email atyarisi-bot@users.noreply.github.com
+          git add data/galop_kg_arsiv.csv
+          git commit -m "Geçmiş galoplar binici kilosuyla (yenibeygir)"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs && git push && break; sleep 10; done
