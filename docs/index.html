@@ -1,137 +1,247 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Altılı</title><meta name="theme-color" content="#0b5d3b"><link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes">
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Altılı</title><meta name="theme-color" content="#f2f4f3"><link rel="manifest" href="manifest.json"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-:root{--bg:#f6f7f5;--fg:#1d2420;--mut:#6b746e;--card:#fff;--line:#e3e6e2;--ok:#1f8a4c;--okbg:#e3f4ea;--no:#b3261e;--nobg:#fbe9e7;--acc:#0b5d3b;--sel:#eef6f1}
-@media (prefers-color-scheme:dark){:root{--bg:#121513;--fg:#e8ece9;--mut:#9aa39d;--card:#1b1f1c;--line:#2b312d;--okbg:#173524;--nobg:#3a1c1a;--no:#ff8a80;--ok:#6fd49b;--sel:#1d2a22}}
-*{box-sizing:border-box}body{margin:0;font:15px/1.4 -apple-system,system-ui,sans-serif;background:var(--bg);color:var(--fg)}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px 0;border-bottom:1px solid var(--line)}
-.row{display:flex;gap:8px;align-items:center}h1{font-size:18px;margin:0;flex:1}
-input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg)}
-nav{display:flex;gap:4px;margin-top:10px}nav button{flex:1;font:inherit;font-weight:600;padding:9px 0;border:0;background:none;color:var(--mut);border-bottom:2px solid transparent}
-nav button.on{color:var(--fg);border-color:var(--acc)}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0}.chip{font:inherit;font-size:14px;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--fg);white-space:nowrap}
-.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
-main{padding:12px 16px 40px;max-width:720px;margin:auto}
-.card{scroll-margin-top:118px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.city{font-weight:650;font-size:16px}
-.meta{color:var(--mut);font-size:13px}.badge{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
-.main{background:var(--acc);color:#fff;border-color:var(--acc)}.ok{color:var(--ok)}.no{color:var(--no)}
-.legs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0 8px}
-.leg{border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;cursor:pointer}
-.leg b{display:block;font-size:11px;color:var(--mut);font-weight:500;white-space:nowrap}.leg span{display:block;font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;line-height:1.35;word-spacing:3px}
-.leg i,span.tek{display:inline-block;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.04em;color:#fff;background:var(--acc);border-radius:4px;padding:0 5px;vertical-align:middle}
-.leg i{margin-top:3px}.leg.tek{outline:2px solid var(--acc);outline-offset:-2px}.leg.won{background:var(--okbg)}.leg.lost{background:var(--nobg)}.leg small{display:block;font-size:11px;line-height:1.3;margin-top:3px;color:var(--no)}.leg.won small{color:var(--ok)}
-
-.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:4px 0 12px}.sum div{background:var(--card,#fff);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.sum b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.sum span{font-size:12px;color:var(--mut)}
-.hrow{display:grid;grid-template-columns:88px 1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}.hrow .c{font-weight:600}.hrow .m{font-size:12px;color:var(--mut)}
-.chips6{display:flex;gap:3px;margin-top:4px}.chips6 i{flex:1;height:7px;border-radius:3px;background:var(--line)}.chips6 i.w{background:var(--ok)}.chips6 i.l{background:var(--no)}.chips6 i.t{outline:1.5px solid var(--acc);outline-offset:1px}
-.st{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.st.ok{color:var(--ok)}.st.no{color:var(--no)}
-.rh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.rh b{font-size:16px}
-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}th{color:var(--mut);font-weight:500;font-size:12px;text-align:left;padding:4px}
-td{padding:7px 4px;border-top:1px solid var(--line);vertical-align:top}td.n{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-tr.h{cursor:pointer}tr.in td:first-child{box-shadow:inset 3px 0 var(--acc)}tr.in td{background:var(--sel)}
-.ad{font-weight:600}.sub{display:block;color:var(--mut);font-size:12px;font-weight:400}.ks{text-decoration:line-through;color:var(--mut)}
-.y td{background:var(--bg);font-size:13px;line-height:1.5;color:var(--fg)}.y .meta{margin-top:4px}
-.w1{color:var(--ok);font-weight:700}.empty{color:var(--mut);text-align:center;padding:40px 0}
-.g{display:inline-block;min-width:24px;text-align:center;border-radius:6px;padding:0 4px;font-weight:600}.g.hi{background:var(--okbg);color:var(--ok)}.g.lo{background:var(--nobg);color:var(--no)}
-.sonuc{font-weight:600;color:inherit}
-td.m{color:var(--mut)}
+:root{--bg:#f2f4f3;--card:#fff;--ink:#16201b;--mut:#5f6b65;--line:#e2e6e4;--acc:#146c43;--accbg:#e3f0e8;
+  --ok:#1e8e4e;--okbg:#e4f3ea;--no:#c0392b;--nobg:#fbeae8;--soft:#f6f8f7}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1311;--card:#181d1a;--ink:#e9eeeb;--mut:#9aa59f;--line:#29302c;--acc:#5cc58c;--accbg:#183326;
+  --ok:#6fd49b;--okbg:#163323;--no:#ff8a7a;--nobg:#3a1d19;--soft:#141916}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+header{position:sticky;top:0;z-index:10;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
+.bar{display:flex;align-items:center;gap:10px}
+.bar h1{font-size:20px;font-weight:700;margin:0;letter-spacing:-.01em}
+.upd{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:5px}
+.upd i{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
+.date{margin-left:auto;display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:2px}
+.date button{width:32px;height:32px;font-size:18px;color:var(--mut)}
+.date label{position:relative;font-weight:600;font-size:14px;padding:0 4px;white-space:nowrap}
+.date input{position:absolute;inset:0;opacity:0;width:100%}
+.seg{display:flex;background:var(--line);border-radius:11px;padding:3px;margin-top:10px}
+.seg button{flex:1;padding:8px 0;border-radius:8px;font-weight:600;font-size:14px;color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+main{padding:6px 12px calc(40px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.empty{color:var(--mut);text-align:center;padding:48px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.ch{padding:12px 14px 10px}
+.t1{display:flex;align-items:center;gap:8px}
+.t1 b{font-size:17px;font-weight:700;flex:1;min-width:0}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap;background:var(--soft);color:var(--mut);border:1px solid var(--line)}
+.pill.ok{background:var(--ok);border-color:var(--ok);color:#fff}.pill.no{background:var(--nobg);border-color:transparent;color:var(--no)}
+.pill.live{background:var(--accbg);border-color:transparent;color:var(--acc)}
+.sub{font-size:13px;color:var(--mut);margin-top:2px}
+.tag{font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--accbg);color:var(--acc);margin-left:4px;vertical-align:1px}
+/* ayak satırları */
+.leg{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer}
+.leg .k{font-size:12px;color:var(--mut);line-height:1.25}.leg .k b{display:block;font-size:15px;color:var(--ink)}
+.leg.won{background:var(--okbg)}.leg.lost{background:var(--nobg)}
+.horses{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.res{text-align:right;font-size:12px;line-height:1.3;max-width:120px}
+.res .ic{font-size:16px;font-weight:800}.won .res .ic{color:var(--ok)}.lost .res .ic{color:var(--no)}
+.res small{display:block;color:var(--mut)}
+.tekl{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--ink);border:1.5px solid var(--ink);border-radius:5px;padding:0 4px;align-self:center}
+.foot{padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.foot b{color:var(--ink)}
+details.cmp{border-top:1px solid var(--line)}details.cmp summary{padding:10px 14px;font-size:13px;color:var(--mut);cursor:pointer;list-style:none}
+details.cmp summary::-webkit-details-marker{display:none}details.cmp summary::after{content:" ›"}
+details.cmp[open] summary::after{content:" ⌄"}
+.cmprow{display:grid;grid-template-columns:54px 1fr 1fr;gap:10px;padding:7px 14px;border-top:1px dashed var(--line);font-size:13px;align-items:center}
+.cmprow .same{opacity:.5}
+/* forma numarası */
+.sc{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:26px;padding:0 5px;border-radius:6px;font-weight:800;font-size:14px;color:#fff;background:#8a938e;font-variant-numeric:tabular-nums;flex:none}
+.sc.d{color:#16201b}.sc.sm{min-width:22px;height:20px;font-size:12px;border-radius:5px;padding:0 3px}
+.sc.out{opacity:.35}
+/* program */
+.scroll{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 13px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.rchip{flex:none;width:44px;padding:6px 0;border-radius:10px;background:var(--card);border:1px solid var(--line);text-align:center;font-weight:700;font-size:15px;position:relative;line-height:1.1}
+.rchip small{display:block;font-size:10px;font-weight:500;color:var(--mut)}
+.rchip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}.rchip.on small{color:var(--bg);opacity:.75}
+.rchip.k::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.rchip.done{opacity:.6}.rchip.on.done{opacity:1}
+.rhead{padding:12px 14px}.rhead b{font-size:17px}.rres{padding:8px 14px;border-top:1px solid var(--line);font-size:13px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--soft)}
+.rres span{display:inline-flex;gap:5px;align-items:center}
+.hr{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer}
+.hr.in{box-shadow:inset 3px 0 var(--acc)}
+.hr .nm{font-weight:650;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.hr .nm.ks{text-decoration:line-through;color:var(--mut)}
+.hr .sm{font-size:12px;color:var(--mut);line-height:1.35;margin-top:1px}
+.hr .r{text-align:right;min-width:62px}
+.hr .r b{font-size:16px;font-variant-numeric:tabular-nums}
+.hr .r small{display:block;font-size:11px;color:var(--mut)}
+.barw{height:4px;background:var(--line);border-radius:2px;margin-top:3px;overflow:hidden}.barw i{display:block;height:100%;background:var(--acc)}
+.pos{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}.pos.p1{color:var(--ok)}
+.yor{display:none;padding:2px 14px 12px 52px;font-size:13.5px;line-height:1.55}
+.yor .x{margin-top:6px;font-size:12px;color:var(--mut)}
+.hr.open+.yor{display:block}
+.kb{font-size:11px;font-weight:700;color:var(--acc)}
+/* geçmiş */
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sum b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.sum span{font-size:12px;color:var(--mut)}
+.hrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid var(--line)}
+.hrow:first-child{border-top:0}
+.hrow .c{font-weight:650}.hrow .m{font-size:12px;color:var(--mut)}
+.sq{display:flex;gap:3px;margin-top:5px}.sq i{width:18px;height:7px;border-radius:2px;background:var(--line)}
+.sq i.w{background:var(--ok)}.sq i.l{background:var(--no)}.sq i.t{outline:1.5px solid var(--ink);outline-offset:1px}
+.st{font-weight:800;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.st.ok{color:var(--ok)}.st.no{color:var(--no)}.st small{display:block;font-size:11px;font-weight:600}
 </style></head><body>
-<header><div class="row"><h1>Altılı <small class="meta" id="g"></small></h1><input type="date" id="d"></div>
-<nav><button id="t1" class="on">Kuponlar</button><button id="t2">Program</button><button id="t3">Tüm kuponlar</button></nav></header>
+<header>
+  <div class="bar"><h1>Altılı</h1><span class="upd" id="g"></span>
+    <div class="date"><button id="dp" aria-label="Önceki gün">‹</button><label><span id="dl"></span><input type="date" id="d"></label><button id="dn" aria-label="Sonraki gün">›</button></div></div>
+  <div class="seg"><button id="t1" class="on">Kuponlar</button><button id="t2">Program</button><button id="t3">Geçmiş</button></div>
+</header>
 <main id="m"><p class="empty">Yükleniyor…</p></main>
 <script>
-const $=s=>document.querySelector(s),pct=x=>x==null?'':'%'+(x*100).toFixed(1).replace('.',','),cap=s=>s?s[0].toLocaleUpperCase('tr')+s.slice(1):'';
-const NM={istanbul:'İstanbul',izmir:'İzmir',sanliurfa:'Şanlıurfa',elazig:'Elazığ',diyarbakir:'Diyarbakır'},cn=c=>NM[c]||cap(c);
-let G=null,tab='k',city=null;const d=$('#d');d.onchange=load;
+const $=s=>document.querySelector(s);
+const NM={istanbul:'İstanbul',izmir:'İzmir',sanliurfa:'Şanlıurfa',elazig:'Elazığ',diyarbakir:'Diyarbakır',adana:'Adana',ankara:'Ankara',bursa:'Bursa',kocaeli:'Kocaeli',antalya:'Antalya'};
+const cn=c=>NM[c]||c;
+const AY=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],GUN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+const tarih=s=>{const [y,m,d]=s.split('-').map(Number);const w=new Date(Date.UTC(y,m-1,d)).getUTCDay();return `${d} ${AY[m-1]} ${GUN[w]}`};
+const tc=s=>(s||'').toLocaleLowerCase('tr').split(' ').map(w=>w?w[0].toLocaleUpperCase('tr')+w.slice(1):w).join(' ');
+const jk=s=>{s=(s||'').replace(/ AP$/,'');const m=s.match(/^((?:[A-ZÇĞİÖŞÜ]{1,3}\.)+)\s*(.*)$/);return m?m[1]+' '+tc(m[2]):tc(s)};
+const pct=x=>x==null?'–':'%'+Math.round(x*100);
+const gny=x=>Number(x).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const TL=x=>Number(x||0).toLocaleString('tr-TR',{maximumFractionDigits:0})+' TL';
+// TJK forma renkleri (numaraya göre)
+const SC={1:'#ea1c28',2:'#0314b9',3:'#e18816',4:'#239e32',5:'#111',6:'#700aa0',7:'#03a1fa',8:'#581e12',9:'#caa644',10:'#887adb',11:'#215c30',12:'#ce0a5a',13:'#d7bea4',14:'#919662',15:'#cf6465',16:'#a5deee'};
+const DARK=new Set(['13','16']);
+const chip=(no,cls='')=>`<span class="sc ${cls} ${DARK.has(String(no))?'d':''}" style="background:${SC[no]||'#8a938e'}">${no}</span>`;
+
+let G=null,tab='k',city=null,rno={};const d=$('#d');
+const setDL=()=>$('#dl').textContent=tarih(d.value);
+d.onchange=()=>{setDL();load()};
+const shift=n=>{const t=new Date(d.value+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+n);d.value=t.toISOString().slice(0,10);setDL();load()};
+$('#dp').onclick=()=>shift(-1);$('#dn').onclick=()=>shift(1);
 $('#t1').onclick=()=>{tab='k';draw()};$('#t2').onclick=()=>{tab='p';draw()};$('#t3').onclick=()=>{tab='h';draw()};
+let guncel='';
 async function init(){const ix=await fetch('data/index.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({dates:[]}));
-  d.value=ix.dates[0]||new Date(Date.now()+3*36e5).toISOString().slice(0,10);$('#g').textContent=ix.guncel?'· '+ix.guncel.slice(11,16):'';load()}
+  d.value=(ix.dates||[]).includes(isoTR())?isoTR():(ix.dates[0]||isoTR());guncel=ix.guncel?ix.guncel.slice(11,16):'';setDL();upd(guncel?'güncel '+guncel:'');load()}
+function upd(t,live){$('#g').innerHTML=t?`${live?'<i></i>':''}${t}`:''}
 async function load(){G=await fetch('data/'+d.value+'.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({kuponlar:[],kosular:{}}));city=null;draw();canliSonuc()}
 function inCoupon(c,no){const r=[];for(const k of G.kuponlar){const v=k.legs[no];if(v&&k.city===c)r.push({legs:v,tek:(k.tekler||[k.tek_race]).includes(+no)})}return r}
+const R_=(c,k)=>(G.kosular||{})[c+'|'+k];
 
 // ---- Canlı sonuçlar: tjk CDN sonuç CSV'si tarayıcıdan dakikada bir okunur (CORS açık) ----
 const CNM={adana:'Adana',izmir:'İzmir',istanbul:'İstanbul',bursa:'Bursa',ankara:'Ankara',sanliurfa:'Şanlıurfa',elazig:'Elazığ',diyarbakir:'Diyarbakır',kocaeli:'Kocaeli',antalya:'Antalya'};
-const isoTR=()=>new Date(Date.now()+3*36e5).toISOString().slice(0,10);
+function isoTR(){return new Date(Date.now()+3*36e5).toISOString().slice(0,10)}
 const num=x=>{const v=parseFloat(String(x||'').trim().replace(/\./g,'').replace(',','.'));return isNaN(v)?null:v};
 function parsePay(ln){return ln.split(/,\s(?=(?:\d+\. )?[0-9A-ZÇĞİÖŞÜ' ]+\()/).map(x=>{const m=x.trim().match(/^(.*?)\(([^)]*)\)\s*:\s*(.*)$/);if(!m)return null;const v=m[3].trim().replace(/,$/,'');const a=v.match(/^([\d.]+,\d+)\s*TL/);return {bet:m[1].trim(),combo:m[2],text:v,amount:a?num(a[1]):null}}).filter(Boolean)}
 function eslestir(atlar,nm){let best=null;for(const a of atlar){const n=(a.ad||'').toUpperCase();if(nm===n||nm.startsWith(n+' ')){if(!best||n.length>best.ad.length)best=a}}return best}
 function parseSonuc(c,t){let k=null,hdr=false,ch=false;
   for(const ln of t.split(/\r?\n/)){const m=ln.match(/^(\d+)\. Kosu/);if(m){k=+m[1];hdr=false;continue}
-    if(k==null)continue;const R=(G.kosular||{})[c+'|'+k];if(!R)continue;
+    if(k==null)continue;const R=R_(c,k);if(!R)continue;
     if(ln.startsWith('At No;')){hdr=true;continue}
     if(hdr&&/^\d+;/.test(ln)){const f=ln.split(';');const pos=+f[0];const a=eslestir(R.atlar,(f[1]||'').trim().toUpperCase());
       if(a&&pos&&(f[12]||'').trim()){const g=num(f[13]);if(a.sira!==pos||(g!=null&&a.ganyan!==g)){a.sira=pos;if(g!=null)a.ganyan=g;ch=true}}continue}
     if(/GANYAN\(/.test(ln)){hdr=false;const p=parsePay(ln);if(JSON.stringify(p)!==JSON.stringify(R.payouts||[])){R.payouts=p;ch=true}}}
   return ch}
 function kuponCanli(){for(const c of G.kuponlar||[]){const lr={};let hits=0,done=true;
-  for(const k of Object.keys(c.legs)){const R=(G.kosular||{})[c.city+'|'+k];const w=R?R.atlar.filter(a=>a.sira===1).map(a=>a.no):[];
+  for(const k of Object.keys(c.legs)){const R=R_(c.city,k);const w=R?R.atlar.filter(a=>a.sira===1).map(a=>a.no):[];
     if(!w.length){done=false;continue}let won=w.some(x=>c.legs[k].includes(x)),ek=null;
     if(!won&&R.ekuri)for(const g of R.ekuri){const gg=(Array.isArray(g)?g:[g]).map(String);if(w.some(x=>gg.includes(x))){const e=c.legs[k].find(x=>gg.includes(x));if(e){won=true;ek=e}}}
     lr[k]={winner:w,won,ekuri:ek};hits+=won}
   c.leg_results=lr;c.hits=hits;
   if(done&&Object.keys(lr).length===Object.keys(c.legs).length){c.status=hits===Object.keys(c.legs).length?'Tuttu':'Yattı';
-    const last=G.kosular[c.city+'|'+Math.max(...Object.keys(c.legs).map(Number))];const nm=c.bet.replace('altılı',"6'LI GANYAN");
+    const last=R_(c.city,Math.max(...Object.keys(c.legs).map(Number)));const nm=c.bet.replace('altılı',"6'LI GANYAN");
     const p=((last&&last.payouts)||[]).find(p=>p.bet===nm||p.bet==="6'LI GANYAN");
     if(p){c.odeme_text=p.text;c.odeme=p.amount;c.payout_tl=c.status==='Tuttu'&&p.amount?Math.round(p.amount*125)/100:0}}}}
-let canliT=null;
 async function canliSonuc(){if(!G||d.value!==isoTR())return;const [y,m,dd]=d.value.split('-');
   const cities=[...new Set(Object.keys(G.kosular||{}).map(k=>k.split('|')[0]))];let ch=false;
   for(const c of cities){if(!CNM[c])continue;const u=`https://medya-cdn.tjk.org/raporftp/TJKPDF/${y}/${d.value}/CSV/GunlukYarisSonuclari/${dd}.${m}.${y}-${encodeURIComponent(CNM[c])}-GunlukYarisSonuclari-TR.csv?t=${Date.now()}`;
     try{const t=await fetch(u,{cache:'no-store'}).then(r=>r.ok?r.text():'');if(t)ch=parseSonuc(c,t)||ch}catch(e){}}
   if(ch){kuponCanli();if(tab!=='h')draw()}
-  $('#g').textContent='· canlı sonuç '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}
+  upd('canlı '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),true)}
 setInterval(canliSonuc,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)canliSonuc()});
 
-function draw(){$('#t1').classList.toggle('on',tab==='k');$('#t2').classList.toggle('on',tab==='p');$('#t3').classList.toggle('on',tab==='h');tab==='k'?kuponlar():tab==='p'?program():tumu()}
+function draw(){for(const [id,t] of [['t1','k'],['t2','p'],['t3','h']])$('#'+id).classList.toggle('on',tab===t);
+  tab==='k'?kuponlar():tab==='p'?program():tumu()}
+
+// ---------- KUPONLAR ----------
+function durum(c){
+  const n=Object.keys(c.legs).length,b=Object.keys(c.leg_results||{}).length;
+  if(c.status==='Tuttu')return '<span class="pill ok">TUTTU</span>';
+  if(c.status==='Yattı')return `<span class="pill no">Yattı · ${c.hits}/${n}</span>`;
+  if(b)return `<span class="pill live">${c.hits}/${b} tuttu</span>`;
+  return '<span class="pill">Bekliyor</span>'}
 function kuponlar(){const m=$('#m');
-  if(!G.kuponlar.length){m.innerHTML='<p class="empty">Bu gün için kupon yok.</p>';return}
+  if(!(G.kuponlar||[]).length){m.innerHTML='<p class="empty">Bu gün için kupon yok.</p>';return}
   m.innerHTML=G.kuponlar.map(c=>{
-    const st=c.status==='Tuttu'?'<span class="ok">TUTTU</span>':c.status==='Yattı'?`<span class="no">${c.hits}/6</span>`:c.status;
-    const legs=Object.entries(c.legs).map(([k,v])=>{const lr=c.leg_results[k]||{};const cls=[(c.tekler||[c.tek_race]).includes(+k)?'tek':'',lr.won===true?'won':lr.won===false?'lost':''].join(' ');
-      return `<div class="leg ${cls}" onclick="git('${c.city}',${k})"><b>${k}. koşu</b><span>${v.join(' ')}</span>${(c.tekler||[c.tek_race]).includes(+k)?'<i>TEK</i>':''}${lr.winner?`<small>${kaz(c.city,k)}</small>`:''}</div>`}).join('');
-    return `<div class="card"><div class="top"><span class="city">${cn(c.city)} · ${c.bet}</span>
-      <span>${c.is_main?'<span class="badge main">Ana kupon</span> ':''}${c.shadow?'<span class="badge">Gölge</span>':''}</span></div>
-      <div class="meta">İlk ayak ${c.first_time} · ${c.komb} komb. · ${c.cost_tl.toLocaleString('tr-TR')} TL · tahmini isabet ${pct(c.cov)} · ${st}${c.payout_tl?' · kazanç '+TL(c.payout_tl):''}${c.odeme_text?' · 6\'lı '+c.odeme_text.replace(/ TL$/,' TL')+' ödedi':''}</div>
-      <div class="legs">${legs}</div>${sh(c)}${c.notes&&c.notes.length?`<div class="meta">${c.notes.join(' · ')}</div>`:''}</div>`}).join('')}
-function sh(c){const x=c.sheet;if(!x)return'';
-  const legs=Object.entries(x.legs).map(([k,v])=>{const w=x.sonuc[k];const same=v.slice().sort().join()===(c.legs[k]||[]).slice().sort().join();
-    return `<div class="leg ${+k===x.tek?'tek':''} ${w===true?'won':w===false?'lost':''}" style="${same?'opacity:.55':''}"><b>${k}. koşu</b><span>${v.join(' ')}</span>${+k===x.tek?'<i>TEK</i>':''}</div>`}).join('');
-  const sk=x.hits==null?'':` · Sheet ${x.hits}/6, backend ${c.hits??'–'}/6`;
-  return `<div class="meta">Sheetteki kupon (Claude) · aynı ayak ${x.ayni_ayak}/6${x.ayni_tek?' · aynı tek':' · farklı tek'}${sk}</div><div class="legs">${legs}</div>`}
-function kaz(c,no){const r=(G.kosular||{})[c+'|'+no];if(!r)return'';const w=r.atlar.filter(a=>a.sira===1);
-  return w.map(a=>`${a.no} ${a.ad} kazandı${a.ganyan?' · '+gny(a.ganyan):''}`).join(', ')}
-function gny(x){return Number(x).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})}
-const TL=x=>Number(x||0).toLocaleString('tr-TR',{maximumFractionDigits:0})+' TL';
-let HS={},src='app';
-async function tumu(){const m=$('#m');const f=src==='app'?'kuponlar':'sheet_kuponlar';if(!HS[f])HS[f]=await fetch('data/'+f+'.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>[]);let H=HS[f];if(src==='app'&&G&&d.value===isoTR()){const L={};for(const c of G.kuponlar||[])L[c.city+'|'+c.bet]=c;H=H.map(r=>r.date===d.value&&L[r.city+'|'+r.bet]?Object.assign({},r,{status:L[r.city+'|'+r.bet].status,hits:L[r.city+'|'+r.bet].hits,leg_results:L[r.city+'|'+r.bet].leg_results,odeme_text:L[r.city+'|'+r.bet].odeme_text,payout_tl:L[r.city+'|'+r.bet].payout_tl}):r)}
-  const chips=`<div class="chips"><button class="chip ${src==='app'?'on':''}" onclick="src='app';tumu()">Uygulama</button><button class="chip ${src==='sheet'?'on':''}" onclick="src='sheet';tumu()">Sheet (Claude)</button></div>`;
-  if(!H.length){m.innerHTML=chips+'<p class="empty">Henüz kupon yok.</p>';return}
-  const done=H.filter(c=>c.status==='Tuttu'||c.status==='Yattı');const won=done.filter(c=>c.status==='Tuttu');
-  const cost=done.reduce((a,c)=>a+(c.cost_tl||0),0),pay=won.reduce((a,c)=>a+(c.payout_tl||0),0);
-  const legs=done.reduce((a,c)=>a+(c.hits||0),0),tk=done.flatMap(c=>(c.tekler||[]).map(k=>(c.leg_results[k]||{}).won)).filter(x=>x!=null);
-  const sh=done.filter(c=>c.sheet&&c.sheet.hits!=null);
-  m.innerHTML=chips+`<div class="sum"><div><b>${done.length}</b><span>sonuçlanan kupon</span></div><div><b>${won.length}</b><span>tutan kupon</span></div><div><b>${done.length?(legs/done.length).toLocaleString('tr-TR',{maximumFractionDigits:1}):'–'}/6</b><span>ortalama bilinen ayak</span></div><div><b>${tk.length?Math.round(100*tk.filter(x=>x).length/tk.length)+'%':'–'}</b><span>tek isabeti (${tk.filter(x=>x).length}/${tk.length})</span></div><div><b>${TL(cost)}</b><span>maliyet</span></div><div><b>${TL(pay)}</b><span>ikramiye</span></div><div><b style="color:var(${pay-cost>=0?'--ok':'--no'})">${(pay-cost>=0?'+':'')+TL(pay-cost)}</b><span>net</span></div>${sh.length?`<div><b>${sh.reduce((a,c)=>a+c.hits,0)}–${sh.reduce((a,c)=>a+c.sheet.hits,0)}</b><span>ayak: uygulama–sheet (${sh.length} kupon)</span></div>`:''}</div>`+
-  H.map(c=>{const ks=Object.keys(c.legs).sort((a,b)=>a-b);const tek=c.tekler||[];
-    const ch=ks.map(k=>{const r=c.leg_results[k]||{};return `<i class="${r.won===true?'w':r.won===false?'l':''} ${tek.includes(+k)?'t':''}" title="${k}. koşu: ${c.legs[k].join('-')}"></i>`}).join('');
-    const st=c.status==='Tuttu'?`<span class="st ok">TUTTU<br>${TL(c.payout_tl)}</span>`:c.status==='Yattı'?`<span class="st no">${c.hits}/6</span>`:`<span class="st">${Object.keys(c.leg_results).length?c.hits+'/'+Object.keys(c.leg_results).length:'Bekliyor'}</span>`;
-    return `<div class="hrow" ${src==='app'?`onclick="d.value='${c.date}';tab='k';load()"`:''}><div class="m">${c.date.split('-').reverse().join('.')}<br>${c.first_time||''}</div><div><span class="c">${cn(c.city)} · ${c.bet}</span> <span class="m">${c.komb} komb. · ${TL(c.cost_tl)}${c.is_main?' · ana':''}${c.sheet&&c.sheet.hits!=null?' · sheet '+c.sheet.hits+'/6':''}${c.odeme_text?' · '+(/ödedi|devretti|çıkmadı/.test(c.odeme_text)?c.odeme_text:"6'lı "+c.odeme_text+' ödedi'):''}</span><div class="chips6">${ch}</div></div>${st}</div>`}).join('')}
-function git(c,no){tab='p';city=c;draw();setTimeout(()=>{const e=document.getElementById('r-'+c+'-'+no);e&&e.scrollIntoView({behavior:'smooth',block:'start'})},50)}
+    const tek=c.tekler||[c.tek_race];
+    const legs=Object.keys(c.legs).sort((a,b)=>a-b).map((k,i)=>{const v=c.legs[k];const lr=(c.leg_results||{})[k]||{};const R=R_(c.city,k);
+      const cls=lr.won===true?'won':lr.won===false?'lost':'';
+      let res='';
+      if(lr.winner&&lr.winner.length){const w=R?R.atlar.find(a=>a.no===lr.winner[0]):null;
+        res=`<div class="res"><span class="ic">${lr.won?'✓':'✗'}</span><small>${lr.winner[0]} ${w?tc(w.ad):''}${w&&w.ganyan?' · '+gny(w.ganyan):''}</small>${lr.ekuri?'<small>eküri</small>':''}</div>`}
+      else res=`<div class="res"><small>${R?R.time:''}</small></div>`;
+      return `<div class="leg ${cls}" onclick="git('${c.city}',${k})"><div class="k"><b>${i+1}. ayak</b>${k}. koşu</div>
+        <div class="horses">${v.map(n=>chip(n,lr.winner&&lr.winner.length&&!lr.winner.includes(n)&&lr.won===false?'':'' )).join('')}${tek.includes(+k)?'<span class="tekl">TEK</span>':''}</div>${res}</div>`}).join('');
+    const odeme=c.odeme_text?`6'lı ${c.odeme_text.replace(/ TL$/,'')} TL ödedi`:'';
+    const foot=(c.payout_tl||odeme)?`<div class="foot"><span>${odeme}</span>${c.payout_tl?`<span>Kazanç <b>${TL(c.payout_tl)}</b></span>`:''}</div>`:'';
+    return `<div class="card"><div class="ch"><div class="t1"><b>${cn(c.city)} · ${c.bet}</b>${durum(c)}</div>
+      <div class="sub">${c.first_time} · ${c.komb} kombinasyon · ${TL(c.cost_tl)}${c.is_main?'<span class="tag">Ana kupon</span>':''}</div></div>
+      ${legs}${foot}${cmp(c)}</div>`}).join('')}
+function cmp(c){const x=c.sheet;if(!x)return'';
+  const rows=Object.keys(x.legs).sort((a,b)=>a-b).map((k,i)=>{const a=c.legs[k]||[],b=x.legs[k]||[];const same=a.slice().sort().join()===b.slice().sort().join();
+    return `<div class="cmprow"><span class="sub">${i+1}. ayak</span><span class="horses ${same?'same':''}">${a.map(n=>chip(n,'sm')).join('')}</span><span class="horses ${same?'same':''}">${b.map(n=>chip(n,'sm')).join('')}</span></div>`}).join('');
+  const s=x.hits==null?'':` · uygulama ${c.hits??'–'}/6, sheet ${x.hits}/6`;
+  return `<details class="cmp"><summary>Sheetteki Claude kuponuyla karşılaştır · ${x.ayni_ayak}/6 ayak aynı${s}</summary>
+    <div class="cmprow"><span></span><span class="sub">Uygulama</span><span class="sub">Sheet</span></div>${rows}</details>`}
+function git(c,no){tab='p';city=c;rno[c]=+no;draw();window.scrollTo({top:0})}
+
+// ---------- PROGRAM ----------
 function program(){const m=$('#m');const keys=Object.keys(G.kosular||{});
   if(!keys.length){m.innerHTML='<p class="empty">Bu gün için program yok.</p>';return}
   const cities=[...new Set(keys.map(k=>k.split('|')[0]))];city=city&&cities.includes(city)?city:cities[0];
   const races=keys.filter(k=>k.startsWith(city+'|')).map(k=>G.kosular[k]).sort((a,b)=>a.no-b.no);
-  m.innerHTML=`<div class="chips">${cities.map(c=>`<button class="chip ${c===city?'on':''}" onclick="city='${c}';program()">${cn(c)}</button>`).join('')}</div>`+
-  races.map(r=>{const kc=inCoupon(r.city,r.no);const tek=kc.some(x=>x.tek);const picks=new Set(kc.flatMap(x=>x.legs));const done=r.atlar.some(a=>a.sira);
-    return `<div class="card" id="r-${r.city}-${r.no}"><div class="rh"><b>${r.no}. koşu · ${r.time}</b><span>${kc.length?(tek?'<span class="tek">TEK</span> ':'')+'<span class="badge">Kupon ayağı</span>':''}</span></div>
-    <div class="meta">${r.type} · ${r.dist} m ${r.surface}${r.pist?' · Pist: '+r.pist:''}</div>${done?`<div class="meta sonuc">${r.atlar.filter(a=>a.sira&&a.sira<=4).sort((x,y)=>x.sira-y.sira).map(a=>`${a.sira}. ${a.no} ${a.ad}${a.sira===1&&a.ganyan?' (ganyan '+gny(a.ganyan)+')':''}`).join(' · ')}</div>`:''}
-    <table><tr><th>No</th><th>At</th><th class="n">Puan</th><th class="n">Şans</th><th class="n">Galop</th><th class="n">AGF</th>${done?'<th class="n">Sıra</th><th class="n">Gny</th><th title="videodan okunan koşu stili">Stil</th>':'<th class="n" title="tjk muhtemel ganyan">Gny</th>'}</tr>
-    ${r.atlar.map((a,i)=>{const gp=a.galop_puan;const gc=gp==null?'':gp>=60?'hi':gp<40?'lo':'';
-      return `<tr class="h ${picks.has(a.no)?'in':''}" onclick="ac(this)"><td class="n">${a.no}</td><td><span class="ad ${a.kosmaz?'ks':''}">${a.ad.toLocaleLowerCase('tr').split(' ').map(cap).join(' ')}</span><span class="sub">${(a.jokey||'').replace(' AP',' (ap)')} · ${a.kilo} kg · HP ${a.hp||'-'}</span></td>
-      <td class="n">${a.puan==null?'':Math.round(a.puan)}</td><td class="n">${pct(a.p)}</td><td class="n">${gp==null?'–':`<span class="g ${gc}">${gp}</span>`}</td><td class="n">${a.agf==null?'':'%'+String(a.agf).replace('.',',')}</td>${done?`<td class="n ${a.sira===1?'w1':''}">${a.sira??''}</td><td class="n">${a.ganyan?gny(a.ganyan):''}</td><td class="m" title="${a.stil?'başta '+(a.erken||'10+')+'., ortada '+(a.orta||'10+')+'., son düzlükte '+(a.son_duzluk||'10+')+'.':''}">${a.stil||''}</td>`:`<td class="n m">${a.ganyan_m?gny(a.ganyan_m):''}</td>`}</tr>
-      <tr class="y" hidden><td colspan="${done?9:7}">${a.yorum||''}<div class="meta">${a.baba?'Baba '+a.baba+' · Anne '+a.anne+' · ':''}${a.yas||''}${a.antrenor?' · Antrenör '+a.antrenor:''}${a.son6?' · Son 6: '+a.son6:''}${a.derece?' · Derece '+a.derece:''}${a.ganyan?' · Ganyan '+gny(a.ganyan):''}</div></td></tr>`}).join('')}
-    </table></div>`}).join('')}
-function ac(tr){const y=tr.nextElementSibling;y.hidden=!y.hidden}
+  if(!rno[city]||!races.some(r=>r.no===rno[city])){const nx=races.find(r=>!r.atlar.some(a=>a.sira));rno[city]=(nx||races[0]).no}
+  const r=races.find(x=>x.no===rno[city]);
+  const kc=inCoupon(r.city,r.no),tek=kc.some(x=>x.tek),picks=new Set(kc.flatMap(x=>x.legs)),done=r.atlar.some(a=>a.sira);
+  const cityChips=cities.length>1?`<div class="scroll">${cities.map(c=>`<button class="chip ${c===city?'on':''}" onclick="city='${c}';program()">${cn(c)}</button>`).join('')}</div>`:'';
+  const raceChips=`<div class="scroll">${races.map(x=>`<button class="rchip ${x.no===r.no?'on':''} ${inCoupon(x.city,x.no).length?'k':''} ${x.atlar.some(a=>a.sira)?'done':''}" onclick="rno['${city}']=${x.no};program()">${x.no}<small>${x.time}</small></button>`).join('')}</div>`;
+  const top=done?r.atlar.filter(a=>a.sira&&a.sira<=3).sort((a,b)=>a.sira-b.sira):[];
+  const atlar=done?r.atlar.slice().sort((a,b)=>(a.sira||99)-(b.sira||99)):r.atlar.slice().sort((a,b)=>(+a.no)-(+b.no));
+  const maxp=Math.max(...r.atlar.map(a=>a.p||0),.01);
+  const rows=atlar.map(a=>{const gp=a.galop_puan;
+    const bilgi=[a.agf!=null?'AGF %'+String(a.agf).replace('.',','):'',(!done&&a.ganyan_m)?'Gny '+gny(a.ganyan_m):'',gp!=null?'Galop '+gp:'',done&&a.stil?a.stil:''].filter(Boolean).join(' · ');
+    const right=done?`<div class="r">${a.sira?`<span class="pos ${a.sira===1?'p1':''}">${a.sira}.</span>`:'<small>–</small>'}<small>${a.ganyan?'Gny '+gny(a.ganyan):''}</small></div>`
+      :`<div class="r"><b>${pct(a.p)}</b><div class="barw"><i style="width:${Math.round(100*(a.p||0)/maxp)}%"></i></div><small>şans</small></div>`;
+    return `<div class="hr ${picks.has(a.no)?'in':''}" onclick="this.classList.toggle('open')">${chip(a.no,a.kosmaz?'out':'')}
+      <div><div class="nm ${a.kosmaz?'ks':''}">${tc(a.ad)}${picks.has(a.no)?' <span class="kb">'+(tek?'TEK':'KUPON')+'</span>':''}</div>
+      <div class="sm">${jk(a.jokey)}${(a.jokey||'').endsWith(' AP')?' (ap)':''} · ${a.kilo} kg${a.kulvar?' · '+a.kulvar+'. kulvar':''}</div>
+      ${bilgi?`<div class="sm">${bilgi}</div>`:''}</div>${right}</div>
+      <div class="yor">${a.kosmaz?'Koşmuyor.':(a.yorum||'')}<div class="x">${a.baba?'Baba '+tc(a.baba)+' · Anne '+tc(a.anne):''}${a.antrenor?' · Antrenör '+tc(a.antrenor):''}${a.hp?' · Handikap '+a.hp:''}</div></div>`}).join('');
+  m.innerHTML=cityChips+raceChips+`<div class="card"><div class="rhead"><b>${r.no}. koşu · ${r.time}</b>${kc.length?`<span class="tag">${tek?'TEK AYAK':'KUPON AYAĞI'}</span>`:''}
+    <div class="sub">${r.type||''} · ${r.dist} m ${r.surface||''}${r.pist?' · '+r.pist:''}</div></div>
+    ${done?`<div class="rres">${top.map(a=>`<span>${a.sira}. ${chip(a.no,'sm')} ${tc(a.ad)}</span>`).join('')}${top[0]&&top[0].ganyan?`<span class="sub">ganyan ${gny(top[0].ganyan)}</span>`:''}</div>`:''}
+    ${rows}</div><p class="sub" style="text-align:center">Bir ata dokunursan yorumu açılır.</p>`}
+
+// ---------- GEÇMİŞ ----------
+let HS={},src='app';
+async function tumu(){const m=$('#m');const f=src==='app'?'kuponlar':'sheet_kuponlar';
+  if(!HS[f])HS[f]=await fetch('data/'+f+'.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>[]);let H=HS[f];
+  if(src==='app'&&G&&d.value===isoTR()){const L={};for(const c of G.kuponlar||[])L[c.city+'|'+c.bet]=c;
+    H=H.map(r=>{const c=r.date===d.value&&L[r.city+'|'+r.bet];return c?Object.assign({},r,{status:c.status,hits:c.hits,leg_results:c.leg_results,odeme_text:c.odeme_text,payout_tl:c.payout_tl}):r})}
+  const seg=`<div class="seg" style="margin:4px 0 12px"><button class="${src==='app'?'on':''}" onclick="src='app';tumu()">Uygulama</button><button class="${src==='sheet'?'on':''}" onclick="src='sheet';tumu()">Sheet (Claude)</button></div>`;
+  if(!H.length){m.innerHTML=seg+'<p class="empty">Henüz kupon yok.</p>';return}
+  const done=H.filter(c=>c.status==='Tuttu'||c.status==='Yattı'),won=done.filter(c=>c.status==='Tuttu');
+  const cost=done.reduce((a,c)=>a+(c.cost_tl||0),0),pay=won.reduce((a,c)=>a+(c.payout_tl||0),0);
+  const legs=done.reduce((a,c)=>a+(c.hits||0),0),tk=done.flatMap(c=>(c.tekler||[]).map(k=>((c.leg_results||{})[k]||{}).won)).filter(x=>x!=null);
+  const net=pay-cost;
+  const sum=`<div class="sum"><div><b>${won.length} / ${done.length}</b><span>tutan kupon</span></div>
+    <div><b style="color:var(${net>=0?'--ok':'--no'})">${(net>=0?'+':'')+TL(net)}</b><span>net (ikramiye ${TL(pay)})</span></div>
+    <div><b>${done.length?(legs/done.length).toLocaleString('tr-TR',{maximumFractionDigits:1}):'–'} / 6</b><span>ortalama bilinen ayak</span></div>
+    <div><b>${tk.length?'%'+Math.round(100*tk.filter(x=>x).length/tk.length):'–'}</b><span>tek isabeti (${tk.filter(x=>x).length}/${tk.length})</span></div></div>`;
+  const list=H.map(c=>{const ks=Object.keys(c.legs).sort((a,b)=>a-b);const tek=c.tekler||[];const lr=c.leg_results||{};
+    const sq=ks.map(k=>{const r=lr[k]||{};return `<i class="${r.won===true?'w':r.won===false?'l':''} ${tek.includes(+k)?'t':''}"></i>`}).join('');
+    const nb=Object.keys(lr).length;
+    const st=c.status==='Tuttu'?`<div class="st ok">TUTTU<small>${TL(c.payout_tl)}</small></div>`:c.status==='Yattı'?`<div class="st no">${c.hits}/6</div>`:`<div class="st">${nb?c.hits+'/'+nb:'<small>Bekliyor</small>'}</div>`;
+    const od=c.odeme_text?(/ödedi|devretti|çıkmadı/.test(c.odeme_text)?c.odeme_text:"6'lı "+c.odeme_text.replace(/ TL$/,'')+' TL ödedi'):'';
+    return `<div class="hrow" ${src==='app'?`onclick="d.value='${c.date}';setDL();tab='k';load()"`:''}><div><div class="c">${cn(c.city)} · ${c.bet}${c.is_main?'<span class="tag">Ana</span>':''}</div>
+      <div class="m">${tarih(c.date)} · ${TL(c.cost_tl)}${od?' · '+od:''}</div><div class="sq">${sq}</div></div>${st}</div>`}).join('');
+  m.innerHTML=seg+sum+`<div class="card">${list}</div>`}
 init();
 </script></body></html>
