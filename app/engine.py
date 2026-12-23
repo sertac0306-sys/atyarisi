@@ -52,7 +52,8 @@ def _kupon_kur(day: dt.date):
     return kupon_kur
 
 
-def butce_genislik(P: dict, legs: list[str], budget: int, tek_ok: set, maxw: int = 8, max_tek: int = 3):
+def butce_genislik(P: dict, legs: list[str], budget: int, tek_ok: set, maxw: int = 8, max_tek: int = 3,
+                   min_tek: int = 1):
     """Kombinasyon sayısı budget'ı geçmeden kapsama çarpımını (∏ ayakta seçilen atların olasılık toplamı) en yükselten
     ayak genişlikleri. P[k] = olasılıklar büyükten küçüğe. Tek (1 at) yalnız tek_ok'taki ayaklarda; en az 1, en çok max_tek."""
     import itertools
@@ -63,12 +64,39 @@ def butce_genislik(P: dict, legs: list[str], budget: int, tek_ok: set, maxw: int
         if math.prod(ws) > budget:
             continue
         nt = sum(1 for w in ws if w == 1)
-        if not 1 <= nt <= max_tek:
+        if not min_tek <= nt <= max_tek:
             continue
         cov = math.prod(cum[k][w - 1] for k, w in zip(legs, ws))
         if best is None or cov > best[0]:
             best = (cov, dict(zip(legs, ws)))
     return best
+
+
+def _puan_kuponu(ap: dict, bilgi: dict, legs: list[str], budget: int, max_tek: int, min_tek: int) -> dict:
+    """23.12 (Sertaç onayı): kupon doğrudan puanla kurulur. Şans ∝ puan^1,3; eski MA çarpanları ve AGF'li tek kuralı yok.
+    Koşmayan atlar çıkar; aynı eküriden yalnız puanı en yüksek at ayağa girebilir."""
+    km = set((bilgi or {}).get("kosmaz", []))
+    ek = (bilgi or {}).get("ekuri", {}) or {}
+    P, order = {}, {}
+    for k in legs:
+        at = [(no, v.get("puan")) for no, v in (ap.get(k) or {}).items() if v.get("puan") and f"{k}-{no}" not in km]
+        at.sort(key=lambda x: -x[1])
+        gr = ek.get(k) or []
+        gr = [set(map(str, g)) for g in gr] if gr and isinstance(gr[0], list) else ([set(map(str, gr))] if gr else [])
+        sec, tot = [], sum(x[1] ** 1.3 for x in at) or 1
+        for no, pu in at:
+            if any(no in g and any(s_ in g for s_, _ in sec) for g in gr):
+                continue
+            sec.append((no, pu ** 1.3 / tot))
+        order[k] = [n for n, _ in sec]; P[k] = [p for _, p in sec]
+    best = butce_genislik(P, legs, budget, set(legs), max_tek=max_tek, min_tek=min_tek)
+    W = best[1]
+    legs_out = {k: order[k][: W[k]] for k in legs}
+    tekler = sorted(int(k) for k, v in legs_out.items() if len(v) == 1)
+    tek = max(tekler, key=lambda k: P[str(k)][0]) if tekler else None
+    notes = [f"{len(tekler)} tek: " + ", ".join(f"R{k} {legs_out[str(k)][0]}" for k in tekler)] if len(tekler) > 1 else []
+    return dict(legs=legs_out, tek=tek, tekler=tekler, komb=math.prod(len(v) for v in legs_out.values()), cov=best[0],
+                motor=f"puan kuponu (şans ∝ puan^1,3) · en çok {budget} komb.", notes=notes, dikkat={}, bans={})
 
 
 def build_coupon(day: dt.date, city: str, motor: str, out: dict, prog_path: Path, ap: dict, bilgi: dict,
@@ -86,6 +114,8 @@ def build_coupon(day: dt.date, city: str, motor: str, out: dict, prog_path: Path
         notes = [f"çarpan {k}: {v}" for k, v in (r.get("carpan") or {}).items()]
         return dict(legs=r["legs"], tek=int(r["tek"]), tekler=[int(r["tek"])], komb=r["komb"], cov=r["cov"],
                     motor=r["motor"] + f" · en çok {budget} komb.", notes=notes, dikkat={})
+    if G.get("kupon_puan", True) and city not in (G.get("kupon_puan_haric") or ["izmir"]):
+        return _puan_kuponu(ap, bilgi, legs_s, budget, max_tek, int(G.get("min_tek", 1)))
     shape = K.shape_for(city)
     r = K.build(out, str(prog_path), ap, bilgi, legs_s, shape, city=city)
     notes = [f"R{k}: {v}" for k, v in r.get("notes", {}).items()]

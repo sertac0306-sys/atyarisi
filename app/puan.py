@@ -18,13 +18,20 @@ from functools import lru_cache
 
 from .settings import ENGINE_DIR, ROOT
 
-VERSION = "puan-v1 (517 koşu) + v2 hız derecesi: adana, ankara, antalya, bursa, istanbul, kocaeli"
+VERSION = "puan-v3 (hız dahil, Arap/İngiliz ayrı; İzmir hariç)"
 PTS = {1: 100, 2: 80, 3: 65, 4: 50, 5: 40, 6: 30, 7: 20, 8: 15, 9: 10}
 
 
 @lru_cache
 def _model():
     return json.loads((ROOT / "config" / "puan_v1.json").read_text(encoding="utf-8"))
+
+
+@lru_cache
+def _model3():
+    """puan-v3 (23.12): v1 özellikleri + hız, Arap/İngiliz ayrı ağırlıklı; İzmir dışındaki şehirler."""
+    f = ROOT / "config" / "puan_v3.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
 
 
 @lru_cache
@@ -138,10 +145,14 @@ def features(runners: list[dict], day: dt.date | None = None, dist: int = 0, sur
 
 
 def race_puan(runners: list[dict], day: dt.date | None = None, dist: int = 0, surface: str = "",
-              city: str = "") -> dict[str, float]:
-    """runners: [{no, name, hp, kg, jockey, galop}] -> {no: puan}. Şehrin kendi ağırlıkları varsa onlar kullanılır."""
+              city: str = "", breed: str = "") -> dict[str, float]:
+    """runners: [{no, name, hp, kg, jockey, galop}] -> {no: puan}.
+    İzmir dışında puan-v3 (ırka göre ağırlık); İzmir'de v1 (208 bin ayarı korunur)."""
     M = _model()
-    if city in (M.get("hiz_sehirler") or []):
+    M3 = _model3()
+    if M3 and city not in (M.get("v3_haric") or ["izmir"]):
+        M = M3; W = M3["w"].get(breed) or M3["w_genel"]
+    elif city in (M.get("hiz_sehirler") or []):
         M = _model2(); W = M["w"]
     else:
         W = (M.get("sehirler") or {}).get(city, {}).get("w") or M["w"]

@@ -6,6 +6,8 @@ genel:
   birim_tl: 1.25            # 6'lı ganyan birim fiyatı
   max_tl: 180               # Sertaç 22.12 17:39: kupon en çok 180 TL (144 kombinasyon); önce 200 TL
   max_tek: 3                # Sertaç 22.12: gerekirse birden fazla tek (en çok 3; İzmir motoru 1 tek)
+  min_tek: 1                # en az tek sayısı (teksiz kupon için 0)
+  kupon_puan: true          # Sertaç 23.12: İzmir dışında kupon doğrudan puan-v3 ile (eski MA çarpanları yok)
   dokunma_dk: 20            # ilk ayağa bu kadar dakikadan az kalan altılı değiştirilmez
   kosmaz_kontrol_dk: 30     # gün içi koşmaz/AGF tazeleme aralığı
   tjk_istek_arasi_sn: 15    # tjk.org sayfa istekleri arası bekleme (CSV/CDN için 2 sn)
