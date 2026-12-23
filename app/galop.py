@@ -78,7 +78,12 @@ def summarize(recs: list[dict] | dict, breed: str, day: dt.date) -> dict:
     return dict(hip=last.get("hip", ""), irk=irk, s400=last["s400"], mesafe=mesafe,
                 sure=last["times"].get(mesafe) if mesafe else None, tarih=last["d"].strftime("%d.%m.%Y"), gun=gun,
                 pist=last.get("zemin") or last.get("pist", ""), tur=last.get("tur", ""),
-                caba=CABA_AD.get(last.get("caba", ""), last.get("caba", "")), sayi21=len(son21), puan=puan)
+                caba=CABA_AD.get(last.get("caba", ""), last.get("caba", "")), sayi21=len(son21), puan=puan,
+                liste=[dict(tarih=r["d"].strftime("%d.%m"), hip=r.get("hip", ""),
+                            mesafe=max(r["times"]) if r["times"] else None,
+                            sure=r["times"].get(max(r["times"])) if r["times"] else None, s400=r["s400"],
+                            caba=CABA_AD.get(r.get("caba", ""), r.get("caba", "")), pist=r.get("zemin") or r.get("pist", ""))
+                       for r in rows[:6]])
 
 
 def engine_file(galops: dict[str, dict[str, dict]]) -> dict:

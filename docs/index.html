@@ -64,7 +64,17 @@ details.cmp[open] summary::after{content:" ⌄"}
 .rchip.done{opacity:.6}.rchip.on.done{opacity:1}
 .rhead{padding:12px 14px}.rhead b{font-size:17px}.rres{padding:8px 14px;border-top:1px solid var(--line);font-size:13px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--soft)}
 .rres span{display:inline-flex;gap:5px;align-items:center}
-.hr{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer}
+.hr{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer}
+.hr .top{display:flex;align-items:baseline;gap:8px}.hr .top .nm{flex:1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.stats div{background:var(--soft);border-radius:8px;padding:5px 6px;text-align:center;line-height:1.15}
+.stats b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.stats span{font-size:10.5px;color:var(--mut);text-transform:none}
+.stats .hi{background:var(--accbg)}.stats .hi b{color:var(--acc)}
+.gl{font-size:12.5px;margin-top:6px;color:var(--ink)}.gl .gp{display:inline-block;min-width:26px;text-align:center;border-radius:5px;font-weight:700;padding:0 4px;margin-right:4px;background:var(--soft)}
+.gp.g1{background:var(--okbg);color:var(--ok)}.gp.g0{background:var(--nobg);color:var(--no)}
+.gtab{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}.gtab th{color:var(--mut);font-weight:500;text-align:left;padding:3px 4px}
+.gtab td{padding:4px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+
 .hr.in{box-shadow:inset 3px 0 var(--acc)}
 .hr .nm{font-weight:650;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
 .hr .nm.ks{text-decoration:line-through;color:var(--mut)}
@@ -74,7 +84,7 @@ details.cmp[open] summary::after{content:" ⌄"}
 .hr .r small{display:block;font-size:11px;color:var(--mut)}
 .barw{height:4px;background:var(--line);border-radius:2px;margin-top:3px;overflow:hidden}.barw i{display:block;height:100%;background:var(--acc)}
 .pos{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}.pos.p1{color:var(--ok)}
-.yor{display:none;padding:2px 14px 12px 52px;font-size:13.5px;line-height:1.55}
+.yor{display:none;padding:0 14px 12px 52px;font-size:13.5px;line-height:1.55}
 .yor .x{margin-top:6px;font-size:12px;color:var(--mut)}
 .hr.open+.yor{display:block}
 .kb{font-size:11px;font-weight:700;color:var(--acc)}
@@ -204,20 +214,21 @@ function program(){const m=$('#m');const keys=Object.keys(G.kosular||{});
   const raceChips=`<div class="scroll">${races.map(x=>`<button class="rchip ${x.no===r.no?'on':''} ${inCoupon(x.city,x.no).length?'k':''} ${x.atlar.some(a=>a.sira)?'done':''}" onclick="rno['${city}']=${x.no};program()">${x.no}<small>${x.time}</small></button>`).join('')}</div>`;
   const top=done?r.atlar.filter(a=>a.sira&&a.sira<=3).sort((a,b)=>a.sira-b.sira):[];
   const atlar=done?r.atlar.slice().sort((a,b)=>(a.sira||99)-(b.sira||99)):r.atlar.slice().sort((a,b)=>(+a.no)-(+b.no));
-  const maxp=Math.max(...r.atlar.map(a=>a.p||0),.01);
-  const rows=atlar.map(a=>{const gp=a.galop_puan;
-    const bilgi=[a.agf!=null?'AGF %'+String(a.agf).replace('.',','):'',(!done&&a.ganyan_m)?'Gny '+gny(a.ganyan_m):'',gp!=null?'Galop '+gp:'',done&&a.stil?a.stil:''].filter(Boolean).join(' · ');
-    const right=done?`<div class="r">${a.sira?`<span class="pos ${a.sira===1?'p1':''}">${a.sira}.</span>`:'<small>–</small>'}<small>${a.ganyan?'Gny '+gny(a.ganyan):''}</small></div>`
-      :`<div class="r"><b>${pct(a.p)}</b><div class="barw"><i style="width:${Math.round(100*(a.p||0)/maxp)}%"></i></div><small>şans</small></div>`;
+  const pmax=Math.max(...r.atlar.map(a=>a.p||0)),amax=Math.max(...r.atlar.map(a=>a.agf||0));
+  const rows=atlar.map(a=>{const g=a.galop||{},gp=a.galop_puan;
+    const gl=g.tarih?`<div class="gl"><span class="gp ${gp>=60?'g1':gp<40?'g0':''}">${gp??'–'}</span>Galop ${g.tarih.slice(0,5)} ${g.hip||''}${g.mesafe?' · '+g.mesafe+' m '+String(g.sure).replace('.',','):''}${g.s400?' · son 400 '+String(g.s400).replace('.',','):''}${g.caba?' · '+g.caba:''}</div>`:'<div class="gl sub">Yakın galop kaydı yok</div>';
+    const gnyv=done?a.ganyan:a.ganyan_m;
+    const stats=`<div class="stats"><div class="${a.p&&a.p===pmax?'hi':''}"><b>${a.puan==null?'–':Math.round(a.puan)}</b><span>puan</span></div><div class="${a.p&&a.p===pmax?'hi':''}"><b>${pct(a.p)}</b><span>şans</span></div><div class="${a.agf&&a.agf===amax?'hi':''}"><b>${a.agf==null?'–':'%'+Math.round(a.agf)}</b><span>AGF</span></div><div><b>${gnyv?gny(gnyv):'–'}</b><span>${done?'ganyan':'muhtemel'}</span></div></div>`;
+    const gt=(g.liste||[]).length?`<table class="gtab"><tr><th>Tarih</th><th>Yer</th><th>Mesafe</th><th>Süre</th><th>Son 400</th><th>Çaba</th></tr>${g.liste.map(x=>`<tr><td>${x.tarih}</td><td>${x.hip||''}</td><td>${x.mesafe||''}</td><td>${x.sure?String(x.sure).replace('.',','):''}</td><td>${x.s400?String(x.s400).replace('.',','):''}</td><td>${x.caba||''}</td></tr>`).join('')}</table>`:'';
     return `<div class="hr ${picks.has(a.no)?'in':''}" onclick="this.classList.toggle('open')">${chip(a.no,a.kosmaz?'out':'')}
-      <div><div class="nm ${a.kosmaz?'ks':''}">${tc(a.ad)}${picks.has(a.no)?' <span class="kb">'+(tek?'TEK':'KUPON')+'</span>':''}</div>
-      <div class="sm">${jk(a.jokey)}${(a.jokey||'').endsWith(' AP')?' (ap)':''} · ${a.kilo} kg${a.kulvar?' · '+a.kulvar+'. kulvar':''}</div>
-      ${bilgi?`<div class="sm">${bilgi}</div>`:''}</div>${right}</div>
-      <div class="yor">${a.kosmaz?'Koşmuyor.':(a.yorum||'')}<div class="x">${a.baba?'Baba '+tc(a.baba)+' · Anne '+tc(a.anne):''}${a.antrenor?' · Antrenör '+tc(a.antrenor):''}${a.hp?' · Handikap '+a.hp:''}</div></div>`}).join('');
+      <div><div class="top"><span class="nm ${a.kosmaz?'ks':''}">${tc(a.ad)}${picks.has(a.no)?' <span class="kb">'+(tek?'TEK':'KUPON')+'</span>':''}</span>${done&&a.sira?`<span class="pos ${a.sira===1?'p1':''}">${a.sira}.</span>`:''}</div>
+      <div class="sm">${jk(a.jokey)}${(a.jokey||'').endsWith(' AP')?' (ap)':''} · ${a.kilo} kg${a.kulvar?' · '+a.kulvar+'. kulvar':''}${done&&a.stil?' · '+a.stil:''}</div>
+      ${a.kosmaz?'':stats+gl}</div></div>
+      <div class="yor">${a.kosmaz?'Koşmuyor.':(a.yorum||'')}${gt}<div class="x">${a.baba?'Baba '+tc(a.baba)+' · Anne '+tc(a.anne):''}${a.antrenor?' · Antrenör '+tc(a.antrenor):''}${a.hp?' · Handikap '+a.hp:''}</div></div>`}).join('');
   m.innerHTML=cityChips+raceChips+`<div class="card"><div class="rhead"><b>${r.no}. koşu · ${r.time}</b>${kc.length?`<span class="tag">${tek?'TEK AYAK':'KUPON AYAĞI'}</span>`:''}
     <div class="sub">${r.type||''} · ${r.dist} m ${r.surface||''}${r.pist?' · '+r.pist:''}</div></div>
     ${done?`<div class="rres">${top.map(a=>`<span>${a.sira}. ${chip(a.no,'sm')} ${tc(a.ad)}</span>`).join('')}${top[0]&&top[0].ganyan?`<span class="sub">ganyan ${gny(top[0].ganyan)}</span>`:''}</div>`:''}
-    ${rows}</div><p class="sub" style="text-align:center">Bir ata dokunursan yorumu açılır.</p>`}
+    ${rows}</div><p class="sub" style="text-align:center">Bir ata dokunursan yorumu ve galopları açılır.</p>`}
 
 // ---------- GEÇMİŞ ----------
 let HS={},src='app';

@@ -41,7 +41,7 @@ def history():
         if len(p) < 13 or cur is None:
             continue
         pos = int(p[2]) if p[2].isdigit() else None
-        H[p[0].strip().upper()].append((cur[0], pos, R[0], R[1]))
+        H[p[0].strip().upper()].append((cur[0], pos, R[0], R[1], _f(p[4]), p[5].strip(), _f(p[11]), cur[1]))
         J[p[5].split(" AP")[0].strip()].append((cur[0], pos == 1))
     for v in H.values():
         v.sort(key=lambda x: x[0])
