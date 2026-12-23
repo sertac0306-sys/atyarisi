@@ -31,9 +31,9 @@ def son6(s: str) -> list[str]:
 
 
 def isim(t: str) -> str:
-    t = (t or "").strip()
+    t = re.sub(r"\s*AP\s*Apranti\b", " AP", (t or "").strip(), flags=re.I).strip()
     ap = t.endswith(" AP")
-    t = t[:-3] if ap else t
+    t = t[:-3].strip() if ap else t
 
     def kelime(w: str) -> str:
         return w[0] + w[1:].replace("I", "ı").replace("İ", "i").lower() if w else w
@@ -114,8 +114,9 @@ def _degisim(r, hist) -> list[str]:
             out.append(f"son koşusuna göre {tr(abs(kg - e[4]))} kg {'fazla' if kg > e[4] else 'hafif'} taşıyor")
     except (ValueError, TypeError, IndexError):
         pass
-    jk = (r.jockey or "").replace(" AP", "").strip()
-    if jk and e[5] and jk != e[5].replace(" AP", "").strip():
+    nj = lambda x: re.sub(r"\s*AP(\s*Apranti)?$", "", re.sub(r"\s*AP\s*Apranti\b", "", (x or "").strip(), flags=re.I)).strip()
+    jk = nj(r.jockey)
+    if jk and e[5] and jk != nj(e[5]):
         out.append(f"jokeyi değişti (önceki koşuda {isim(e[5])})")
     try:
         hp = float(r.hp)
