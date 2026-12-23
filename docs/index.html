@@ -86,7 +86,7 @@ details.cmp summary::-webkit-details-marker{display:none}
 .sq i.w{background:var(--ok)}.sq i.l{background:var(--no)}.sq i.t{outline:2px solid var(--or);outline-offset:1px}
 .st{font-weight:900;text-align:right;white-space:nowrap;font-size:16px;font-variant-numeric:tabular-nums}.st.ok{color:var(--ok)}.st.no{color:var(--no)}.st small{display:block;font-size:11px}
 .tah{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}.tah b{color:var(--ink)}.tah small{color:var(--mut)}.tah .uy{color:var(--no);font-weight:700;font-size:12px}.pill.mid{background:#fff4e5;color:#b76a00}.pill.ok{background:var(--okbg);color:var(--ok)}
-</style><script>const APPV="202612231758";
+</style><script>const APPV="202612231759";
 (async()=>{try{const t=await (await fetch('index.html?k='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APPV="(\d+)"/);
 if(m&&m[1]!==APPV&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}catch(e){}})();</script></head><body>
 <header>
@@ -180,7 +180,7 @@ function tahmin(c){ // kuponun tutma ihtimali (bizim şans) ve tutarsa tahmini 6
   const lo=pay(L.reduce((s,l)=>s-Math.log(Math.max(...l.map(x=>x.q))),0));
   return {cv,lo,med:pay(lg/tot),et:cv>=0.028?'g':cv>=0.018?'o':'z'}}
 const kTL=x=>x>=1e6?(x/1e6).toFixed(1).replace('.',',')+' milyon':x>=1e4?Math.round(x/1e3)+' bin':x>=1e3?(x/1e3).toFixed(1).replace('.',',')+' bin':Math.round(x)+'';
-function tahHtml(c){if(c.status==='Tuttu'||c.status==='Yattı')return '';const t=tahmin(c);if(!t)return '';
+function tahHtml(c){if(c.status==='Tuttu'||c.status==='Yattı'||Object.values(c.leg_results||{}).some(x=>x&&x.won===false))return '';const t=tahmin(c);if(!t)return '';
   const et={g:['Güçlü','ok'],o:['Orta','mid'],z:['Zayıf','no']}[t.et];const dus=t.med<10000;
   return `<div class="tah"><span class="pill ${et[1]}">${et[0]}</span><span>Tutma ihtimali <b>%${(t.cv*100).toFixed(1).replace('.',',')}</b></span>
     <span>Tutarsa ≈ <b>${kTL(t.med)} TL</b> <small>(favoriler gelirse ${kTL(t.lo)})</small></span>${dus?'<span class="uy">10 binin altında ödeyebilir</span>':''}</div>`}
