@@ -85,6 +85,7 @@ details.cmp summary::-webkit-details-marker{display:none}
 .sq{display:flex;gap:3px;margin-top:6px}.sq i{width:20px;height:8px;border-radius:2px;background:var(--line)}
 .sq i.w{background:var(--ok)}.sq i.l{background:var(--no)}.sq i.t{outline:2px solid var(--or);outline-offset:1px}
 .st{font-weight:900;text-align:right;white-space:nowrap;font-size:16px;font-variant-numeric:tabular-nums}.st.ok{color:var(--ok)}.st.no{color:var(--no)}.st small{display:block;font-size:11px}
+.tah{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}.tah b{color:var(--ink)}.tah small{color:var(--mut)}.tah .uy{color:var(--no);font-weight:700;font-size:12px}.pill.mid{background:#fff4e5;color:#b76a00}.pill.ok{background:var(--okbg);color:var(--ok)}
 </style></head><body>
 <header>
   <div class="bar"><h1>Altılı</h1><span class="upd" id="g"></span>
@@ -165,6 +166,22 @@ function durum(c){
   if(c.status==='Yattı')return `<span class="pill no">Yattı · ${c.hits}/${n}</span>`;
   if(b)return `<span class="pill live">${c.hits}/${b}</span>`;
   return '<span class="pill">Bekliyor</span>'}
+function tahmin(c){ // kuponun tutma ihtimali (bizim şans) ve tutarsa tahmini 6'lı ikramiyesi (piyasa: muhtemel ganyan / AGF)
+  let cv=1;const L=[];
+  for(const k of Object.keys(c.legs)){const R=R_(c.city,k);if(!R)return null;const at=R.atlar.filter(a=>!a.kosmaz);
+    const izm=c.city==='izmir';const inv=at.map(a=>a.ganyan?1/a.ganyan:(!izm&&a.agf!=null)?Math.max(a.agf,0.5)/100:a.ganyan_m?1/a.ganyan_m:null);if(inv.some(x=>x==null))return null;
+    const sv=inv.reduce((x,y)=>x+y,0);const sp=at.reduce((x,a)=>x+(a.p||0),0)||1;
+    const sel=at.map((a,i)=>({p:(a.p||0)/sp,q:inv[i]/sv})).filter((x,i)=>c.legs[k].includes(at[i].no));
+    if(!sel.length)return null;cv*=sel.reduce((x,y)=>x+y.p,0);L.push(sel)}
+  let tot=0,lg=0;const rec=(i,w,lq)=>{if(i===L.length){tot+=w;lg+=w*lq;return}for(const x of L[i])rec(i+1,w*x.p,lq-Math.log(x.q))};rec(0,1,0);
+  const pay=lq=>Math.exp(-0.61+0.987*lq);
+  const lo=pay(L.reduce((s,l)=>s-Math.log(Math.max(...l.map(x=>x.q))),0));
+  return {cv,lo,med:pay(lg/tot),et:cv>=0.028?'g':cv>=0.018?'o':'z'}}
+const kTL=x=>x>=1e6?(x/1e6).toFixed(1).replace('.',',')+' milyon':x>=1e4?Math.round(x/1e3)+' bin':x>=1e3?(x/1e3).toFixed(1).replace('.',',')+' bin':Math.round(x)+'';
+function tahHtml(c){if(c.status==='Tuttu'||c.status==='Yattı')return '';const t=tahmin(c);if(!t)return '';
+  const et={g:['Güçlü','ok'],o:['Orta','mid'],z:['Zayıf','no']}[t.et];const dus=t.med<10000;
+  return `<div class="tah"><span class="pill ${et[1]}">${et[0]}</span><span>Tutma ihtimali <b>%${(t.cv*100).toFixed(1).replace('.',',')}</b></span>
+    <span>Tutarsa ≈ <b>${kTL(t.med)} TL</b> <small>(favoriler gelirse ${kTL(t.lo)})</small></span>${dus?'<span class="uy">10 binin altında ödeyebilir</span>':''}</div>`}
 function kuponlar(){const m=$('#m');
   if(!(G.kuponlar||[]).length){m.innerHTML='<p class="empty">Bu gün için kupon yok.</p>';return}
   m.innerHTML=G.kuponlar.map(c=>{
@@ -181,7 +198,7 @@ function kuponlar(){const m=$('#m');
     const foot=(c.payout_tl||odeme)?`<div class="foot"><span>${odeme}</span>${c.payout_tl?`<span>Kazanç <b>${TL(c.payout_tl)}</b></span>`:''}</div>`:'';
     return `<div class="card"><div class="ch"><div class="tt"><b>${cn(c.city)} ${c.bet}</b>${c.is_main?'<span class="tag">ANA</span>':''}
       <div class="sub">${c.first_time} · ${c.komb} kombinasyon · ${TL(c.cost_tl)}</div></div>${durum(c)}</div>
-      ${legs}${foot}${cmp(c)}</div>`}).join('')}
+      ${tahHtml(c)}${legs}${foot}${cmp(c)}</div>`}).join('')}
 function cmp(c){const x=c.sheet;if(!x)return'';
   const rows=Object.keys(x.legs).sort((a,b)=>a-b).map((k,i)=>{const a=c.legs[k]||[],b=x.legs[k]||[];const same=a.slice().sort().join()===b.slice().sort().join();
     return `<div class="cmprow"><span class="sub">${i+1}. ayak</span><span class="horses ${same?'same':''}">${a.map(n=>chip(n,'sm')).join('')}</span><span class="horses ${same?'same':''}">${b.map(n=>chip(n,'sm')).join('')}</span></div>`}).join('');
