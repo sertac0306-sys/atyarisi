@@ -64,7 +64,7 @@ details.cmp summary::-webkit-details-marker{display:none}
 .hr .sm{font-size:12px;color:var(--mut);line-height:1.3;margin-top:2px}
 .hr .v{font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums}
 .hr .v.m{color:var(--mut);font-weight:700}.hr .v.top{color:var(--or)}
-.gp{display:inline-block;min-width:22px;text-align:center;border-radius:4px;font-weight:800;font-size:11px;padding:0 3px;background:var(--soft);color:var(--mut);margin-right:3px}
+.gp{display:inline-block;min-width:22px;white-space:nowrap;text-align:center;border-radius:4px;font-weight:800;font-size:11px;padding:0 3px;background:var(--soft);color:var(--mut);margin-right:3px}
 .gp.g1{background:var(--okbg);color:var(--ok)}.gp.g0{background:var(--nobg);color:var(--no)}
 .pos{display:inline-block;font-size:15px;font-weight:900;color:#fff;background:var(--mut);border-radius:6px;padding:1px 7px;margin-left:6px}.pos.p1{background:var(--ok)}
 .kb{font-size:10px;font-weight:900;color:#fff;background:var(--or);border-radius:4px;padding:1px 4px;margin-left:5px;vertical-align:2px}
@@ -201,12 +201,12 @@ function program(){const m=$('#m');const keys=Object.keys(G.kosular||{});
   const strip=`<div class="strip">${cities.length>1?`<div class="scroll" style="margin-bottom:8px">${cities.map(c=>`<button class="chip ${c===city?'on':''}" onclick="city='${c}';program()">${cn(c)}</button>`).join('')}</div>`:''}
     <div class="scroll">${races.map(x=>`<button class="rchip ${x.no===r.no?'on':''} ${inCoupon(x.city,x.no).length?'k':''} ${x.atlar.some(a=>a.sira)?'done':''}" onclick="rno['${city}']=${x.no};program()">${x.no}. Koşu<small>${x.time}</small></button>`).join('')}</div></div>`;
   const top=done?r.atlar.filter(a=>a.sira&&a.sira<=3).sort((a,b)=>a.sira-b.sira):[];
-  const atlar=done?r.atlar.slice().sort((a,b)=>(a.sira||99)-(b.sira||99)):r.atlar.slice().sort((a,b)=>(+a.no)-(+b.no));
+  const atlar=r.atlar.slice().sort((a,b)=>(!!a.kosmaz-!!b.kosmaz)||((b.puan??-1)-(a.puan??-1))||((+a.no)-(+b.no)));
   const pmax=Math.max(...r.atlar.map(a=>a.p||0)),amax=Math.max(...r.atlar.map(a=>a.agf||0));
   const gmin=Math.min(...r.atlar.map(a=>(done?a.ganyan:a.ganyan_m)||999));
   const head=`<div class="th"><span></span><span style="text-align:left">At</span><span>Puan</span><span>Şans</span><span>AGF</span><span>${done?'Gny':'M.Gny'}</span></div>`;
   const rows=atlar.map(a=>{const g=a.galop||{},gp=a.galop_puan,gv=done?a.ganyan:a.ganyan_m;
-    const gl=g.tarih?`<span class="gp ${gp>=60?'g1':gp<40?'g0':''}">${gp??'–'}</span>${g.tarih.slice(0,5)} ${(g.hip||'').slice(0,3)}${g.mesafe?' '+g.mesafe+'m '+String(g.sure).replace('.',','):''}${g.s400?' / '+String(g.s400).replace('.',','):''}`:'galop yok';
+    const gl=g.tarih?`<span class="gp ${gp>=60?'g1':gp<40?'g0':''}">Galop ${gp??'–'}</span>${g.tarih.slice(0,5)} ${(g.hip||'').slice(0,3)}${g.mesafe?' '+g.mesafe+'m '+String(g.sure).replace('.',','):''}${g.s400?' / '+String(g.s400).replace('.',','):''}`:'galop yok';
     const gt=(g.liste||[]).length?`<table class="gtab"><tr><th>Galop</th><th>Yer</th><th>Mesafe</th><th>Süre</th><th>Son 400</th><th>Çaba</th></tr>${g.liste.map(x=>`<tr><td>${x.tarih}</td><td>${x.hip||''}</td><td>${x.mesafe||''}</td><td>${x.sure?String(x.sure).replace('.',','):''}</td><td>${x.s400?String(x.s400).replace('.',','):''}</td><td>${x.caba||''}</td></tr>`).join('')}</table>`:'';
     return `<div class="hr ${picks.has(a.no)?'in':''}" onclick="this.classList.toggle('open')">${chip(a.no,a.kosmaz?'out':'')}
       <div><div class="nm ${a.kosmaz?'ks':''}">${a.ad}${picks.has(a.no)?'<span class="kb">'+(tek?'TEK':'KUPON')+'</span>':''}${done&&a.sira?`<span class="pos ${a.sira===1?'p1':''}">${a.sira}</span>`:''}</div>
