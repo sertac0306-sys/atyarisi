@@ -10,7 +10,7 @@ from . import export, jobs
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 p = argparse.ArgumentParser()
-p.add_argument("is_", choices=["sabah", "tazele", "aksam", "isabet", "isabet-bildir", "export", "teshis", "zenginlestir", "karsilastir", "canli", "yeniden", "oto"])
+p.add_argument("is_", choices=["sabah", "tazele", "aksam", "isabet", "isabet-bildir", "export", "teshis", "zenginlestir", "karsilastir", "canli", "yeniden", "oto", "izle"])
 p.add_argument("gun", nargs="?")
 p.add_argument("--sehir")
 a = p.parse_args()
@@ -38,6 +38,8 @@ try:
         jobs.tazele(day)
     elif a.is_ == "aksam":
         jobs.aksam(day)
+    elif a.is_ == "izle":
+        print(jobs.izle(day, limit=30))
     elif a.is_ == "oto":
         print(jobs.oto())
     elif a.is_ == "canli":

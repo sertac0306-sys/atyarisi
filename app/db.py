@@ -31,6 +31,7 @@ class Race(Base):
     pist: Mapped[str] = mapped_column(String(40), default="")
     ekuri: Mapped[list] = mapped_column(JSON, default=list)
     payouts: Mapped[list] = mapped_column(JSON, default=list)
+    video: Mapped[str | None] = mapped_column(String(20), nullable=True)  # 'okundu' / 'yok' (videodan stil okuma)
     finished: Mapped[bool] = mapped_column(Boolean, default=False)
     runners: Mapped[list["Runner"]] = relationship(back_populates="race", cascade="all, delete-orphan",
                                                    order_by="Runner.sort")
@@ -59,6 +60,10 @@ class Runner(Base):
     son6: Mapped[str] = mapped_column(String(20), default="")
     best_time: Mapped[str] = mapped_column(String(12), default="")
     scratched: Mapped[bool] = mapped_column(Boolean, default=False)
+    erken: Mapped[int | None] = mapped_column(Integer, nullable=True)   # videodan: koşunun 1/4'ündeki sıra (None = 10'dan geride)
+    orta: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    son_duzluk: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    stil: Mapped[str | None] = mapped_column(String(10), nullable=True)  # Önde / Takip / Geride
     ganyan_m: Mapped[float | None] = mapped_column(Float, nullable=True)  # muhtemel ganyan (tjk programı)
     agf: Mapped[float | None] = mapped_column(Float, nullable=True)
     agf_rank: Mapped[int | None] = mapped_column(Integer, nullable=True)

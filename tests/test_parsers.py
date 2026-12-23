@@ -104,3 +104,11 @@ def test_karsilastir_ayak():
 def test_adli_kosu_basligi():
     from app.tjk.csvparse import RACE_RE
     assert RACE_RE.match("6. Kosu :  ANAVARZA KOŞUSU 17.00;G 3/DHT").groups()[:2] == ("6", "17.00")
+
+
+def test_video_analiz():
+    from app import video
+    seq = [(t, ids) for t, ids in [(10, ["1", "2", "3", "4"]), (20, ["3", "1", "2", "4"]), (30, ["3", "2", "1", "4"]),
+                                   (40, ["2", "3", "4", "1"]), (50, ["2", "4", "3", "1"])]]
+    r = video.analyse(seq, ["1", "2", "3", "4"])
+    assert r["3"]["stil"] == "Önde" and r["1"]["son"] == 4

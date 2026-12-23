@@ -144,7 +144,7 @@ def annotate(s, day: dt.date, city: str) -> None:
             if legs:
                 ins = [c for c in legs if r.no in c.legs[str(race.no)]]
                 k = ("tek" if any(c.tek_race == race.no for c in ins) else "var") if ins else "yok"
-            r.yorum = yorum(r, race, rank.get(r.no, len(order)), len(order), k)
+            r.yorum = yorum(r, race, rank.get(r.no, len(order)), len(order), k, son_stil(s, r.name, day))
     s.commit()
 
 
@@ -535,6 +535,10 @@ def oto(tjk: Tjk | None = None) -> str:
     done = []
     if hm < 120:  # gece yarısından sonra: dünün akşam işi yapılmadıysa
         y = day - dt.timedelta(days=1)
+        try:
+            izle(y, limit=12)
+        except Exception as e:
+            log.warning("oto izle: %s", e)
         if not _ran("aksam", y):
             aksam(y, tjk); done.append(f"aksam {y}")
             try:
@@ -555,6 +559,12 @@ def oto(tjk: Tjk | None = None) -> str:
             except Exception as e:
                 log.exception("oto tazele: %s", e)
         canli(day, tjk); done.append("canlı")
+        try:
+            k = izle(day)
+            if k:
+                done.append(f"video {k}")
+        except Exception as e:
+            log.warning("oto izle: %s", e)
     if hm >= 23 * 60 + 30 and not _ran("aksam", day):
         aksam(day, tjk); done.append("aksam")
         try:
@@ -563,3 +573,47 @@ def oto(tjk: Tjk | None = None) -> str:
         except Exception as e:
             log.warning("karşılaştırma: %s", e)
     return ", ".join(done) or "yapılacak iş yok"
+
+
+def izle(day: dt.date | None = None, limit: int = 6) -> int:
+    """Biten koşuların videosunu izler: her atın erken/orta/son düzlük sırası ve stili (app/video.py)."""
+    from . import video
+    init_db()
+    day = day or now().date()
+    n = 0
+    with SessionLocal() as s:
+        races = s.scalars(select(Race).where(Race.date == day, Race.video.is_(None))).all()
+        for race in sorted(races, key=lambda r: (r.city, r.no)):
+            if n >= limit:
+                break
+            if not any(r.pos for r in race.runners):
+                continue  # henüz bitmedi
+            c = BY_SLUG.get(race.city)
+            cands = [r.no for r in race.runners if not r.scratched]
+            try:
+                res = video.watch(day, c.id, race.no, cands)
+            except Exception as e:
+                log.warning("izle %s %s: %s", race.city, race.no, e)
+                res = None
+            n += 1
+            if res is None:
+                # video henüz yayımlanmamış olabilir: 3 saat sonra hâlâ yoksa vazgeç
+                if now() - race_dt(day, race.time or "00.00") > dt.timedelta(hours=3):
+                    race.video = "yok"
+                s.commit()
+                continue
+            for r in race.runners:
+                v = res.get(r.no)
+                if v:
+                    r.erken, r.orta, r.son_duzluk, r.stil = v["erken"], v["orta"], v["son"], v["stil"]
+            race.video = "okundu"
+            s.commit()
+            annotate(s, day, race.city)
+    return n
+
+
+def son_stil(s, name: str, before: dt.date) -> list[str]:
+    """Atın önceki koşularındaki stil etiketleri (en yenisi başta)."""
+    q = (select(Runner.stil).join(Race).where(Runner.name == name, Runner.stil.is_not(None), Race.date < before)
+         .order_by(Race.date.desc()).limit(3))
+    return [x for x in s.scalars(q).all()]

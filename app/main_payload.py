@@ -15,7 +15,7 @@ def race_dict(r: Race) -> dict:
                 header=r.header, ekuri=r.ekuri, payouts=r.payouts, finished=r.finished,
                 atlar=[dict(no=h.no, ad=h.name, jokey=h.jockey, kilo=h.kg, hp=h.hp, son6=h.son6, agf=h.agf,
                             puan=h.puan, p=h.p, q_tek=h.q_tek, notlar=h.notes, kosmaz=h.scratched,
-                            sira=h.pos, derece=h.time, ganyan=h.ganyan, ganyan_m=h.ganyan_m, galop=h.galop, galop_puan=h.galop_puan,
+                            sira=h.pos, derece=h.time, ganyan=h.ganyan, ganyan_m=h.ganyan_m, erken=h.erken, orta=h.orta, son_duzluk=h.son_duzluk, stil=h.stil, galop=h.galop, galop_puan=h.galop_puan,
                             yorum=h.yorum, jokey_tam=h.jockey, antrenor=h.trainer, baba=h.sire, anne=h.dam,
                             yas=h.age, kulvar=h.start, taki=h.taki)
                        for h in sorted(r.runners, key=lambda x: -(x.p or 0))])
