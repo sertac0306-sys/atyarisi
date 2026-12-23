@@ -69,5 +69,14 @@
  ],
  "kosu": 517,
  "sehirler": {},
- "not": "sehirler boşsa her şehir genel ağırlıkları kullanır. 22.12 testi: 517 koşuda şehir ağırlıkları hiçbir şehirde genel formülü geçemedi."
+ "not": "sehirler boşsa her şehir genel ağırlıkları kullanır. 22.12 testi: 517 koşuda şehir ağırlıkları hiçbir şehirde genel formülü geçemedi.",
+ "hiz_sehirler": [
+  "adana",
+  "ankara",
+  "antalya",
+  "bursa",
+  "istanbul",
+  "kocaeli"
+ ],
+ "hiz_not": "23.12: hız derecesi (puan-v2) şehir şehir testte iki testte de işe yarayan şehirlerde açık. İzmir, Şanlıurfa, Elazığ, Diyarbakır kapalı."
 }

@@ -18,13 +18,59 @@ from functools import lru_cache
 
 from .settings import ENGINE_DIR, ROOT
 
-VERSION = "puan-v1 (uydurulmuş lojit, 517 koşu)"
+VERSION = "puan-v1 (517 koşu) + v2 hız derecesi: adana, ankara, antalya, bursa, istanbul, kocaeli"
 PTS = {1: 100, 2: 80, 3: 65, 4: 50, 5: 40, 6: 30, 7: 20, 8: 15, 9: 10}
 
 
 @lru_cache
 def _model():
     return json.loads((ROOT / "config" / "puan_v1.json").read_text(encoding="utf-8"))
+
+
+@lru_cache
+def _model2():
+    """puan-v2: v1 özellikleri + hız derecesi (son 3 koşunun en iyi hız z'si). Yalnız config'teki şehirlerde kullanılır."""
+    return json.loads((ROOT / "config" / "puan_v2.json").read_text(encoding="utf-8"))
+
+
+def _t2s(t: str):
+    m = re.match(r"^(\d+)[.:](\d\d)[.,](\d\d)$", (t or "").strip())
+    return int(m[1]) * 60 + int(m[2]) + int(m[3]) / 100 if m else None
+
+
+@lru_cache
+def hiz_tablosu():
+    """yil.txt'den hız: her koşu için (şehir, mesafe, pist, ırk) ortalama ve sapmasına göre derece z'si.
+    Döner: at adı -> [(tarih, z), ...] (eskiden yeniye)."""
+    rows, TT = [], collections.defaultdict(list)
+    cur = R = None
+    for ln in (ENGINE_DIR / "yil.txt").read_text(encoding="utf-8").splitlines():
+        if ln.startswith("#"):
+            d, c = ln[1:].split("|"); cur = (dt.date.fromisoformat(d), c); continue
+        if ln.startswith("R|"):
+            f = ln.split("|"); R = (int(f[3] or 0), f[4], f[5] if len(f) > 5 else ""); continue
+        p = ln.split("|")
+        if len(p) < 13 or cur is None or R is None:
+            continue
+        t = _t2s(p[7])
+        if t:
+            key = (cur[1], R[0], R[1], R[2])
+            TT[key].append(t); rows.append((p[0].strip().upper(), cur[0], key, t))
+    ST = {k: (sum(v) / len(v), (sum((x - sum(v) / len(v)) ** 2 for x in v) / len(v)) ** 0.5 + 1e-6)
+          for k, v in TT.items() if len(v) >= 15}
+    Z = collections.defaultdict(list)
+    for nm, d, key, t in rows:
+        if key in ST:
+            Z[nm].append((d, (ST[key][0] - t) / ST[key][1]))
+    for v in Z.values():
+        v.sort(key=lambda x: x[0])
+    return Z
+
+
+def hiz(name: str, day: dt.date):
+    """Atın koşu gününden önceki son 3 koşusunun en iyi hız z'si (yoksa None)."""
+    z = [x for d, x in hiz_tablosu().get((name or "").strip().upper(), []) if d < day][-3:]
+    return max(z) if z else None
 
 
 @lru_cache
@@ -58,8 +104,12 @@ def _f(x):
 def race_puan(runners: list[dict], day: dt.date | None = None, dist: int = 0, surface: str = "",
               city: str = "") -> dict[str, float]:
     """runners: [{no, name, hp, kg, jockey, galop}] -> {no: puan}. Şehrin kendi ağırlıkları varsa onlar kullanılır."""
-    M = _model(); K = M["K"]
-    W = (M.get("sehirler") or {}).get(city, {}).get("w") or M["w"]
+    M = _model()
+    if city in (M.get("hiz_sehirler") or []):
+        M = _model2(); W = M["w"]
+    else:
+        W = (M.get("sehirler") or {}).get(city, {}).get("w") or M["w"]
+    K = M["K"]
     H, J = history()
     day = day or dt.date.today()
     hps = [_f(r.get("hp")) for r in runners if _f(r.get("hp")) is not None]
@@ -68,6 +118,11 @@ def race_puan(runners: list[dict], day: dt.date | None = None, dist: int = 0, su
     sd = sd or 1
     kgs = [_f(r.get("kg")) for r in runners if _f(r.get("kg"))]
     kgm = sum(kgs) / len(kgs) if kgs else 0
+    hz = {}
+    if "hiz" in K:
+        v = {r["no"]: hiz(r.get("name"), day) for r in runners}
+        ok = [x for x in v.values() if x is not None]; m = sum(ok) / len(ok) if ok else 0
+        hz = {k: (x - m if x is not None else 0.0) for k, x in v.items()}
     out = {}
     for r in runners:
         hist = [e for e in H.get((r.get("name") or "").strip().upper(), []) if e[0] < day]
@@ -87,7 +142,7 @@ def race_puan(runners: list[dict], day: dt.date | None = None, dist: int = 0, su
                  g=((g if g is not None else 50) - 50) / 10, gmiss=float(g is None),
                  jr=(sum(jl) + 0.9) / (len(jl) + 10) * 10,
                  s3=(sum(1 for e in same if e[1] and e[1] <= 3) + 0.6) / (len(same) + 2),
-                 kg=((_f(r.get("kg")) or kgm) - kgm) / 2)
+                 kg=((_f(r.get("kg")) or kgm) - kgm) / 2, hiz=hz.get(r["no"], 0.0))
         s = sum(W[i] * (x[k] - M["mu"][i]) / M["sd"][i] for i, k in enumerate(K))
         out[r["no"]] = round(max(1.0, min(200.0, 60 * math.exp(s / 1.3))), 1)
     return out

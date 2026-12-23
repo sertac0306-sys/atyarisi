@@ -66,7 +66,7 @@ for r in races:
         F.append([f[k] for k in NAMES])
     F=np.array(F); F[:,10]=F[:,10]-F[:,10].mean(); F[:,14]=F[:,14]; F[:,15]=F[:,15]-F[:,15].mean(); F[:,3]-=F[:,3].mean(); F[:,11-0]=F[:,11]; F[:,13]-=F[:,13].mean()
     y=[a.pos for a in rs].index(1)
-    if d>=dt.date(2026,8,1): X.append((np.log(q),F,y,g,(d,r['c'],r['k'])))
+    if d>=dt.date(2026,7,1): X.append((np.log(q),F,y,g,(d,r['c'],r['k']),[csvparse.norm(a.name) for a in rs]))
     # geçmişi güncelle
     def boy(x):
         x=(x or '').strip()
