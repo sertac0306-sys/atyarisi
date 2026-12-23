@@ -101,15 +101,8 @@ def _f(x):
         return None
 
 
-def race_puan(runners: list[dict], day: dt.date | None = None, dist: int = 0, surface: str = "",
-              city: str = "") -> dict[str, float]:
-    """runners: [{no, name, hp, kg, jockey, galop}] -> {no: puan}. Şehrin kendi ağırlıkları varsa onlar kullanılır."""
-    M = _model()
-    if city in (M.get("hiz_sehirler") or []):
-        M = _model2(); W = M["w"]
-    else:
-        W = (M.get("sehirler") or {}).get(city, {}).get("w") or M["w"]
-    K = M["K"]
+def features(runners: list[dict], day: dt.date | None = None, dist: int = 0, surface: str = "") -> dict[str, dict]:
+    """Her at için puan bileşenleri (v1'in 15 özelliği + hız). runners: [{no, name, hp, kg, jockey, galop}]."""
     H, J = history()
     day = day or dt.date.today()
     hps = [_f(r.get("hp")) for r in runners if _f(r.get("hp")) is not None]
@@ -118,11 +111,9 @@ def race_puan(runners: list[dict], day: dt.date | None = None, dist: int = 0, su
     sd = sd or 1
     kgs = [_f(r.get("kg")) for r in runners if _f(r.get("kg"))]
     kgm = sum(kgs) / len(kgs) if kgs else 0
-    hz = {}
-    if "hiz" in K:
-        v = {r["no"]: hiz(r.get("name"), day) for r in runners}
-        ok = [x for x in v.values() if x is not None]; m = sum(ok) / len(ok) if ok else 0
-        hz = {k: (x - m if x is not None else 0.0) for k, x in v.items()}
+    v = {r["no"]: hiz(r.get("name"), day) for r in runners}
+    ok = [x for x in v.values() if x is not None]; m = sum(ok) / len(ok) if ok else 0
+    hz = {k: (x - m if x is not None else 0.0) for k, x in v.items()}
     out = {}
     for r in runners:
         hist = [e for e in H.get((r.get("name") or "").strip().upper(), []) if e[0] < day]
@@ -135,7 +126,7 @@ def race_puan(runners: list[dict], day: dt.date | None = None, dist: int = 0, su
         jl = [w for d, w in J.get(jk, []) if 0 < (day - d).days <= 90]
         same = [e for e in hist if e[3] == surface and abs(e[2] - dist) <= 200]
         g = r.get("galop")
-        x = dict(hpz=(hp - mu) / sd if hp is not None else -1, form=form / 100, maiden=float(not hist),
+        out[r["no"]] = dict(hpz=(hp - mu) / sd if hp is not None else -1, form=form / 100, maiden=float(not hist),
                  lnp=math.log1p(len(hist)), ara=min(ara, 200) / 100, ara60=float(ara >= 60), last1=float(last == 1),
                  last23=float(last in (2, 3)), win6=sum(1 for e in hist[-6:] if e[1] == 1),
                  top6=sum(1 for e in hist[-6:] if e[1] and e[1] <= 3) / 6,
@@ -143,8 +134,23 @@ def race_puan(runners: list[dict], day: dt.date | None = None, dist: int = 0, su
                  jr=(sum(jl) + 0.9) / (len(jl) + 10) * 10,
                  s3=(sum(1 for e in same if e[1] and e[1] <= 3) + 0.6) / (len(same) + 2),
                  kg=((_f(r.get("kg")) or kgm) - kgm) / 2, hiz=hz.get(r["no"], 0.0))
+    return out
+
+
+def race_puan(runners: list[dict], day: dt.date | None = None, dist: int = 0, surface: str = "",
+              city: str = "") -> dict[str, float]:
+    """runners: [{no, name, hp, kg, jockey, galop}] -> {no: puan}. Şehrin kendi ağırlıkları varsa onlar kullanılır."""
+    M = _model()
+    if city in (M.get("hiz_sehirler") or []):
+        M = _model2(); W = M["w"]
+    else:
+        W = (M.get("sehirler") or {}).get(city, {}).get("w") or M["w"]
+    K = M["K"]
+    X = features(runners, day, dist, surface)
+    out = {}
+    for no, x in X.items():
         s = sum(W[i] * (x[k] - M["mu"][i]) / M["sd"][i] for i, k in enumerate(K))
-        out[r["no"]] = round(max(1.0, min(200.0, 60 * math.exp(s / 1.3))), 1)
+        out[no] = round(max(1.0, min(200.0, 60 * math.exp(s / 1.3))), 1)
     return out
 
 
