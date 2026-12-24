@@ -65,6 +65,8 @@ class Runner(Base):
     son_duzluk: Mapped[int | None] = mapped_column(Integer, nullable=True)
     stil: Mapped[str | None] = mapped_column(String(10), nullable=True)  # Önde / Takip / Geride
     ganyan_m: Mapped[float | None] = mapped_column(Float, nullable=True)  # muhtemel ganyan (tjk programı)
+    m_ikili: Mapped[float | None] = mapped_column(Float, nullable=True)  # müşterek ikili payı % (6gneverir; normal yoksa sıralı)
+    m_cifte: Mapped[float | None] = mapped_column(Float, nullable=True)  # müşterek çifte payı %
     agf: Mapped[float | None] = mapped_column(Float, nullable=True)
     agf_rank: Mapped[int | None] = mapped_column(Integer, nullable=True)
     puan: Mapped[float | None] = mapped_column(Float, nullable=True)       # puan-v0
@@ -90,6 +92,10 @@ class AgfSnapshot(Base):
     race_no: Mapped[int] = mapped_column(Integer)
     no: Mapped[str] = mapped_column(String(4))
     agf: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # 6gneverir.com müşterek havuz payları (%): sıralı ikili, normal ikili, çifte
+    m_sirali: Mapped[float | None] = mapped_column(Float, nullable=True)
+    m_normal: Mapped[float | None] = mapped_column(Float, nullable=True)
+    m_cifte: Mapped[float | None] = mapped_column(Float, nullable=True)
 
 
 class Coupon(Base):

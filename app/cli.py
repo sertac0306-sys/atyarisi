@@ -10,11 +10,21 @@ from . import export, jobs
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 p = argparse.ArgumentParser()
-p.add_argument("is_", choices=["sabah", "tazele", "aksam", "isabet", "isabet-bildir", "export", "teshis", "zenginlestir", "karsilastir", "canli", "yeniden", "oto", "izle"])
+p.add_argument("is_", choices=["sabah", "tazele", "aksam", "isabet", "isabet-bildir", "export", "teshis", "zenginlestir", "karsilastir", "canli", "yeniden", "oto", "izle", "altig"])
 p.add_argument("gun", nargs="?")
 p.add_argument("--sehir")
 a = p.parse_args()
 day = dt.date.fromisoformat(a.gun) if a.gun else None
+if a.is_ == "altig":  # 6gneverir erişim testi
+    from . import altig
+    d = day or jobs.now().date()
+    try:
+        H = altig.hipodromlar(d); print("hipodromlar", list(H))
+        for k in list(H)[:2]:
+            P = altig.paylar(d, k.lower(), [1, 3]); print(k, {r: list(v.items())[:2] for r, v in list(P.items())[:2]})
+    except Exception as e:
+        print("HATA", repr(e))
+    raise SystemExit(0)
 if a.is_ == "teshis":  # bu makineden tjk.org ve CDN'e erişim var mı
     import requests
     from .tjk.client import BASE, CDN

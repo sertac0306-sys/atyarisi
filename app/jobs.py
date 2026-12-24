@@ -291,9 +291,19 @@ def tazele(day: dt.date | None = None, tjk: Tjk | None = None) -> None:
                 prog = htmlparse.program_from_csv(cday, eng.horse_ids())
             ts = dt.datetime.utcnow()
             races = _store_program(s, day, c, prog, cday)
+            try:
+                from . import altig
+                MP = altig.paylar(day, slug, [st for _, st in _altililar(races)])
+            except Exception as e:  # 6gneverir erişilemezse yalnız AGF kaydedilir
+                log.warning("6gneverir %s: %s", slug, e); MP = {}
             for race in races:
+                mp = MP.get(race.no, {})
                 for r in race.runners:
-                    s.add(AgfSnapshot(taken_at=ts, date=day, city=slug, race_no=race.no, no=r.no, agf=r.agf))
+                    m = mp.get(r.no) or {}
+                    if m:
+                        r.m_ikili = m.get("normal") or m.get("sirali"); r.m_cifte = m.get("cifte")
+                    s.add(AgfSnapshot(taken_at=ts, date=day, city=slug, race_no=race.no, no=r.no, agf=r.agf,
+                                      m_sirali=m.get("sirali"), m_normal=m.get("normal"), m_cifte=m.get("cifte")))
             s.commit()
             scr = set(prog.kosmaz)
             for cp in s.scalars(select(Coupon).where(Coupon.date == day, Coupon.city == slug,
