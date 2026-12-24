@@ -212,8 +212,12 @@ def sabah(day: dt.date | None = None, tjk: Tjk | None = None, only: list[str] | 
             cr = R["sehirler"].get(c.slug, {})
             if not cr.get("aktif", True) or (only and c.slug not in only):
                 continue
-            with SessionLocal() as s0:  # bu şehrin kuponları zaten kurulduysa tekrar çekme (ikinci sabah çalışması)
-                if s0.scalar(select(Coupon.id).where(Coupon.date == day, Coupon.city == c.slug).limit(1)):
+            with SessionLocal() as s0:  # bu şehrin BÜTÜN altılılarının kuponu kurulduysa tekrar çekme
+                n_kup = len(s0.scalars(select(Coupon.id).where(Coupon.date == day, Coupon.city == c.slug,
+                                                               Coupon.active.is_(True))).all())
+                eski = s0.scalars(select(Race).where(Race.date == day, Race.city == c.slug)).all()
+                n_alt = len(_altililar(eski))
+                if n_kup and n_kup >= n_alt:
                     continue
             try:
                 ctext = tjk.program_csv(day, c)
