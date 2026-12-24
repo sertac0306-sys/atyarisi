@@ -531,7 +531,8 @@ def piyasa_harman(day: dt.date | None = None) -> list[int]:
     with SessionLocal() as s:
         for cp in s.scalars(select(Coupon).where(Coupon.date == day, Coupon.active.is_(True),
                                                  Coupon.status == "Bekliyor")).all():
-            if cp.city in (G.get("harman_haric") or ["izmir"]) or (cp.detail or {}).get("harman"):
+            istisna = f"{cp.city}|{day.isoformat()}|{cp.bet}" in (G.get("harman_ekle") or [])
+            if (cp.city in (G.get("harman_haric") or ["izmir"]) and not istisna) or (cp.detail or {}).get("harman"):
                 continue
             kalan = race_dt(day, cp.first_time) - now()
             if not (lo < kalan <= hi):
