@@ -41,6 +41,7 @@ class HtmlRunner:
     hp: str
     scratched: bool
     agf: float | None = None
+    agf2: float | None = None  # iki altılıya giren koşuda 2. altılının AGF tablosu
     taki: list[str] = field(default_factory=list)
     gny: float | None = None  # tjk programındaki muhtemel ganyan
 
@@ -128,12 +129,21 @@ def parse_program(html: str) -> HtmlProgram:
             hid = (re.search(r"AtId=(\d+)", (a0.get("href") or "")) or [None, ""])[1] if a0 is not None else ""
             style = " ".join([" ".join(tr.get("class") or []), tr.get("style") or "", atc.get("style") or ""])
             scratched = bool(re.search(r"Koşmaz", tr.get_text(), re.I) or re.search(r"kosmaz|line-through", style, re.I))
-            agm = re.search(r"%\s*([\d,.]+)", _t(c("AGFORAN")))
+            agc = c("AGFORAN")
+            # AGF'yi ondalıklı title'dan oku; iki altılıya giren koşuda hücrede 1. ve 2. altılı tabloları ayrı durur
+            agv = []
+            for a in (agc.find_all("a") if agc is not None else []):
+                mm = re.search(r"%\s*([\d,.]+)", a.get("title") or "") or re.search(r"%\s*([\d,.]+)", _t(a))
+                if mm:
+                    agv.append(float(mm.group(1).replace(",", ".")))
+            if not agv:
+                mm = re.search(r"%\s*([\d,.]+)", _t(agc))
+                agv = [float(mm.group(1).replace(",", "."))] if mm else []
             race.runners.append(HtmlRunner(
                 no=_t(c("SiraId")), name=nm, horse_id=hid or "", age=_t(c("Yas")),
                 kg=_t(c("Kilo")).replace("Fazla Kilo", "").strip(), jockey=re.sub(r"\s*AP\s*Apranti\b", " AP", _t(c("JokeAdi"))),
                 trainer=_t(c("AntronorAdi")), start=_t(c("StartId")), hp=_t(c("Hc")), scratched=scratched,
-                agf=float(agm.group(1).replace(",", ".")) if agm else None,
+                agf=agv[0] if agv else None, agf2=agv[1] if len(agv) > 1 else None,
                 taki=[_t(s) for s in atc.select("span.aciklamaFancy")],
                 gny=_gny(_t(c("Gny")))))
         races.append(race)
@@ -212,7 +222,7 @@ def program_from_csv(cday, hid_by_name: dict[str, str]) -> HtmlProgram:
         for x in r.runners:
             race.runners.append(HtmlRunner(no=x.no, name=x.name, horse_id=hid_by_name.get(x.name, ""), age=x.age,
                                            kg=x.kg, jockey=x.jockey, trainer=x.trainer, start=x.start, hp=x.hp,
-                                           scratched=False, agf=x.agf, taki=x.taki))
+                                           scratched=False, agf=x.agf, agf2=x.agf2, taki=x.taki))
         races.append(race)
     return HtmlProgram(pist="", races=races)
 

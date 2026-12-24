@@ -39,7 +39,8 @@ def test_program_html():
     assert r.runners[2].scratched and r.runners[2].name == "ROCKSTAR" and r.runners[2].kg == "59,5"
     assert p.kosmaz == ["1-3"]
     assert p.bilgi()["ekuri"] == {"1": ["2", "3"]}
-    assert p.agf() == {"1": {"1": 3.0, "2": 2.0}, "2": {"1": 58.4}}
+    assert p.agf() == {"1": {"1": 3.6, "2": 2.0}, "2": {"1": 58.4}}
+    assert p.races[1].runners[0].agf2 == 61.25 and p.races[0].runners[0].agf2 is None
     first = p.prog_txt().splitlines()[:2]
     assert first == ["R|1|SATIŞ 1/DHÖW|1800|Kum|A", "ASIL OĞUL|1|5y k a|59,5|K.C.ABİŞ AP|A.DİNÇ|1|50|101866|"]
 

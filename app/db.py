@@ -93,6 +93,7 @@ class AgfSnapshot(Base):
     no: Mapped[str] = mapped_column(String(4))
     agf: Mapped[float | None] = mapped_column(Float, nullable=True)
     # 6gneverir.com müşterek havuz payları (%): sıralı ikili, normal ikili, çifte
+    agf2: Mapped[float | None] = mapped_column(Float, nullable=True)  # iki altılıya giren koşuda 2. altılı tablosu
     m_sirali: Mapped[float | None] = mapped_column(Float, nullable=True)
     m_normal: Mapped[float | None] = mapped_column(Float, nullable=True)
     m_cifte: Mapped[float | None] = mapped_column(Float, nullable=True)

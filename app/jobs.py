@@ -314,6 +314,7 @@ def tazele(day: dt.date | None = None, tjk: Tjk | None = None) -> None:
                 MP = altig.paylar(day, slug)
             except Exception as e:  # muhtemellere erişilemezse yalnız AGF kaydedilir
                 log.warning("muhtemeller %s: %s", slug, e); MP = {}
+            _agf2 = {(int(hr.no), h.no): h.agf2 for hr in prog.races for h in hr.runners if h.agf2 is not None}
             for race in races:
                 mp = MP.get(race.no, {})
                 for r in race.runners:
@@ -321,7 +322,7 @@ def tazele(day: dt.date | None = None, tjk: Tjk | None = None) -> None:
                     if m:
                         r.m_ikili = m.get("ikili"); r.m_cifte = m.get("cifte")
                     s.add(AgfSnapshot(taken_at=ts, date=day, city=slug, race_no=race.no, no=r.no, agf=r.agf,
-                                      m_sirali=m.get("sirali"), m_normal=m.get("ikili"), m_cifte=m.get("cifte")))
+                                      agf2=_agf2.get((race.no, r.no)), m_sirali=m.get("sirali"), m_normal=m.get("ikili"), m_cifte=m.get("cifte")))
             s.commit()
             scr = set(prog.kosmaz)
             for cp in s.scalars(select(Coupon).where(Coupon.date == day, Coupon.city == slug,

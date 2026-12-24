@@ -69,6 +69,7 @@ class CsvRunner:
     agf: float | None
     agf_rank: int | None
     hp: str
+    agf2: float | None = None
     son6: str = ""
     kgs: str = ""
     s20: str = ""
@@ -150,12 +151,13 @@ def parse(text: str, kind: str = "program") -> CsvDay:
         cells = ln.split(";")
         if in_rows and cells[0].strip().isdigit() and len(cells) >= 12:
             name, taki = split_name(cells[1])
-            am = AGF_RE.search(cells[10])
+            ams = AGF_RE.findall(cells[10]); am = AGF_RE.search(cells[10])
             r = CsvRunner(no=cells[0].strip(), name=name, taki=taki, age=re.sub(r"\s+", " ", cells[2]).strip(),
                           sire=cells[3].strip(), dam=cells[4].strip(), kg=cells[5].strip(), jockey=cells[6].strip(),
                           owner=cells[7].strip(), trainer=cells[8].strip(), start=cells[9].strip(),
                           agf=float(am.group(1).replace(",", ".")) if am else None,
-                          agf_rank=int(am.group(2)) if am else None, hp=cells[11].strip())
+                          agf_rank=int(am.group(2)) if am else None, hp=cells[11].strip(),
+                          agf2=float(ams[1][0].replace(",", ".")) if len(ams) > 1 else None)
             if kind == "program":
                 r.son6, r.kgs, r.s20 = (cells + [""] * 16)[12:15]
                 r.best_time = (cells + [""] * 16)[15].strip()
