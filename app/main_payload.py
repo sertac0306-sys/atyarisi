@@ -8,29 +8,30 @@ from .db import Coupon, Race
 
 
 def agf_seri(r: Race) -> dict:
-    """Gün içi AGF değişimi: {at no: [[saat (TR), agf], ...]} (yalnız değiştiği anlar + son değer)."""
+    """Gün içi seyir: {at no: [[saat (TR), agf, müşterek ikili, müşterek çifte], ...]} (yalnız değiştiği anlar + son)."""
     s = object_session(r)
     if s is None:
         return {}
     out: dict = {}
     try:
-        rows = s.execute(text("SELECT taken_at, no, agf FROM agf_snapshot WHERE date = :d AND city = :c AND race_no = :k "
+        rows = s.execute(text("SELECT taken_at, no, agf, m_normal, m_cifte FROM agf_snapshot WHERE date = :d AND city = :c AND race_no = :k "
                               "ORDER BY taken_at"), dict(d=r.date.isoformat(), c=r.city, k=r.no)).all()
     except Exception:
         return {}
-    for ta, no, agf in rows:
-        if agf is None:
+    for ta, no, agf, ik, cf in rows:
+        if agf is None and ik is None:
             continue
         ta = ta if isinstance(ta, dt.datetime) else dt.datetime.fromisoformat(str(ta))
         t = (ta + dt.timedelta(hours=3)).strftime("%H:%M")
         if r.time and t > r.time.replace(".", ":"):
             continue  # koşu başladıktan sonraki kayıtlar grafiğe girmez
         L = out.setdefault(no, [])
-        if L and L[-1][1] == agf:
-            L[-1][2] = t  # aynı değer sürüyor: bitiş saatini uzat
+        v = (agf, ik, cf)
+        if L and L[-1][1] == v:
+            L[-1][2] = t  # aynı değerler sürüyor: bitiş saatini uzat
         else:
-            L.append([t, agf, t])
-    return {no: [[x[0], x[1]] for x in L] + ([[L[-1][2], L[-1][1]]] if L and L[-1][2] != L[-1][0] else [])
+            L.append([t, v, t])
+    return {no: [[x[0], *x[1]] for x in L] + ([[L[-1][2], *L[-1][1]]] if L and L[-1][2] != L[-1][0] else [])
             for no, L in out.items()}
 
 
@@ -47,7 +48,7 @@ def race_dict(r: Race) -> dict:
                 header=r.header, ekuri=r.ekuri, payouts=r.payouts, finished=r.finished, agf_seri=agf_seri(r),
                 atlar=[dict(no=h.no, ad=h.name, jokey=h.jockey, kilo=h.kg, hp=h.hp, son6=h.son6, agf=h.agf,
                             puan=h.puan, p=h.p, q_tek=h.q_tek, notlar=h.notes, kosmaz=h.scratched,
-                            sira=h.pos, derece=h.time, ganyan=h.ganyan, ganyan_m=h.ganyan_m, erken=h.erken, orta=h.orta, son_duzluk=h.son_duzluk, stil=h.stil, galop=h.galop, galop_puan=h.galop_puan,
+                            sira=h.pos, derece=h.time, m_ikili=h.m_ikili, m_cifte=h.m_cifte, ganyan=h.ganyan, ganyan_m=h.ganyan_m, erken=h.erken, orta=h.orta, son_duzluk=h.son_duzluk, stil=h.stil, galop=h.galop, galop_puan=h.galop_puan,
                             yorum=h.yorum, jokey_tam=h.jockey, antrenor=h.trainer, baba=h.sire, anne=h.dam,
                             yas=h.age, kulvar=h.start, taki=h.taki)
                        for h in sorted(r.runners, key=lambda x: -(x.p or 0))])

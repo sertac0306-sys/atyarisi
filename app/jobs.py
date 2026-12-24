@@ -580,12 +580,13 @@ def oto(tjk: Tjk | None = None) -> str:
             sabah(day, tjk); done.append("sabah")
         except Exception as e:  # sabah hatası günün geri kalanını durdurmasın
             log.exception("oto sabah: %s", e); done.append(f"sabah HATA {e}")
-    if hm >= 11 * 60:
-        if not _ran("tazele", day, since=dt.datetime.utcnow() - dt.timedelta(minutes=19)):  # koşmaz, AGF, muhtemel ganyan
+    if hm >= 9 * 60 + 40:  # AGF ve müşterek payların gün içi seyri sabahtan itibaren kaydedilir
+        if not _ran("tazele", day, since=dt.datetime.utcnow() - dt.timedelta(minutes=19)):  # koşmaz, AGF, muhtemeller
             try:
                 tazele(day, tjk); done.append("tazele")
             except Exception as e:
                 log.exception("oto tazele: %s", e)
+    if hm >= 11 * 60:
         canli(day, tjk); done.append("canlı")
         try:
             k = izle(day)
