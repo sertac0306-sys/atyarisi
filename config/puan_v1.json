@@ -76,7 +76,8 @@
   "antalya",
   "bursa",
   "istanbul",
+  "izmir",
   "kocaeli"
  ],
- "hiz_not": "23.12: hız derecesi (puan-v2) şehir şehir testte iki testte de işe yarayan şehirlerde açık. İzmir, Şanlıurfa, Elazığ, Diyarbakır kapalı."
+ "hiz_not": "23.12: hız derecesi (puan-v2) şehir şehir testte iki testte de işe yarayan şehirlerde açık. İzmir, Şanlıurfa, Elazığ, Diyarbakır kapalı. 24.12: İzmir eklendi (Sertaç onayı); 19.11 208 bin kuponunda kazananların puan sırası hızla da aynı (1,1,1,1,4,2)."
 }
