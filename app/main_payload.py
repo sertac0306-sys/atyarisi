@@ -1,10 +1,10 @@
 """API ve statik dışa aktarımın ortak JSON biçimi."""
 import datetime as dt
 
-from sqlalchemy import select
+from sqlalchemy import text
 from sqlalchemy.orm import object_session
 
-from .db import AgfSnapshot, Coupon, Race
+from .db import Coupon, Race
 
 
 def agf_seri(r: Race) -> dict:
@@ -13,18 +13,23 @@ def agf_seri(r: Race) -> dict:
     if s is None:
         return {}
     out: dict = {}
-    for a in s.scalars(select(AgfSnapshot).where(AgfSnapshot.date == r.date, AgfSnapshot.city == r.city,
-                                                 AgfSnapshot.race_no == r.no).order_by(AgfSnapshot.taken_at)):
-        if a.agf is None:
+    try:
+        rows = s.execute(text("SELECT taken_at, no, agf FROM agf_snapshot WHERE date = :d AND city = :c AND race_no = :k "
+                              "ORDER BY taken_at"), dict(d=r.date.isoformat(), c=r.city, k=r.no)).all()
+    except Exception:
+        return {}
+    for ta, no, agf in rows:
+        if agf is None:
             continue
-        t = (a.taken_at + dt.timedelta(hours=3)).strftime("%H:%M")
+        ta = ta if isinstance(ta, dt.datetime) else dt.datetime.fromisoformat(str(ta))
+        t = (ta + dt.timedelta(hours=3)).strftime("%H:%M")
         if r.time and t > r.time.replace(".", ":"):
             continue  # koşu başladıktan sonraki kayıtlar grafiğe girmez
-        L = out.setdefault(a.no, [])
-        if L and L[-1][1] == a.agf:
+        L = out.setdefault(no, [])
+        if L and L[-1][1] == agf:
             L[-1][2] = t  # aynı değer sürüyor: bitiş saatini uzat
         else:
-            L.append([t, a.agf, t])
+            L.append([t, agf, t])
     return {no: [[x[0], x[1]] for x in L] + ([[L[-1][2], L[-1][1]]] if L and L[-1][2] != L[-1][0] else [])
             for no, L in out.items()}
 
