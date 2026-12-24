@@ -109,7 +109,7 @@ def build_coupon(day: dt.date, city: str, motor: str, out: dict, prog_path: Path
     K = _kupon_kur(day)
     legs_s = [str(k) for k in legs]
     if motor == "build_su":
-        carpan = K.izm_carpan(day, str(prog_path))
+        carpan = K.izm_carpan(day.isoformat() if hasattr(day, "isoformat") else str(day), str(prog_path))
         r = K.build_su(out, ap, legs_s, bilgi, carpan=carpan, budget=budget)
         notes = [f"çarpan {k}: {v}" for k, v in (r.get("carpan") or {}).items()]
         return dict(legs=r["legs"], tek=int(r["tek"]), tekler=[int(r["tek"])], komb=r["komb"], cov=r["cov"],
