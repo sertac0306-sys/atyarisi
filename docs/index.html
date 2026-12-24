@@ -86,7 +86,8 @@ details.cmp summary::-webkit-details-marker{display:none}
 .sq i.w{background:var(--ok)}.sq i.l{background:var(--no)}.sq i.t{outline:2px solid var(--or);outline-offset:1px}
 .st{font-weight:900;text-align:right;white-space:nowrap;font-size:16px;font-variant-numeric:tabular-nums}.st.ok{color:var(--ok)}.st.no{color:var(--no)}.st small{display:block;font-size:11px}
 .tah{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}.tah b{color:var(--ink)}.tah small{color:var(--mut)}.tah .uy{color:var(--no);font-weight:700;font-size:12px}.pill.mid{background:#fff4e5;color:#b76a00}.pill.ok{background:var(--okbg);color:var(--ok)}
-</style><script>const APPV="202612231759";
+.dl{display:block;font-size:10px;font-weight:700;line-height:1}.dl.up{color:var(--ok)}.dl.dn{color:var(--no)}.agfg{margin:0;padding:10px 12px;border-top:1px solid var(--line)}.agfg summary{font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}.agfg svg{margin-top:8px;font-size:10px;fill:#6b7480}.agfg .x{font-size:12px;color:var(--mut)}
+</style><script>const APPV="202612241009";
 (async()=>{try{const t=await (await fetch('index.html?k='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APPV="(\d+)"/);
 if(m&&m[1]!==APPV&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}catch(e){}})();</script></head><body>
 <header>
@@ -168,6 +169,24 @@ function durum(c){
   if(c.status==='Yattı')return `<span class="pill no">Yattı · ${c.hits}/${n}</span>`;
   if(b)return `<span class="pill live">${c.hits}/${b}</span>`;
   return '<span class="pill">Bekliyor</span>'}
+function agfFark(r,a){const L=(r.agf_seri||{})[a.no];if(!L||L.length<2||a.kosmaz)return '';
+  const d=Math.round(L[L.length-1][1]-L[0][1]);if(Math.abs(d)<1)return '';
+  return `<small class="dl ${d>0?'up':'dn'}">${d>0?'▲':'▼'}${Math.abs(d)}</small>`}
+function agfGrafik(r,picks){const S=r.agf_seri||{};const nos=Object.keys(S).filter(n=>S[n].length&&!(r.atlar.find(a=>a.no===n)||{}).kosmaz);
+  if(!nos.length)return '';
+  const tm=t=>{const[h,m]=t.split(':');return +h*60+ +m};const all=nos.flatMap(n=>S[n].map(x=>tm(x[0])));
+  const t0=Math.min(...all),t1=Math.max(...all);if(t1-t0<20)return '';
+  const last=n=>S[n][S[n].length-1][1];
+  const sel=nos.sort((a,b)=>last(b)-last(a)).filter((n,i)=>i<6||picks.has(n));
+  const ymax=Math.max(10,...sel.flatMap(n=>S[n].map(x=>x[1])));const W=340,H=190,L=26,R=30,T=12,B=22;
+  const X=t=>L+(tm(t)-t0)/(t1-t0)*(W-L-R),Y=v=>T+(1-v/ymax)*(H-T-B);
+  const grid=[0,.5,1].map(f=>{const v=Math.round(ymax*f);return `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3e7ec"/><text x="${L-4}" y="${Y(v)+3}" text-anchor="end">${v}</text>`}).join('');
+  const hh=[...new Set([t0,Math.round((t0+t1)/2),t1])].map(m=>{const t=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');return `<text x="${X(t)}" y="${H-6}" text-anchor="middle">${t}</text>`}).join('');
+  const ends={};sel.map(n=>[n,Y(last(n))]).sort((a,b)=>a[1]-b[1]).forEach(([n,y],i,A)=>{ends[n]=i&&y-ends[A[i-1][0]]<16?ends[A[i-1][0]]+16:y});
+  const lines=sel.map(n=>{const c=SC[n]||'#8a938e',P=S[n];let pts=[];P.forEach((x,i)=>{if(i)pts.push([X(x[0]),Y(P[i-1][1])]);pts.push([X(x[0]),Y(x[1])])});
+    const e=pts[pts.length-1],ey=ends[n],ex=W-R+12;return `<polyline fill="none" stroke="${c}" stroke-width="${picks.has(n)?3:1.8}" points="${pts.map(p=>p.join(',')).join(' ')}"/><line x1="${e[0]}" y1="${e[1]}" x2="${ex-8}" y2="${ey}" stroke="${c}" stroke-width="1"/><circle cx="${ex}" cy="${ey}" r="8" fill="${c}"/><text x="${ex}" y="${ey+3.5}" text-anchor="middle" fill="${DARK.has(n)?'#111':'#fff'}" font-weight="700">${n}</text>`}).join('');
+  return `<details class="agfg"><summary>AGF değişimi (gün içi)</summary><svg viewBox="0 0 ${W} ${H}" width="100%">${grid}${hh}${lines}</svg>
+    <div class="x">AGF'si en yüksek 6 at${[...picks].some(n=>!sel.slice(0,6).includes(n))?' ve kupondaki atlar':''}. Kalın çizgi kupondaki at. Koşu başlayana kadarki kayıtlar.</div></details>`}
 function tahmin(c){ // kuponun tutma ihtimali (bizim şans) ve tutarsa tahmini 6'lı ikramiyesi (piyasa: muhtemel ganyan / AGF)
   let cv=1;const L=[];
   for(const k of Object.keys(c.legs)){const R=R_(c.city,k);if(!R)return null;const at=R.atlar.filter(a=>!a.kosmaz);
@@ -232,13 +251,13 @@ function program(){const m=$('#m');const keys=Object.keys(G.kosular||{});
         <div class="sm">${jk(a.jokey)} · ${a.kilo} kg${kulv(a.kulvar)}</div><div class="sm">${a.kosmaz?'Koşmuyor':gl}</div></div>
       <span class="v ${a.p&&a.p===pmax?'top':''}">${a.puan==null||a.kosmaz?'–':Math.round(a.puan)}</span>
       <span class="v ${a.p&&a.p===pmax?'top':''}">${a.kosmaz?'–':pct(a.p).replace('%','')}</span>
-      <span class="v ${a.agf&&a.agf===amax?'top':''}">${a.agf==null?'–':Math.round(a.agf)}</span>
+      <span class="v ${a.agf&&a.agf===amax?'top':''}">${a.agf==null?'–':Math.round(a.agf)}${agfFark(r,a)}</span>
       <span class="v ${gv&&gv===gmin?'top':'m'}">${gv?gny(gv):'–'}</span></div>
       <div class="yor">${a.kosmaz?'Koşmuyor.':(a.yorum||'')}${gt}<div class="x">${a.baba?'Baba '+a.baba+' · Anne '+a.anne:''}${a.antrenor?' · Antrenör '+jk(a.antrenor):''}${a.hp?' · Handikap '+a.hp:''}${done&&a.stil?' · Koşu stili: '+a.stil:''}</div></div>`}).join('');
   m.innerHTML=strip+`<div class="card"><div class="rhead"><b>${r.no}. Koşu · ${r.time}</b>${kc.length?`<span class="tag">${tek?'TEK AYAK':'KUPON AYAĞI'}</span>`:''}
     <div class="sub">${r.type||''} · ${r.dist} m ${r.surface||''}${r.pist?' · '+r.pist:''}</div></div>
     ${done?`<div class="rres">${top.map(a=>`<span>${a.sira}. ${chip(a.no,'sm')} ${a.ad}</span>`).join('')}${top[0]&&top[0].ganyan?`<span class="sub">ganyan ${gny(top[0].ganyan)}</span>`:''}</div>`:''}
-    ${head}${rows}</div><p class="hint">Şans ve AGF yüzde. Ata dokununca yorumu ve son galopları açılır.</p>`}
+    ${head}${rows}${agfGrafik(r,picks)}</div><p class="hint">Şans ve AGF yüzde. AGF'nin altındaki ▲▼ sabahki ilk değerine göre değişim. Ata dokununca yorumu ve son galopları açılır.</p>`}
 
 // ---------- GEÇMİŞ ----------
 let HS={},src='app';
