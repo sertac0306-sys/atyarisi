@@ -155,10 +155,11 @@ def _puan_sansi(races: list[Race], city: str) -> None:
     if not G.get("kupon_puan", True) or city in (G.get("kupon_puan_haric") or ["izmir"]):
         return
     for race in races:
+        from . import puan as PU
         at = [r for r in race.runners if not r.scratched and r.puan]
-        tot = sum(r.puan ** 1.3 for r in at) or 1
+        tot = sum(PU.ham(r.puan) ** 1.3 for r in at) or 1
         for r in race.runners:
-            r.p = round(r.puan ** 1.3 / tot, 4) if (r in at) else None
+            r.p = round(PU.ham(r.puan) ** 1.3 / tot, 4) if (r in at) else None
             r.q_tek = None
 
 
@@ -170,7 +171,12 @@ def _ap_and_puan(races: list[Race]) -> dict:
                              getattr(race, "breed", "") or "")
         for r in race.runners:
             r.puan = pu.get(r.no)
-        ap[str(race.no)] = {r.no: dict(puan=r.puan, galop=None, stil=None) for r in race.runners}
+        if race.city == "izmir":  # İzmir motoru (208 bin ayarı) eski 0–200 kesik ölçekle çalışmaya devam eder
+            from . import puan as PU
+            ap[str(race.no)] = {r.no: dict(puan=(round(min(200.0, PU.ham(r.puan)), 1) if r.puan else r.puan),
+                                           galop=None, stil=None) for r in race.runners}
+        else:
+            ap[str(race.no)] = {r.no: dict(puan=r.puan, galop=None, stil=None) for r in race.runners}
     if races:
         _puan_sansi(races, races[0].city)
     return ap

@@ -144,6 +144,23 @@ def features(runners: list[dict], day: dt.date | None = None, dist: int = 0, sur
     return out
 
 
+def gorunen(ham: float) -> float:
+    """Ekrandaki puan (1–200). 150'ye kadar ham puanın kendisi; üstü yumuşak tavanla 200'e yaklaşır ama ulaşmaz.
+    Böylece güçlü atlar 200'de üst üste yığılmaz ve aralarındaki fark görünür."""
+    if ham <= 150:
+        return max(1.0, ham)
+    return min(199.9, 150 + 50 * (1 - math.exp(-(ham - 150) / 100)))
+
+
+def ham(gor: float) -> float:
+    """gorunen()'in tersi: kuponun ve şansın hesaplandığı ham puan."""
+    if gor is None:
+        return 0.0
+    if gor <= 150:
+        return gor
+    return 150 - 100 * math.log(max(1e-6, 1 - (min(gor, 199.95) - 150) / 50))
+
+
 def race_puan(runners: list[dict], day: dt.date | None = None, dist: int = 0, surface: str = "",
               city: str = "", breed: str = "") -> dict[str, float]:
     """runners: [{no, name, hp, kg, jockey, galop}] -> {no: puan}.
@@ -161,7 +178,7 @@ def race_puan(runners: list[dict], day: dt.date | None = None, dist: int = 0, su
     out = {}
     for no, x in X.items():
         s = sum(W[i] * (x[k] - M["mu"][i]) / M["sd"][i] for i, k in enumerate(K))
-        out[no] = round(max(1.0, min(200.0, 60 * math.exp(s / 1.3))), 1)
+        out[no] = round(gorunen(60 * math.exp(s / 1.3)), 1)
     return out
 
 

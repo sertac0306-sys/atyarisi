@@ -83,6 +83,8 @@ def _puan_kuponu(ap: dict, bilgi: dict, legs: list[str], budget: int, max_tek: i
         at.sort(key=lambda x: -x[1])
         gr = ek.get(k) or []
         gr = [set(map(str, g)) for g in gr] if gr and isinstance(gr[0], list) else ([set(map(str, gr))] if gr else [])
+        from . import puan as PU
+        at = [(no, PU.ham(pu)) for no, pu in at]
         sec, tot = [], sum(x[1] ** 1.3 for x in at) or 1
         for no, pu in at:
             if any(no in g and any(s_ in g for s_, _ in sec) for g in gr):
