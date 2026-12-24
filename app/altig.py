@@ -1,21 +1,25 @@
-"""6gneverir.com'dan müşterek havuz payları: her at için AGF, müşterek sıralı ikili, normal ikili ve çifte (%).
+"""TJK muhtemelleri (vhs.ebayi.org, tjk.org'un program sayfasındaki "muhtemeller" bağlantısı) ile müşterek havuz payları.
 
-Site her hipodrom için altılı bazında (1. ve 2. AGF tablosu) 6 ayaklık liste verir. Ayaklar koşu numarasına
-altılının ilk koşusundan çevrilir. Hata olursa sessizce boş döner: AGF/kupon işleri bundan etkilenmez.
+Her koşu için ikili, sıralı ikili ve çifte muhtemel ödemelerinden her atın havuzdaki payını (%) hesaplar:
+  ikili  : atın içinde olduğu ikili kombinasyonların payı (1/ödeme ile), toplam %100 olacak şekilde
+           (koşuda İKİLİ bahsi yoksa sıralı ikiliden aynı hesap)
+  çifte  : bu koşunun ilk ayak olduğu çiftede atın payı
+6gneverir.com'daki "Müşterek Normal İkili" ve "Müşterek Çifte" sütunlarıyla aynı hesaptır.
+Hata olursa boş döner: AGF/kupon işleri bundan etkilenmez.
 """
 from __future__ import annotations
 
 import datetime as dt
 import logging
+import time
 import unicodedata
 
 import requests
 
 log = logging.getLogger(__name__)
-BASE = "https://6gneverir.com/api"
-UA = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) "
-                    "Version/18.0 Mobile/15E148 Safari/604.1",
-      "Referer": "https://6gneverir.com/", "Accept": "application/json"}
+MEDYA = "https://vhs-medya.ebayi.org/muhtemeller/s"
+CDN = "https://vhs-medya-cdn.ebayi.org/muhtemeller/s"
+UA = {"User-Agent": "Mozilla/5.0 atyarisi (kisisel kullanim)", "Referer": "https://vhs.ebayi.org/muhtemeller/"}
 
 
 def _key(s: str) -> str:
@@ -23,37 +27,48 @@ def _key(s: str) -> str:
     return "".join(ch for ch in s if ch.isalnum() and ord(ch) < 128).upper()
 
 
-def hipodromlar(day: dt.date, ses: requests.Session | None = None) -> dict[str, dict]:
-    ses = ses or requests.Session()
-    r = ses.get(f"{BASE}/hippodromes", headers=UA, timeout=20)
-    r.raise_for_status()
-    out = {}
-    for h in r.json().get("data") or []:
-        if h.get("abroad") or h.get("date") != day.strftime("%d/%m/%Y"):
+def _pay(L: list[dict], mode: str) -> dict[str, float]:
+    w: dict[str, float] = {}
+    tot = 0.0
+    for m in L or []:
+        try:
+            g = float(str(m.get("G")).replace(",", "."))
+        except ValueError:
             continue
-        out[_key(h.get("location") or h.get("name"))] = h
-    return out
+        if g <= 0:
+            continue
+        v = 1 / g; tot += v
+        if mode == "ilk":
+            w[m["S1"]] = w.get(m["S1"], 0) + v
+        else:
+            w[m["S1"]] = w.get(m["S1"], 0) + v / 2
+            w[m["S2"]] = w.get(m["S2"], 0) + v / 2
+    return {k: round(100 * v / tot, 2) for k, v in w.items()} if tot else {}
 
 
-def paylar(day: dt.date, city_slug: str, altili_baslari: list[int], ses: requests.Session | None = None
-           ) -> dict[int, dict[str, dict]]:
-    """{koşu no: {at no: dict(agf, sirali, normal, cifte)}}. altili_baslari: [1. altılının ilk koşusu, 2.nin ...]."""
+def paylar(day: dt.date, city_slug: str, ses: requests.Session | None = None) -> dict[int, dict[str, dict]]:
+    """{koşu no: {at no: dict(ikili, sirali, cifte, ganyan)}}"""
     ses = ses or requests.Session()
-    H = hipodromlar(day, ses).get(_key(city_slug))
-    if not H:
-        return {}
-    r = ses.get(f"{BASE}/favorites", headers=UA, timeout=20,
-                params=dict(date=day.strftime("%d/%m/%Y"), id=H["id"], key=H["key"]))
-    r.raise_for_status()
+    p = f"{day:%Y/%m/%d}"
+    cs = ses.get(f"{MEDYA}/{p}/checksum.json", params={"_": int(time.time())}, headers=UA, timeout=20)
+    cs.raise_for_status()
+    runs = cs.json().get("runs") or {}
+    K = _key(city_slug)
     out: dict[int, dict[str, dict]] = {}
-    for ai, alt in enumerate(r.json().get("data") or []):
-        if ai >= len(altili_baslari):
-            break
-        for li, leg in enumerate(alt or []):
-            k = altili_baslari[ai] + li
-            if k in out:  # iki altılıya giren koşu: ilk altılının tablosu kullanılır
-                continue
-            out[k] = {str(h["no"]): dict(agf=h.get("favorite_rate"), sirali=h.get("musterek_sirali") or None,
-                                         normal=h.get("musterek_normal") or None, cifte=h.get("cifte") or None)
-                      for h in (leg.get("horses") or []) if h.get("run", True)}
+    for rk, hs in runs.items():
+        key, _, no = rk.rpartition("-")
+        if key != K or not no.isdigit() or len(hs) < 2:
+            continue
+        r = ses.get(f"{CDN}/{p}/{rk}-full-{hs[1]}.json", headers=UA, timeout=20)
+        if r.status_code != 200:
+            continue
+        B = {b.get("B"): b.get("muhtemeller") for b in (((r.json().get("data") or {}).get("muhtemeller") or {})
+                                                         .get("bahisler") or [])}
+        ik = _pay(B.get("İKİLİ"), "iki")
+        sr = _pay(B.get("SIRALI İKİLİ"), "iki")
+        cf = _pay(B.get("ÇİFTE"), "ilk")
+        gn = {m["S1"]: m.get("G") for m in (B.get("GANYAN") or [])}
+        atlar = set(ik) | set(sr) | set(cf) | set(gn)
+        out[int(no)] = {a: dict(ikili=ik.get(a) or sr.get(a), sirali=sr.get(a), cifte=cf.get(a), ganyan=gn.get(a))
+                        for a in atlar}
     return out

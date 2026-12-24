@@ -15,15 +15,14 @@ p.add_argument("gun", nargs="?")
 p.add_argument("--sehir")
 a = p.parse_args()
 day = dt.date.fromisoformat(a.gun) if a.gun else None
-if a.is_ == "altig":  # 6gneverir erişim testi
+if a.is_ == "altig":  # muhtemeller (müşterek pay) erişim testi
     from . import altig
     d = day or jobs.now().date()
-    try:
-        H = altig.hipodromlar(d); print("hipodromlar", list(H))
-        for k in list(H)[:2]:
-            P = altig.paylar(d, k.lower(), [1, 3]); print(k, {r: list(v.items())[:2] for r, v in list(P.items())[:2]})
-    except Exception as e:
-        print("HATA", repr(e))
+    for c in (a.sehir or "izmir,antalya").split(","):
+        try:
+            P = altig.paylar(d, c); print(c, len(P), {r: sorted(v.items())[:3] for r, v in list(P.items())[:2]})
+        except Exception as e:
+            print("HATA", c, repr(e))
     raise SystemExit(0)
 if a.is_ == "teshis":  # bu makineden tjk.org ve CDN'e erişim var mı
     import requests
