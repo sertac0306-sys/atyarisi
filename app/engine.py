@@ -85,7 +85,13 @@ def _puan_kuponu(ap: dict, bilgi: dict, legs: list[str], budget: int, max_tek: i
         gr = [set(map(str, g)) for g in gr] if gr and isinstance(gr[0], list) else ([set(map(str, gr))] if gr else [])
         from . import puan as PU
         at = [(no, PU.ham(pu)) for no, pu in at]
+        dis = ((bilgi or {}).get("dislama") or {}).get(k)  # Sertaç 24.12: "birinci atımız gelmez"
+        if dis:
+            pex = sum(x[1] ** 1.3 for x in at if x[0] == dis["no"]) / (sum(x[1] ** 1.3 for x in at) or 1)
+            at = [x for x in at if x[0] != dis["no"]]
         sec, tot = [], sum(x[1] ** 1.3 for x in at) or 1
+        if dis:  # kalan atların toplam şansı = risk (birinci at gelmezse kazanan bunlardan biri)
+            tot = tot / dis["risk"]
         for no, pu in at:
             if any(no in g and any(s_ in g for s_, _ in sec) for g in gr):
                 continue
@@ -111,6 +117,11 @@ def build_coupon(day: dt.date, city: str, motor: str, out: dict, prog_path: Path
     K = _kupon_kur(day)
     legs_s = [str(k) for k in legs]
     if motor == "build_su":
+        import copy
+        ap = copy.deepcopy(ap)
+        for k, dis in ((bilgi or {}).get("dislama") or {}).items():
+            if k in ap and dis["no"] in ap[k]:
+                ap[k][dis["no"]]["puan"] = 0.5
         carpan = K.izm_carpan(day.isoformat() if hasattr(day, "isoformat") else str(day), str(prog_path))
         r = K.build_su(out, ap, legs_s, bilgi, carpan=carpan, budget=budget)
         notes = [f"çarpan {k}: {v}" for k, v in (r.get("carpan") or {}).items()]

@@ -10,11 +10,16 @@ from . import export, jobs
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 p = argparse.ArgumentParser()
-p.add_argument("is_", choices=["sabah", "tazele", "aksam", "isabet", "isabet-bildir", "export", "teshis", "zenginlestir", "karsilastir", "canli", "yeniden", "oto", "izle", "altig"])
+p.add_argument("is_", choices=["sabah", "tazele", "aksam", "isabet", "isabet-bildir", "export", "teshis", "zenginlestir", "karsilastir", "canli", "yeniden", "oto", "izle", "altig", "dislama"])
 p.add_argument("gun", nargs="?")
 p.add_argument("--sehir")
 a = p.parse_args()
 day = dt.date.fromisoformat(a.gun) if a.gun else None
+if a.is_ == "dislama":
+    print("gölge kupon:", jobs.dislama_golge(day))
+    from . import export
+    export.run()
+    raise SystemExit(0)
 if a.is_ == "altig":  # muhtemeller (müşterek pay) erişim testi
     from . import altig
     d = day or jobs.now().date()

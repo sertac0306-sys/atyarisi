@@ -254,8 +254,12 @@ def sabah(day: dt.date | None = None, tjk: Tjk | None = None, only: list[str] | 
                         # Sertaç 24.12: kupon sabah değil, altılının başlamasına ~30 dk kala kurulur
                         if kalan > dt.timedelta(minutes=int(R["genel"].get("kupon_dk", 30)) + 10):
                             continue
+                        from . import dislama as DS
+                        dis = DS.dislananlar(races, legs) if R["genel"].get("dislama", True) else {}
                         k = eng.build_coupon(day, c.slug, cr.get("motor", "build"), out, work / f"{c.slug}_prog.txt",
-                                             ap, prog.bilgi(), legs)
+                                             ap, dict(prog.bilgi(), dislama=dis), legs)
+                        k.setdefault("notes", []).extend(f"Dışlandı: {kk}. koşuda {v['no']} numara (gelmez riski %{round(100 * v['risk'])})"
+                                                         for kk, v in dis.items())
                         cp = Coupon(date=day, city=c.slug, bet=bet, first_race=start, first_time=first.time,
                                     legs=k["legs"], tek_race=k["tek"], komb=k["komb"],
                                     cost_tl=k["komb"] * R["genel"]["birim_tl"], cov=k["cov"],
@@ -582,6 +586,37 @@ def piyasa_harman(day: dt.date | None = None) -> list[int]:
     return made
 
 
+def dislama_golge(day: dt.date | None = None) -> int:
+    """Sertaç 24.12: bugünkü kuponlarda dışlama uygulansaydı ne olurdu (başlamış kuponlar dahil, karşılaştırma için).
+    Dışlanan birinci at kuponda varsa çıkarılır, yerine puan sırasında ayakta olmayan ilk at girer (genişlik aynı)."""
+    from . import dislama as DS
+    init_db()
+    day = day or now().date()
+    n = 0
+    with SessionLocal() as s:
+        for cp in s.scalars(select(Coupon).where(Coupon.date == day, Coupon.active.is_(True))).all():
+            lg = list(range(cp.first_race, cp.first_race + 6))
+            races = [get_race(s, day, cp.city, k) for k in lg]
+            races = [r for r in races if r]
+            dis = DS.dislananlar(races, lg)
+            legs = {}
+            for k, v in (cp.legs or {}).items():
+                d = dis.get(k)
+                if d and d["no"] in v:
+                    race = get_race(s, day, cp.city, int(k))
+                    sira = [r.no for r in sorted([r for r in race.runners if not r.scratched and r.puan],
+                                                 key=lambda r: -r.puan)]
+                    yeni = [x for x in v if x != d["no"]]
+                    ek = next((x for x in sira if x not in v), None)
+                    legs[k] = yeni + ([ek] if ek else [])
+                else:
+                    legs[k] = list(v)
+            cp.detail = dict(cp.detail or {}, dislama_golge=dict(legs=legs, dislanan=dis, saat=f"{now():%H:%M}"))
+            n += 1
+        s.commit()
+    return n
+
+
 def yeniden(day: dt.date | None, sehir: str, tjk: Tjk | None = None) -> list[int]:
     """Sertaç'ın isteğiyle bir şehrin bugünkü kuponlarını güncel kurallarla yeniden kurar.
     İlk ayağına 20 dakikadan az kalan altılıya dokunulmaz. Eski kupon silinmez, pasif olur (sürüm +1)."""
@@ -609,8 +644,13 @@ def yeniden(day: dt.date | None, sehir: str, tjk: Tjk | None = None) -> list[int
                                                  Coupon.active.is_(True), Coupon.status == "Bekliyor")).all():
             if race_dt(day, cp.first_time) - now() < dt.timedelta(minutes=R["genel"]["dokunma_dk"]):
                 continue
+            from . import dislama as DS
+            lg = list(range(cp.first_race, cp.first_race + 6))
+            dis = DS.dislananlar(races, lg) if R["genel"].get("dislama", True) else {}
             k = eng.build_coupon(day, sehir, cr.get("motor", "build"), out, work / f"{sehir}_prog.txt", ap,
-                                 prog.bilgi(), list(range(cp.first_race, cp.first_race + 6)))
+                                 dict(prog.bilgi(), dislama=dis), lg)
+            k.setdefault("notes", []).extend(f"Dışlandı: {kk}. koşuda {v['no']} numara (gelmez riski %{round(100 * v['risk'])})"
+                                             for kk, v in dis.items())
             cp.active = False
             new = Coupon(date=day, city=sehir, bet=cp.bet, first_race=cp.first_race, first_time=cp.first_time,
                          legs=k["legs"], tek_race=k["tek"], komb=k["komb"],
@@ -693,6 +733,10 @@ def oto(tjk: Tjk | None = None) -> str:
             log.exception("oto harman: %s", e)
     if hm >= 11 * 60:
         canli(day, tjk); done.append("canlı")
+        try:
+            dislama_golge(day)
+        except Exception as e:
+            log.warning("dışlama gölge: %s", e)
         try:
             k = izle(day)
             if k:
