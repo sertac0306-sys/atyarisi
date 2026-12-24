@@ -89,7 +89,7 @@ details.cmp summary::-webkit-details-marker{display:none}
 .dl{display:block;font-size:10px;font-weight:700;line-height:1}.dl.up{color:var(--ok)}.dl.dn{color:var(--no)}.agfg{margin:0;padding:10px 12px;border-bottom:1px solid var(--line);background:#f7f9fc}.agfg summary{font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}.agfg svg{margin-top:8px;font-size:10px;fill:#6b7480}.agfg .x{font-size:12px;color:var(--mut)}
 .seg3{display:flex;gap:6px;margin:8px 0 0;flex-wrap:wrap}.seg3 button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 10px;font-size:12.5px;font-weight:600;color:var(--mut)}.seg3 button.on{background:var(--nav);color:#fff;border-color:var(--nav)}.mtab{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}.mtab th{font-size:11px;color:var(--mut);text-align:left;font-weight:600;padding:4px}.mtab td{padding:4px;border-top:1px solid var(--line)}.mtab td.fp{color:#6d28d9;font-weight:800}.mtab td.fn{color:var(--mut)}.mb{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#ede9fe;color:#6d28d9;font-size:10.5px;font-weight:800;vertical-align:2px}
 .srh,.sr{display:grid;grid-template-columns:30px minmax(0,1fr) 40px 46px;gap:8px;align-items:center}.srh{font-size:11px;color:var(--mut);margin-top:10px;padding:0 2px 4px;border-bottom:1px solid var(--line)}.srh span:nth-child(n+3){text-align:right}.sr{padding:5px 2px;border-bottom:1px solid var(--line)}.sr.in{background:#fff7ef}.sr b{text-align:right;font-size:15px}.sr b.fp{color:#6d28d9}.sr>span:last-child{text-align:right;font-size:12.5px;font-weight:700}.sr .up{color:var(--ok)}.sr .dn{color:var(--no)}.sr .mut{color:var(--mut)}.spk{width:100%;height:30px;display:block}
-</style><script>const APPV="202612241346";
+</style><script>const APPV="202612241347";
 (async()=>{try{const t=await (await fetch('index.html?k='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APPV="(\d+)"/);
 if(m&&m[1]!==APPV&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}catch(e){}})();</script></head><body>
 <header>
@@ -205,7 +205,8 @@ function agfGrafik(r,picks){const S0=r.agf_seri||{};const live=n=>!(r.atlar.find
 function tahmin(c){ // kuponun tutma ihtimali (bizim şans) ve tutarsa tahmini 6'lı ikramiyesi (piyasa: muhtemel ganyan / AGF)
   let cv=1;const L=[];
   for(const k of Object.keys(c.legs)){const R=R_(c.city,k);if(!R)return null;const at=R.atlar.filter(a=>!a.kosmaz);
-    const izm=c.city==='izmir';const inv=at.map(a=>a.ganyan?1/a.ganyan:(!izm&&a.agf!=null)?Math.max(a.agf,0.5)/100:a.ganyan_m?1/a.ganyan_m:null);if(inv.some(x=>x==null))return null;
+    // yalnız gösterim tahmini: kuponu etkilemez (İzmir kuponunda AGF yine kullanılmaz)
+    const inv=at.map(a=>a.ganyan?1/a.ganyan:a.agf!=null?Math.max(a.agf,0.5)/100:a.ganyan_m?1/a.ganyan_m:null);if(inv.some(x=>x==null))return null;
     const sv=inv.reduce((x,y)=>x+y,0);const sp=at.reduce((x,a)=>x+(a.p||0),0)||1;
     const sel=at.map((a,i)=>({p:(a.p||0)/sp,q:inv[i]/sv})).filter((x,i)=>c.legs[k].includes(at[i].no));
     if(!sel.length)return null;cv*=sel.reduce((x,y)=>x+y.p,0);L.push(sel)}
