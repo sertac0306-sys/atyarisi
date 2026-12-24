@@ -16,6 +16,11 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setenv("ENGINE_DIR", str(eng))
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path}/t.db")
+    import yaml  # testte kupon, altılıya 30 dk kalmasını beklemeden kurulsun
+    _r = yaml.safe_load(open(Path(__file__).resolve().parents[1] / "config" / "rules.yaml", encoding="utf-8"))
+    _r["genel"]["kupon_dk"] = 100000
+    (tmp_path / "rules.yaml").write_text(yaml.safe_dump(_r, allow_unicode=True), encoding="utf-8")
+    monkeypatch.setenv("RULES_FILE", str(tmp_path / "rules.yaml"))
     import importlib
     import app.settings, app.db, app.jobs, app.engine, app.export
     for m in (app.settings, app.db, app.engine, app.jobs, app.export):

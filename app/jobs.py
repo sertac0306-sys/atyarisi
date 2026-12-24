@@ -248,7 +248,11 @@ def sabah(day: dt.date | None = None, tjk: Tjk | None = None, only: list[str] | 
                         first = get_race(s, day, c.slug, start)
                         if old:
                             continue  # aynı altılıya ikinci kupon kurulmaz
-                        if race_dt(day, first.time) - now() < dt.timedelta(minutes=R["genel"]["dokunma_dk"]):
+                        kalan = race_dt(day, first.time) - now()
+                        if kalan < dt.timedelta(minutes=R["genel"]["dokunma_dk"]):
+                            continue
+                        # Sertaç 24.12: kupon sabah değil, altılının başlamasına ~30 dk kala kurulur
+                        if kalan > dt.timedelta(minutes=int(R["genel"].get("kupon_dk", 30)) + 10):
                             continue
                         k = eng.build_coupon(day, c.slug, cr.get("motor", "build"), out, work / f"{c.slug}_prog.txt",
                                              ap, prog.bilgi(), legs)
@@ -650,9 +654,28 @@ def oto(tjk: Tjk | None = None) -> str:
             except Exception as e:
                 log.warning("karşılaştırma: %s", e)
         return ", ".join(done) or "yapılacak iş yok"
-    if 9 * 60 + 30 <= hm <= 13 * 60:
+    # program/puan sabah bir kez (saatte bir yenilenir); kupon ise altılıya ~30 dk kala kurulur
+    kupon_vakti = False
+    if hm >= 9 * 60 + 30:
+        with SessionLocal() as s0:
+            rs = s0.scalars(select(Race).where(Race.date == day)).all()
+            kup = {(c.city, c.bet) for c in s0.scalars(select(Coupon).where(Coupon.date == day,
+                                                                          Coupon.active.is_(True))).all()}
+            by = {}
+            for r in rs:
+                by.setdefault(r.city, []).append(r)
+            G_ = settings.rules()["genel"]
+            for city, L in by.items():
+                for bet, st in _altililar(L):
+                    fr = next((r for r in L if r.no == st), None)
+                    if fr and (city, bet) not in kup:
+                        k = race_dt(day, fr.time) - now()
+                        if dt.timedelta(minutes=G_["dokunma_dk"]) < k <= dt.timedelta(minutes=int(G_.get("kupon_dk", 30)) + 10):
+                            kupon_vakti = True
+    sabah_saati = 9 * 60 + 30 <= hm <= 13 * 60 and not _ran("sabah", day, since=dt.datetime.utcnow() - dt.timedelta(minutes=55))
+    if kupon_vakti or sabah_saati:
         try:
-            sabah(day, tjk); done.append("sabah")
+            sabah(day, tjk); done.append("sabah" + (" (kupon vakti)" if kupon_vakti else ""))
         except Exception as e:  # sabah hatası günün geri kalanını durdurmasın
             log.exception("oto sabah: %s", e); done.append(f"sabah HATA {e}")
     if hm >= 9 * 60 + 40:  # AGF ve müşterek payların gün içi seyri sabahtan itibaren kaydedilir
