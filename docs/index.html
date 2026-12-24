@@ -88,7 +88,7 @@ details.cmp summary::-webkit-details-marker{display:none}
 .tah{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}.tah b{color:var(--ink)}.tah small{color:var(--mut)}.tah .uy{color:var(--no);font-weight:700;font-size:12px}.pill.mid{background:#fff4e5;color:#b76a00}.pill.ok{background:var(--okbg);color:var(--ok)}
 .dl{display:block;font-size:10px;font-weight:700;line-height:1}.dl.up{color:var(--ok)}.dl.dn{color:var(--no)}.agfg{margin:0;padding:10px 12px;border-bottom:1px solid var(--line);background:#f7f9fc}.agfg summary{font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}.agfg svg{margin-top:8px;font-size:10px;fill:#6b7480}.agfg .x{font-size:12px;color:var(--mut)}
 .seg3{display:flex;gap:6px;margin:8px 0 0;flex-wrap:wrap}.seg3 button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 10px;font-size:12.5px;font-weight:600;color:var(--mut)}.seg3 button.on{background:var(--nav);color:#fff;border-color:var(--nav)}.mtab{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}.mtab th{font-size:11px;color:var(--mut);text-align:left;font-weight:600;padding:4px}.mtab td{padding:4px;border-top:1px solid var(--line)}.mtab td.fp{color:#6d28d9;font-weight:800}.mtab td.fn{color:var(--mut)}.mb{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#ede9fe;color:#6d28d9;font-size:10.5px;font-weight:800;vertical-align:2px}
-</style><script>const APPV="202612241030";
+</style><script>const APPV="202612241040";
 (async()=>{try{const t=await (await fetch('index.html?k='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APPV="(\d+)"/);
 if(m&&m[1]!==APPV&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}catch(e){}})();</script></head><body>
 <header>
@@ -197,7 +197,9 @@ function agfGrafik(r,picks){const S0=r.agf_seri||{};const live=n=>!(r.atlar.find
   const tab=hasIk?`<table class="mtab"><tr><th>At</th><th>AGF</th><th>Müşterek ikili</th><th>Fark</th></tr>${Object.keys(S0).filter(live).map(n=>{const P=S0[n],a=P[0],z=P[P.length-1];const fk=z[1]!=null&&z[2]!=null?z[2]-z[1]:null;
       return [n,`<tr><td>${chip(n,'sm')}</td><td>${f1(a[1])}→<b>${f1(z[1])}</b></td><td>${f1(a[2])}→<b>${f1(z[2])}</b></td><td class="${fk>=5?'fp':fk<=-5?'fn':''}">${sg(fk)}</td></tr>`,fk??-99]}).sort((x,y)=>y[2]-x[2]).map(x=>x[1]).join('')}</table>`:'';
   const ac={agf:'AGF: altılı havuzunda atın payı.',ikili:'Müşterek ikili: ikili havuzunda atın payı (TJK muhtemellerinden).',fark:'Fark: müşterek ikili − AGF. Artı büyükse ikilide AGF\'den fazla para var.'}[PV];
-  return `<details class="agfg"><summary>Piyasa seyri (gün içi)</summary>${tabs}<svg viewBox="0 0 ${W} ${H}" width="100%">${grid}${hh}${lines}</svg>
+  const VH=Math.max(H,...Object.values(ends).map(y=>y+12));
+  const svg=t1>t0?`<svg viewBox="0 0 ${W} ${VH}" width="100%">${grid}${hh}${lines}</svg>`:`<div class="x" style="margin:10px 0">Şimdilik tek kayıt var (${S[sel[0]][0][0]}); grafik ikinci kayıttan sonra (yaklaşık 20 dakikada bir) oluşur.</div>`;
+  return `<details class="agfg"><summary>Piyasa seyri (gün içi)</summary>${tabs}${svg}
     <div class="x">${ac} Kalın çizgi kupondaki at. Koşu başlayana kadarki kayıtlar.</div>${tab}</details>`}
 function tahmin(c){ // kuponun tutma ihtimali (bizim şans) ve tutarsa tahmini 6'lı ikramiyesi (piyasa: muhtemel ganyan / AGF)
   let cv=1;const L=[];
