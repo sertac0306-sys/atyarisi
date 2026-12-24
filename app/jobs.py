@@ -148,6 +148,20 @@ def annotate(s, day: dt.date, city: str) -> None:
     s.commit()
 
 
+def _puan_sansi(races: list[Race], city: str) -> None:
+    """İzmir dışında (kupon_puan açıkken) uygulamadaki 'Şans' da kuponu kuran puandan gelir: şans ∝ puan^1,3.
+    AGF hiçbir yerde kullanılmaz."""
+    G = settings.rules()["genel"]
+    if not G.get("kupon_puan", True) or city in (G.get("kupon_puan_haric") or ["izmir"]):
+        return
+    for race in races:
+        at = [r for r in race.runners if not r.scratched and r.puan]
+        tot = sum(r.puan ** 1.3 for r in at) or 1
+        for r in race.runners:
+            r.p = round(r.puan ** 1.3 / tot, 4) if (r in at) else None
+            r.q_tek = None
+
+
 def _ap_and_puan(races: list[Race]) -> dict:
     ap = {}
     for race in races:
@@ -157,6 +171,8 @@ def _ap_and_puan(races: list[Race]) -> dict:
         for r in race.runners:
             r.puan = pu.get(r.no)
         ap[str(race.no)] = {r.no: dict(puan=r.puan, galop=None, stil=None) for r in race.runners}
+    if races:
+        _puan_sansi(races, races[0].city)
     return ap
 
 
@@ -211,6 +227,7 @@ def sabah(day: dt.date | None = None, tjk: Tjk | None = None, only: list[str] | 
                         for r in race.runners:
                             a = K.get(r.no) or {}
                             r.p, r.q_tek, r.notes = a.get("p"), a.get("q_tek"), a.get("notlar", [])
+                    _puan_sansi(races, c.slug)
                     s.commit()
                     for bet, start in _altililar(races):
                         legs = list(range(start, start + 6))
