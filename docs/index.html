@@ -86,8 +86,8 @@ details.cmp summary::-webkit-details-marker{display:none}
 .sq i.w{background:var(--ok)}.sq i.l{background:var(--no)}.sq i.t{outline:2px solid var(--or);outline-offset:1px}
 .st{font-weight:900;text-align:right;white-space:nowrap;font-size:16px;font-variant-numeric:tabular-nums}.st.ok{color:var(--ok)}.st.no{color:var(--no)}.st small{display:block;font-size:11px}
 .tah{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}.tah b{color:var(--ink)}.tah small{color:var(--mut)}.tah .uy{color:var(--no);font-weight:700;font-size:12px}.pill.mid{background:#fff4e5;color:#b76a00}.pill.ok{background:var(--okbg);color:var(--ok)}
-.dl{display:block;font-size:10px;font-weight:700;line-height:1}.dl.up{color:var(--ok)}.dl.dn{color:var(--no)}.agfg{margin:0;padding:10px 12px;border-top:1px solid var(--line)}.agfg summary{font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}.agfg svg{margin-top:8px;font-size:10px;fill:#6b7480}.agfg .x{font-size:12px;color:var(--mut)}
-</style><script>const APPV="202612241014";
+.dl{display:block;font-size:10px;font-weight:700;line-height:1}.dl.up{color:var(--ok)}.dl.dn{color:var(--no)}.agfg{margin:0;padding:10px 12px;border-bottom:1px solid var(--line);background:#f7f9fc}.agfg summary{font-weight:700;font-size:14px;cursor:pointer;color:var(--ink)}.agfg svg{margin-top:8px;font-size:10px;fill:#6b7480}.agfg .x{font-size:12px;color:var(--mut)}
+</style><script>const APPV="202612241018";
 (async()=>{try{const t=await (await fetch('index.html?k='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APPV="(\d+)"/);
 if(m&&m[1]!==APPV&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}catch(e){}})();</script></head><body>
 <header>
@@ -257,7 +257,7 @@ function program(){const m=$('#m');const keys=Object.keys(G.kosular||{});
   m.innerHTML=strip+`<div class="card"><div class="rhead"><b>${r.no}. Koşu · ${r.time}</b>${kc.length?`<span class="tag">${tek?'TEK AYAK':'KUPON AYAĞI'}</span>`:''}
     <div class="sub">${r.type||''} · ${r.dist} m ${r.surface||''}${r.pist?' · '+r.pist:''}</div></div>
     ${done?`<div class="rres">${top.map(a=>`<span>${a.sira}. ${chip(a.no,'sm')} ${a.ad}</span>`).join('')}${top[0]&&top[0].ganyan?`<span class="sub">ganyan ${gny(top[0].ganyan)}</span>`:''}</div>`:''}
-    ${head}${rows}${agfGrafik(r,picks)}</div><p class="hint">Şans ve AGF yüzde. AGF'nin altındaki ▲▼ sabahki ilk değerine göre değişim. Ata dokununca yorumu ve son galopları açılır.</p>`}
+    ${agfGrafik(r,picks)}${head}${rows}</div><p class="hint">Şans ve AGF yüzde. AGF'nin altındaki ▲▼ sabahki ilk değerine göre değişim. Ata dokununca yorumu ve son galopları açılır.</p>`}
 
 // ---------- GEÇMİŞ ----------
 let HS={},src='app';
