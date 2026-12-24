@@ -186,7 +186,7 @@ def altili_starts(day: CsvDay) -> list[tuple[str, int]]:
     out = []
     for r in day.races:
         for b in r.bets_start:
-            m = re.match(r"(?:(\d+)\. )?6'LI GANYAN", b)
+            m = re.search(r"(?:(\d+)\. )?6'LI GANYAN", b)
             if m:
                 out.append((f"{m.group(1)}. altılı" if m.group(1) else "altılı", r.no))
     return out

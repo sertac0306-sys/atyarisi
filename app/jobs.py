@@ -187,7 +187,7 @@ def _altililar(races: list[Race]) -> list[tuple[str, int]]:
     out = []
     for r in races:
         for b in r.bets_start or []:
-            m = re.match(r"(?:(\d+)\. )?6'LI GANYAN", b)
+            m = re.search(r"(?:(\d+)\. )?6'LI GANYAN", b)  # başına eküri notu yapışabiliyor
             if m:
                 out.append((f"{m.group(1)}. altılı" if m.group(1) else "altılı", r.no))
     return out
