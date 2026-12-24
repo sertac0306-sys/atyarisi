@@ -7,7 +7,11 @@ genel:
   max_tl: 180               # Sertaç 22.12 17:39: kupon en çok 180 TL (144 kombinasyon); önce 200 TL
   max_tek: 1                # Sertaç 23.12 17:53: en fazla 1 tek (testte 1-3 tekten iyi); önce 3
   min_tek: 1                # en az tek sayısı (teksiz kupon için 0)
-  kupon_puan: true          # Sertaç 23.12: İzmir dışında kupon doğrudan puan-v3 ile (eski MA çarpanları yok)
+  kupon_puan: true
+  piyasa_harman: true      # Sertaç 24.12: ilk ayaktan 20-40 dk önce kupon bizim^0,2 × AGF^0,9 ile yeniden kurulur (İzmir hariç)
+  harman_a: 0.2
+  harman_b: 0.9
+  harman_dk: 40          # Sertaç 23.12: İzmir dışında kupon doğrudan puan-v3 ile (eski MA çarpanları yok)
   dokunma_dk: 20            # ilk ayağa bu kadar dakikadan az kalan altılı değiştirilmez
   kosmaz_kontrol_dk: 30     # gün içi koşmaz/AGF tazeleme aralığı
   tjk_istek_arasi_sn: 15    # tjk.org sayfa istekleri arası bekleme (CSV/CDN için 2 sn)

@@ -513,6 +513,70 @@ def canli(day: dt.date | None = None, tjk: Tjk | None = None) -> None:
     aksam(day, tjk, final=False)
 
 
+def piyasa_harman(day: dt.date | None = None) -> list[int]:
+    """Sertaç 24.12: ilk ayaktan 20-40 dakika önce kupon, bizim şansla o anki AGF harmanlanarak yeniden kurulur.
+    şans ∝ bizim^a × AGF^b (a=0,2 b=0,9; 268 altılılık testte 5+ bilme %11 → %20). İzmir hariç (İzmir'de AGF yok).
+    Eski kupon silinmez, pasif olur (sürüm +1); detail['onceki'] sabahki ayakları tutar."""
+    import math
+    from . import puan as PU
+    init_db()
+    day = day or now().date()
+    R = settings.rules(); G = R["genel"]
+    if not G.get("piyasa_harman", True):
+        return []
+    a, b = float(G.get("harman_a", 0.2)), float(G.get("harman_b", 0.9))
+    lo, hi = dt.timedelta(minutes=G["dokunma_dk"]), dt.timedelta(minutes=int(G.get("harman_dk", 40)))
+    budget = int(G.get("max_tl", 180) / G["birim_tl"] + 1e-9)
+    made = []
+    with SessionLocal() as s:
+        for cp in s.scalars(select(Coupon).where(Coupon.date == day, Coupon.active.is_(True),
+                                                 Coupon.status == "Bekliyor")).all():
+            if cp.city in (G.get("harman_haric") or ["izmir"]) or (cp.detail or {}).get("harman"):
+                continue
+            kalan = race_dt(day, cp.first_time) - now()
+            if not (lo < kalan <= hi):
+                continue
+            legs = [str(k) for k in range(cp.first_race, cp.first_race + 6)]
+            P, order, ok = {}, {}, True
+            for k in legs:
+                race = get_race(s, day, cp.city, int(k))
+                at = [r for r in (race.runners if race else []) if not r.scratched and r.puan]
+                if not at or any(r.agf is None for r in at):
+                    ok = False; break
+                po = {r.no: PU.ham(r.puan) ** 1.3 for r in at}; t1 = sum(po.values())
+                qa = {r.no: max(r.agf, 0.3) for r in at}; t2 = sum(qa.values())
+                v = {n: a * math.log(po[n] / t1) + b * math.log(qa[n] / t2) for n in po}
+                m = max(v.values()); e = {n: math.exp(x - m) for n, x in v.items()}; z = sum(e.values())
+                gr = race.ekuri or []
+                gr = [set(map(str, g)) for g in gr] if gr and isinstance(gr[0], list) else ([set(map(str, gr))] if gr else [])
+                sec = []
+                for n in sorted(e, key=lambda n: -e[n]):
+                    if any(n in g and any(x in g for x in sec) for g in gr):
+                        continue
+                    sec.append(n)
+                order[k] = sec; P[k] = [e[n] / z for n in sec]
+            if not ok:
+                continue
+            best = eng.butce_genislik(P, legs, budget, set(legs), max_tek=int(G.get("max_tek", 1)),
+                                      min_tek=int(G.get("min_tek", 1)))
+            W = best[1]
+            L = {k: order[k][: W[k]] for k in legs}
+            tekler = sorted(int(k) for k, v in L.items() if len(v) == 1)
+            tek = max(tekler, key=lambda k: P[str(k)][0]) if tekler else None
+            cp.active = False
+            komb = math.prod(len(v) for v in L.values())
+            new = Coupon(date=day, city=cp.city, bet=cp.bet, first_race=cp.first_race, first_time=cp.first_time,
+                         legs=L, tek_race=tek, komb=komb, cost_tl=komb * G["birim_tl"], cov=best[0],
+                         motor=f"piyasa harmanı (bizim^{a} × AGF^{b}) · {PU.VERSION}", shadow=cp.shadow,
+                         is_main=cp.is_main, version=cp.version + 1,
+                         notes=[f"Koşuya {int(kalan.total_seconds() // 60)} dk kala AGF ile harmanlandı ({now():%H:%M})"],
+                         detail=dict(cp.detail or {}, onceki=cp.legs, tekler=tekler, harman=True,
+                                     harman_saat=f"{now():%H:%M}"))
+            s.add(new); s.commit(); made.append(new.id)
+            annotate(s, day, cp.city)
+    return made
+
+
 def yeniden(day: dt.date | None, sehir: str, tjk: Tjk | None = None) -> list[int]:
     """Sertaç'ın isteğiyle bir şehrin bugünkü kuponlarını güncel kurallarla yeniden kurar.
     İlk ayağına 20 dakikadan az kalan altılıya dokunulmaz. Eski kupon silinmez, pasif olur (sürüm +1)."""
@@ -596,6 +660,13 @@ def oto(tjk: Tjk | None = None) -> str:
                 tazele(day, tjk); done.append("tazele")
             except Exception as e:
                 log.exception("oto tazele: %s", e)
+    if hm >= 9 * 60 + 40:
+        try:
+            h = piyasa_harman(day)
+            if h:
+                done.append(f"harman {len(h)}")
+        except Exception as e:
+            log.exception("oto harman: %s", e)
     if hm >= 11 * 60:
         canli(day, tjk); done.append("canlı")
         try:

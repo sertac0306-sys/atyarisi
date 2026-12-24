@@ -112,9 +112,10 @@ def parse_program(html: str) -> HtmlProgram:
                         surface=dm.group(2) if dm else "", breed=breed,
                         kod=(re.search(r"(\d+)$", kd.get("id") or "") or [None, ""])[1])
         ek_el = kd.select_one("span.tablo-ekuri") or (all_ek[ki] if ki < len(all_ek) else None)
-        ekn = re.findall(r"\((\d+)\)", _t(ek_el)) if ek_el is not None else []
-        if len(ekn) > 1:
-            race.ekuri = [ekn]
+        # birden fazla eküri grubu olabilir: "[(1)A,(3)B,] eküridir.[(4)C],(9)D],] eküridir."
+        gruplar = [re.findall(r"\((\d+)\)", g) for g in re.split(r"ek[üu]r[iü]dir\.?", _t(ek_el), flags=re.I)] \
+            if ek_el is not None else []
+        race.ekuri = [g for g in gruplar if len(g) > 1]
         for tr in kd.select("table tbody tr"):
             def c(n):
                 return tr.select_one(f"td.gunluk-GunlukYarisProgrami-{n}")
