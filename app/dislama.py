@@ -72,9 +72,11 @@ def dislananlar(races, legs: list[int]) -> dict[str, dict]:
     M = _model()
     if not M:
         return {}
+    from . import settings
+    haric = settings.rules()["genel"].get("dislama_haric") or []
     out = {}
     for race in races:
-        if race.no not in legs:
+        if race.no not in legs or race.city in haric:
             continue
         pu = {r.no: r.puan for r in race.runners if not r.scratched and r.puan}
         r = risk(race, pu)
