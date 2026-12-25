@@ -90,7 +90,8 @@ details.cmp summary::-webkit-details-marker{display:none}
 .seg3{display:flex;gap:6px;margin:8px 0 0;flex-wrap:wrap}.seg3 button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 10px;font-size:12.5px;font-weight:600;color:var(--mut)}.seg3 button.on{background:var(--nav);color:#fff;border-color:var(--nav)}.mtab{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}.mtab th{font-size:11px;color:var(--mut);text-align:left;font-weight:600;padding:4px}.mtab td{padding:4px;border-top:1px solid var(--line)}.mtab td.fp{color:#6d28d9;font-weight:800}.mtab td.fn{color:var(--mut)}.mb{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#ede9fe;color:#6d28d9;font-size:10.5px;font-weight:800;vertical-align:2px}
 .srh,.sr{display:grid;grid-template-columns:30px minmax(0,1.15fr) minmax(0,1fr) 34px 40px;gap:6px;align-items:center}.san{font-size:12.5px;font-weight:700;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.srh{font-size:11px;color:var(--mut);margin-top:10px;padding:0 2px 4px;border-bottom:1px solid var(--line)}.srh span:nth-child(n+3){text-align:right}.sr{padding:5px 2px;border-bottom:1px solid var(--line)}.sr.in{background:#fff7ef}.sr b{text-align:right;font-size:15px}.sr b.fp{color:#6d28d9}.sr>span:last-child{text-align:right;font-size:12.5px;font-weight:700}.sr .up{color:var(--ok)}.sr .dn{color:var(--no)}.sr .mut{color:var(--mut)}.spk{width:100%;height:30px;display:block}
 .disl{padding:8px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mut);background:#fbf7ff}.disl b.ok{color:var(--ok)}.disl b.no{color:var(--no)}
-</style><script>const APPV="202612241600";
+.eb{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#fef3c7;color:#92400e;font-size:10.5px;font-weight:800;vertical-align:2px}.ekl{font-size:10.5px;font-weight:800;color:#92400e;background:#fef3c7;border-radius:5px;padding:2px 5px;margin-left:2px}
+</style><script>const APPV="202612251120";
 (async()=>{try{const t=await (await fetch('index.html?k='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APPV="(\d+)"/);
 if(m&&m[1]!==APPV&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}catch(e){}})();</script></head><body>
 <header>
@@ -129,6 +130,8 @@ function upd(t,live){$('#g').innerHTML=t?`${live?'<i></i>':''}${t}`:''}
 async function load(){G=await fetch('data/'+d.value+'.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({kuponlar:[],kosular:{}}));city=null;draw();canliSonuc()}
 function inCoupon(c,no){const r=[];for(const k of G.kuponlar){const v=k.legs[no];if(v&&k.city===c)r.push({legs:v,tek:(k.tekler||[k.tek_race]).includes(+no)})}return r}
 const R_=(c,k)=>(G.kosular||{})[c+'|'+k];
+// eküri: atın aynı koşudaki eküri ortakları
+const ekP=(r,no)=>{if(!r||!r.ekuri)return[];for(const g of r.ekuri){const gg=(Array.isArray(g)?g:[g]).map(String);if(gg.includes(String(no)))return gg.filter(x=>x!==String(no))}return[]};
 
 // ---- Canlı sonuçlar: tjk CDN sonuç CSV'si tarayıcıdan dakikada bir okunur (CORS açık) ----
 const CNM={adana:'Adana',izmir:'İzmir',istanbul:'İstanbul',bursa:'Bursa',ankara:'Ankara',sanliurfa:'Şanlıurfa',elazig:'Elazığ',diyarbakir:'Diyarbakır',kocaeli:'Kocaeli',antalya:'Antalya'};
@@ -198,7 +201,7 @@ function agfGrafik(r,picks){const S0=r.agf_seri||{};const live=n=>!(r.atlar.find
     const now=idx<0?sg(last(n)):f1(last(n));
     const ch=Math.abs(d)>=1?`<span class="${d>0?'up':'dn'}">${d>0?'▲':'▼'}${Math.abs(Math.round(d))}</span>`:'<span class="mut">–</span>';
     const ad=((r.atlar.find(a=>a.no===n)||{}).ad||'').toLocaleUpperCase('tr');
-    return `<div class="sr ${picks.has(n)?'in':''}">${chip(n,'sm')}<span class="san">${ad}</span>${sp}<b class="${idx<0&&last(n)>=5?'fp':''}">${now}</b>${ch}</div>`}).join('');
+    const ek=ekP(r,n);return `<div class="sr ${picks.has(n)?'in':''}">${chip(n,'sm')}<span class="san">${ad}${ek.length?' <span class="ekl">E '+[n,...ek].join('-')+'</span>':''}</span>${sp}<b class="${idx<0&&last(n)>=5?'fp':''}">${now}</b>${ch}</div>`}).join('');
   const ac={agf:'AGF: altılı havuzunda atın payı (%).',ikili:'Müşterek ikili: ikili havuzunda atın payı (%), TJK muhtemellerinden.',fark:'Fark: müşterek ikili − AGF. Artı büyükse ikilide AGF\'den fazla para var.'}[PV];
   const zaman=t1>t0?`${S[nos[0]][0][0]}–${S[nos[0]][S[nos[0]].length-1][0]}`:`${S[nos[0]][0][0]}`;
   return `<details class="agfg"><summary>Piyasa seyri (gün içi)</summary>${tabs}
@@ -246,7 +249,7 @@ function kuponlar(){const m=$('#m');
         res=`<div class="res"><span class="ic">${lr.won?'✓':'✗'}</span><small>${lr.winner[0]} ${w?w.ad:''}${w&&w.ganyan?' · '+gny(w.ganyan):''}</small>${lr.ekuri?'<small>eküri</small>':''}</div>`}
       else res=`<div class="res"><small>${R?R.time:''}</small></div>`;
       return `<div class="leg ${cls}" onclick="git('${c.city}',${k})"><div class="k">${i+1}<small>${k}. koşu</small></div>
-        <div class="horses">${v.map(n=>chip(n,lr.winner&&lr.winner.length&&!lr.winner.includes(n)&&lr.won===false?'':'' )).join('')}${tek.includes(+k)?'<span class="tekl">TEK</span>':''}</div>${res}</div>`}).join('');
+        <div class="horses">${v.map(n=>chip(n,'')+((()=>{const e=ekP(R,n).filter(x=>!v.includes(x));return e.length?`<span class="ekl">+${e.join(',')} eküri</span>`:''})())).join('')}${tek.includes(+k)?'<span class="tekl">TEK</span>':''}</div>${res}</div>`}).join('');
     const odeme=c.odeme_text?`6'lı ${c.odeme_text.replace(/ TL$/,'')} TL ödedi`:'';
     const foot=(c.payout_tl||odeme)?`<div class="foot"><span>${odeme}</span>${c.payout_tl?`<span>Kazanç <b>${TL(c.payout_tl)}</b></span>`:''}</div>`:'';
     return `<div class="card"><div class="ch"><div class="tt"><b>${cn(c.city)} ${c.bet}</b>${c.is_main?'<span class="tag">ANA</span>':''}
@@ -279,7 +282,7 @@ function program(){const m=$('#m');const keys=Object.keys(G.kosular||{});
     const gl=g.tarih?`<span class="gp ${gp>=60?'g1':gp<40?'g0':''}">Galop ${gp??'–'}</span>${g.tarih.slice(0,5)} ${(g.hip||'').slice(0,3)}${g.mesafe?' '+g.mesafe+'m '+String(g.sure).replace('.',','):''}${g.s400?' / '+String(g.s400).replace('.',','):''}`:'galop yok';
     const gt=(g.liste||[]).length?`<table class="gtab"><tr><th>Galop</th><th>Yer</th><th>Mesafe</th><th>Süre</th><th>Son 400</th><th>Çaba</th></tr>${g.liste.map(x=>`<tr><td>${x.tarih}</td><td>${x.hip||''}</td><td>${x.mesafe||''}</td><td>${x.sure?String(x.sure).replace('.',','):''}</td><td>${x.s400?String(x.s400).replace('.',','):''}</td><td>${x.caba||''}</td></tr>`).join('')}</table>`:'';
     return `<div class="hr ${picks.has(a.no)?'in':''}" onclick="this.classList.toggle('open')">${chip(a.no,a.kosmaz?'out':'')}
-      <div><div class="nm ${a.kosmaz?'ks':''}">${a.ad}${picks.has(a.no)?'<span class="kb">'+(tek?'TEK':'KUPON')+'</span>':''}${(a.m_ikili!=null&&a.agf!=null&&a.m_ikili-a.agf>=10&&!a.kosmaz)?`<span class="mb">İKİLİ +${Math.round(a.m_ikili-a.agf)}</span>`:''}${done&&a.sira?`<span class="pos ${a.sira===1?'p1':''}">${a.sira}</span>`:''}</div>
+      <div><div class="nm ${a.kosmaz?'ks':''}">${a.ad}${picks.has(a.no)?'<span class="kb">'+(tek?'TEK':'KUPON')+'</span>':''}${(()=>{const e=ekP(r,a.no);return e.length?`<span class="eb">EKÜRİ ${[a.no,...e].sort((x,y)=>x-y).join('-')}</span>`:''})()}${(a.m_ikili!=null&&a.agf!=null&&a.m_ikili-a.agf>=10&&!a.kosmaz)?`<span class="mb">İKİLİ +${Math.round(a.m_ikili-a.agf)}</span>`:''}${done&&a.sira?`<span class="pos ${a.sira===1?'p1':''}">${a.sira}</span>`:''}</div>
         <div class="sm">${jk(a.jokey)} · ${a.kilo} kg${kulv(a.kulvar)}</div><div class="sm">${a.kosmaz?'Koşmuyor':gl}</div></div>
       <span class="v ${a.p&&a.p===pmax?'top':''}">${a.puan==null||a.kosmaz?'–':Math.round(a.puan)}</span>
       <span class="v ${a.p&&a.p===pmax?'top':''}">${a.kosmaz?'–':pct(a.p).replace('%','')}</span>
@@ -289,7 +292,7 @@ function program(){const m=$('#m');const keys=Object.keys(G.kosular||{});
   m.innerHTML=strip+`<div class="card"><div class="rhead"><b>${r.no}. Koşu · ${r.time}</b>${kc.length?`<span class="tag">${tek?'TEK AYAK':'KUPON AYAĞI'}</span>`:''}
     <div class="sub">${r.type||''} · ${r.dist} m ${r.surface||''}${r.pist?' · '+r.pist:''}</div></div>
     ${done?`<div class="rres">${top.map(a=>`<span>${a.sira}. ${chip(a.no,'sm')} ${a.ad}</span>`).join('')}${top[0]&&top[0].ganyan?`<span class="sub">ganyan ${gny(top[0].ganyan)}</span>`:''}</div>`:''}
-    ${agfGrafik(r,picks)}${head}${rows}</div><p class="hint">Şans ve AGF yüzde. AGF'nin altındaki ▲▼ sabahki ilk değerine göre değişim. Mor İKİLİ etiketi: müşterek ikili payı AGF'den en az 10 puan fazla. Ata dokununca yorumu ve son galopları açılır.</p>`}
+    ${agfGrafik(r,picks)}${head}${rows}</div><p class="hint">Şans ve AGF yüzde. AGF'nin altındaki ▲▼ sabahki ilk değerine göre değişim. Sarı EKÜRİ etiketi: aynı sahibin atları; biri kazanırsa kupondaki eküri ortağı da kazanmış sayılır. Mor İKİLİ etiketi: müşterek ikili payı AGF'den en az 10 puan fazla. Ata dokununca yorumu ve son galopları açılır.</p>`}
 
 // ---------- GEÇMİŞ ----------
 let HS={},src='app';
