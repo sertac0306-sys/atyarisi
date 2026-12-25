@@ -251,8 +251,9 @@ def sabah(day: dt.date | None = None, tjk: Tjk | None = None, only: list[str] | 
                         kalan = race_dt(day, first.time) - now()
                         if kalan < dt.timedelta(minutes=R["genel"]["dokunma_dk"]):
                             continue
-                        # Sertaç 24.12: kupon sabah değil, altılının başlamasına ~30 dk kala kurulur
-                        if kalan > dt.timedelta(minutes=int(R["genel"].get("kupon_dk", 30)) + 10):
+                        # Sertaç 25.12: sabah ön kupon kurulur, altılıya ~30 dk kala son haline güncellenir (oto → son_hal)
+                        erken = kalan > dt.timedelta(minutes=int(R["genel"].get("kupon_dk", 30)) + 10)
+                        if erken and not R["genel"].get("on_kupon", True):
                             continue
                         from . import dislama as DS
                         dis = DS.dislananlar(races, legs) if R["genel"].get("dislama", True) else {}
@@ -265,6 +266,10 @@ def sabah(day: dt.date | None = None, tjk: Tjk | None = None, only: list[str] | 
                                     cost_tl=k["komb"] * R["genel"]["birim_tl"], cov=k["cov"],
                                     motor=f"{k['motor']} · {puan.VERSION}", shadow=shadow, notes=k["notes"],
                                     detail=dict(dikkat=k.get("dikkat"), bans=k.get("bans"), pist=prog.pist, tekler=k.get("tekler")))
+                        if erken:
+                            cp.notes = [f"Ön kupon ({now():%H:%M}); ilk ayağa ~{R['genel'].get('kupon_dk', 30)} dk kala son haline güncellenecek"] + list(cp.notes or [])
+                        else:
+                            cp.detail = dict(cp.detail, son_hal=True)
                         s.add(cp); s.commit(); made.append(cp.id)
                         msgs.append(notify.coupon_text(cp))
                     annotate(s, day, c.slug)
@@ -618,7 +623,8 @@ def dislama_golge(day: dt.date | None = None) -> int:
     return n
 
 
-def yeniden(day: dt.date | None, sehir: str, tjk: Tjk | None = None) -> list[int]:
+def yeniden(day: dt.date | None, sehir: str, tjk: Tjk | None = None, bets: list[str] | None = None,
+            son_hal: bool = False) -> list[int]:
     """Sertaç'ın isteğiyle bir şehrin bugünkü kuponlarını güncel kurallarla yeniden kurar.
     İlk ayağına 20 dakikadan az kalan altılıya dokunulmaz. Eski kupon silinmez, pasif olur (sürüm +1)."""
     init_db()
@@ -645,6 +651,8 @@ def yeniden(day: dt.date | None, sehir: str, tjk: Tjk | None = None) -> list[int
                                                  Coupon.active.is_(True), Coupon.status == "Bekliyor")).all():
             if race_dt(day, cp.first_time) - now() < dt.timedelta(minutes=R["genel"]["dokunma_dk"]):
                 continue
+            if bets is not None and cp.bet not in bets:
+                continue
             from . import dislama as DS
             lg = list(range(cp.first_race, cp.first_race + 6))
             dis = DS.dislananlar(races, lg) if R["genel"].get("dislama", True) else {}
@@ -657,8 +665,11 @@ def yeniden(day: dt.date | None, sehir: str, tjk: Tjk | None = None) -> list[int
                          legs=k["legs"], tek_race=k["tek"], komb=k["komb"],
                          cost_tl=k["komb"] * R["genel"]["birim_tl"], cov=k["cov"],
                          motor=f"{k['motor']} · {puan.VERSION}", shadow=cp.shadow, is_main=cp.is_main,
-                         version=cp.version + 1, notes=[f"Yeniden kuruldu {now():%H:%M} (en çok {R['genel'].get('max_tl')} TL)"] + k["notes"],
-                         detail=dict(cp.detail or {}, onceki=cp.legs, tekler=k.get("tekler")))
+                         version=cp.version + 1,
+                         notes=[(f"Son hal {now():%H:%M} (ilk ayağa ~{R['genel'].get('kupon_dk', 30)} dk kala güncellendi"
+                                 + ("; ön kuponla aynı" if k["legs"] == cp.legs else "; ön kupondan farklı") + ")") if son_hal
+                                else f"Yeniden kuruldu {now():%H:%M} (en çok {R['genel'].get('max_tl')} TL)"] + k["notes"],
+                         detail=dict(cp.detail or {}, onceki=cp.legs, tekler=k.get("tekler"), son_hal=son_hal or (cp.detail or {}).get("son_hal")))
             s.add(new); s.commit(); made.append(new.id)
         annotate(s, day, sehir)
         L.msg = f"{len(made)} kupon yeniden kuruldu"
@@ -713,6 +724,22 @@ def oto(tjk: Tjk | None = None) -> str:
                         k = race_dt(day, fr.time) - now()
                         if dt.timedelta(minutes=G_["dokunma_dk"]) < k <= dt.timedelta(minutes=int(G_.get("kupon_dk", 30)) + 10):
                             kupon_vakti = True
+    # ön kuponu ilk ayağa ~30 dk kala son haline getir (bir kez)
+    if hm >= 9 * 60 + 30:
+        G_ = settings.rules()["genel"]
+        with SessionLocal() as s0:
+            bek = {}
+            for cp in s0.scalars(select(Coupon).where(Coupon.date == day, Coupon.active.is_(True),
+                                                      Coupon.status == "Bekliyor")).all():
+                k = race_dt(day, cp.first_time) - now()
+                if not (cp.detail or {}).get("son_hal") and \
+                        dt.timedelta(minutes=G_["dokunma_dk"]) < k <= dt.timedelta(minutes=int(G_.get("kupon_dk", 30)) + 10):
+                    bek.setdefault(cp.city, []).append(cp.bet)
+        for city, bets in bek.items():
+            try:
+                yeniden(day, city, tjk, bets=bets, son_hal=True); done.append(f"son hal {city} {','.join(bets)}")
+            except Exception as e:
+                log.exception("oto son hal %s: %s", city, e)
     sabah_saati = 9 * 60 + 30 <= hm <= 13 * 60 and not _ran("sabah", day, since=dt.datetime.utcnow() - dt.timedelta(minutes=55))
     if kupon_vakti or sabah_saati:
         try:

@@ -9,6 +9,7 @@ genel:
   dislama: true            # Sertaç 24.12 15:57: 'birinci atımız gelmez' riski ≥ 0,8 ise o at kupona yazılmaz (config/dislama.json)
   dislama_haric: [antalya, ankara]   # Sertaç 24.12 16:10: testte zayıf (10/15, 8/12)
   kupon_dk: 30              # Sertaç 24.12 14:15: kupon altılının başlamasına ~30 dk kala kurulur (20-40 dk aralığı)
+  on_kupon: true            # Sertaç 25.12: sabah ön kupon kurulur, ilk ayağa ~30 dk kala son haline güncellenir
   min_tek: 1                # en az tek sayısı (teksiz kupon için 0)
   kupon_puan: true
   piyasa_harman: false     # Sertaç 24.12 14:08: amaç sürpriz kupon; AGF harmanı kapatıldı
