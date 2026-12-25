@@ -690,7 +690,7 @@ def yeniden(day: dt.date | None, sehir: str, tjk: Tjk | None = None, bets: list[
                          version=cp.version + 1,
                          notes=[(f"Son hal {now():%H:%M} (ilk ayağa ~{R['genel'].get('kupon_dk', 30)} dk kala güncellendi"
                                  + ("; ön kuponla aynı" if k["legs"] == cp.legs else "; ön kupondan farklı") + ")") if son_hal
-                                else f"Yeniden kuruldu {now():%H:%M} (en çok {R['genel'].get('max_tl')} TL)"] + k["notes"],
+                                else f"Yeniden kuruldu {now():%H:%M} (en çok {cr.get('max_tl') or R['genel'].get('max_tl')} TL)"] + k["notes"],
                          detail=dict(cp.detail or {}, onceki=cp.legs, tekler=k.get("tekler"), son_hal=son_hal or (cp.detail or {}).get("son_hal")))
             s.add(new); s.commit(); made.append(new.id)
         annotate(s, day, sehir)

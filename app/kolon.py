@@ -1,0 +1,70 @@
+"""Kolon formu (Sertaç 25.12): atın son 30 gündeki koşularında, o koşudan SONRA kazanan rakiplerinin önünde
+ya da en çok 0,6 sn arkasında bitirmesi. Bilgi amaçlıdır; kupon kuralı değildir (testte kuponu iyileştirmedi).
+Testte: doğu/küçük hipodromdan gelen kolon büyük hipodromda yanıltıcı (0,60 kat) → ayrıca işaretlenir."""
+from __future__ import annotations
+import collections, datetime as dt, re
+from .settings import ENGINE_DIR
+from .tjk import csvparse
+
+BUYUK = {"istanbul", "ankara", "izmir", "bursa", "adana", "kocaeli"}
+SEHIR = {"istanbul": "İstanbul", "ankara": "Ankara", "izmir": "İzmir", "bursa": "Bursa", "adana": "Adana",
+         "kocaeli": "Kocaeli", "antalya": "Antalya", "sanliurfa": "Şanlıurfa", "elazig": "Elazığ", "diyarbakir": "Diyarbakır"}
+_IDX = None
+
+
+def _sec(t):
+    m = re.match(r"(\d+)\.(\d+)\.(\d+)", t or "")
+    return int(m[1]) * 60 + int(m[2]) + int(m[3]) / 100 if m else None
+
+
+def _index():
+    global _IDX
+    if _IDX is not None:
+        return _IDX
+    races, wins, hist = [], collections.defaultdict(list), collections.defaultdict(list)
+    cur = R = None
+    for ln in (ENGINE_DIR / "yil.txt").read_text(encoding="utf-8").splitlines():
+        if ln.startswith("#"):
+            d, c = ln[1:].split("|"); cur = (dt.date.fromisoformat(d), c); continue
+        if ln.startswith("R|"):
+            f = ln.split("|"); R = dict(d=cur[0], c=cur[1], k=int(f[1] or 0), h=[]); races.append(R); continue
+        p = ln.split("|")
+        if len(p) < 13 or R is None:
+            continue
+        R["h"].append(dict(n=csvparse.norm(p[0].strip().upper()), ad=p[0].strip(),
+                           pos=int(p[2]) if p[2].isdigit() else None, t=_sec(p[7])))
+    for i, r in enumerate(races):
+        for h in r["h"]:
+            hist[h["n"]].append((r["d"], i))
+            if h["pos"] == 1:
+                wins[h["n"]].append((r["d"], r["c"]))
+    _IDX = (races, wins, hist)
+    return _IDX
+
+
+def at(name: str, day: dt.date, city: str, back: int = 30, last: int = 4) -> list[dict]:
+    races, wins, hist = _index()
+    n = csvparse.norm((name or "").strip().upper())
+    out, seen = [], set()
+    for d, i in [(d, i) for d, i in hist.get(n, []) if d < day and (day - d).days <= back][-last:]:
+        r = races[i]; me = next((h for h in r["h"] if h["n"] == n), None)
+        if not me or me["pos"] is None:
+            continue
+        for h in r["h"]:
+            if h["n"] == n or h["pos"] is None or h["n"] in seen:
+                continue
+            later = [w for w in wins.get(h["n"], []) if d < w[0] < day]
+            if not later:
+                continue
+            if me["pos"] < h["pos"]:
+                rel = "önünde bitirdi"
+            elif me["t"] and h["t"] and me["t"] - h["t"] <= 0.6:
+                rel = f"{me['t'] - h['t']:.1f} sn arkasında bitirdi".replace(".", ",")
+            else:
+                continue
+            seen.add(h["n"])
+            out.append(dict(rakip=h["ad"], tarih=d.strftime("%d.%m"), sehir=SEHIR.get(r["c"], r["c"]), kosu=r["k"],
+                            bizim=me["pos"], onun=h["pos"], rel=rel,
+                            sonra=[f"{w[0]:%d.%m} {SEHIR.get(w[1], w[1])}" for w in later][:2],
+                            dogu_buyuk=(r["c"] not in BUYUK and city in BUYUK)))
+    return out

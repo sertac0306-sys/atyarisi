@@ -91,19 +91,21 @@ details.cmp summary::-webkit-details-marker{display:none}
 .srh,.sr{display:grid;grid-template-columns:30px minmax(0,1.15fr) minmax(0,1fr) 34px 40px;gap:6px;align-items:center}.san{font-size:12.5px;font-weight:700;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.srh{font-size:11px;color:var(--mut);margin-top:10px;padding:0 2px 4px;border-bottom:1px solid var(--line)}.srh span:nth-child(n+3){text-align:right}.sr{padding:5px 2px;border-bottom:1px solid var(--line)}.sr.in{background:#fff7ef}.sr b{text-align:right;font-size:15px}.sr b.fp{color:#6d28d9}.sr>span:last-child{text-align:right;font-size:12.5px;font-weight:700}.sr .up{color:var(--ok)}.sr .dn{color:var(--no)}.sr .mut{color:var(--mut)}.spk{width:100%;height:30px;display:block}
 .disl{padding:8px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mut);background:#fbf7ff}.disl b.ok{color:var(--ok)}.disl b.no{color:var(--no)}
 .eb{display:inline-block;white-space:nowrap;margin-left:6px;padding:1px 6px;border-radius:6px;background:#fef3c7;color:#92400e;font-size:10.5px;font-weight:800;vertical-align:2px}.ekl{font-size:10.5px;font-weight:800;color:#92400e;background:#fef3c7;border-radius:5px;padding:2px 5px;margin-left:2px}
-</style><script>const APPV="202612251135";
+.kolr{padding:8px 0;border-top:1px solid #eef0f4}.kolr.kaz{background:#ecfdf5}.kolt{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.kold{font-size:12px;color:#475569;margin:4px 0 0 32px;line-height:1.35}.kn{font-size:10.5px;font-weight:800;color:#5b21b6;background:#ede9fe;border-radius:6px;padding:1px 6px}.kd{font-size:10px;font-weight:800;color:#64748b;background:#f1f5f9;border-radius:6px;padding:1px 6px}.kw{color:#b45309;font-weight:700}.kh{margin-bottom:4px}.note{font-size:12px;color:#475569}
+</style><script>const APPV="202612251830";
 (async()=>{try{const t=await (await fetch('index.html?k='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APPV="(\d+)"/);
 if(m&&m[1]!==APPV&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}catch(e){}})();</script></head><body>
 <header>
   <div class="bar"><h1>Altılı</h1><span class="upd" id="g"></span>
     <div class="date"><button id="dp" aria-label="Önceki gün">‹</button><label><span id="dl"></span><input type="date" id="d"></label><button id="dn" aria-label="Sonraki gün">›</button></div></div>
-  <div class="seg"><button id="t1" class="on">Kuponlar</button><button id="t2">Program</button><button id="t3">Geçmiş</button></div>
+  <div class="seg"><button id="t1" class="on">Kuponlar</button><button id="t2">Program</button><button id="t4">Kolon</button><button id="t3">Geçmiş</button></div>
 </header>
 <main id="m"><p class="empty">Yükleniyor…</p></main>
 <script>
 const $=s=>document.querySelector(s);
 const NM={istanbul:'İstanbul',izmir:'İzmir',sanliurfa:'Şanlıurfa',elazig:'Elazığ',diyarbakir:'Diyarbakır',adana:'Adana',ankara:'Ankara',bursa:'Bursa',kocaeli:'Kocaeli',antalya:'Antalya'};
 const cn=c=>NM[c]||c;
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const AY=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],GUN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 const tarih=s=>{const [y,m,d]=s.split('-').map(Number);const w=new Date(Date.UTC(y,m-1,d)).getUTCDay();return `${d} ${AY[m-1]} ${GUN[w]}`};
 const tc=s=>(s||'').toLocaleLowerCase('tr').split(' ').map(w=>w?w[0].toLocaleUpperCase('tr')+w.slice(1):w).join(' ');
@@ -122,7 +124,7 @@ const setDL=()=>$('#dl').textContent=tarih(d.value);
 d.onchange=()=>{setDL();load()};
 const shift=n=>{const t=new Date(d.value+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+n);d.value=t.toISOString().slice(0,10);setDL();load()};
 $('#dp').onclick=()=>shift(-1);$('#dn').onclick=()=>shift(1);
-$('#t1').onclick=()=>{tab='k';draw()};$('#t2').onclick=()=>{tab='p';draw()};$('#t3').onclick=()=>{tab='h';draw()};
+$('#t1').onclick=()=>{tab='k';draw()};$('#t2').onclick=()=>{tab='p';draw()};$('#t3').onclick=()=>{tab='h';draw()};$('#t4').onclick=()=>{tab='kol';draw()};
 let guncel='';
 async function init(){const ix=await fetch('data/index.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({dates:[]}));
   d.value=(ix.dates||[]).includes(isoTR())?isoTR():(ix.dates[0]||isoTR());guncel=ix.guncel?ix.guncel.slice(11,16):'';setDL();upd(guncel?'güncel '+guncel:'');load()}
@@ -166,8 +168,34 @@ async function canliSonuc(){if(!G||d.value!==isoTR())return;const [y,m,dd]=d.val
   upd('canlı '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),true)}
 setInterval(canliSonuc,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)canliSonuc()});
 
-function draw(){for(const [id,t] of [['t1','k'],['t2','p'],['t3','h']])$('#'+id).classList.toggle('on',tab===t);
-  tab==='k'?kuponlar():tab==='p'?program():tumu()}
+function draw(){for(const [id,t] of [['t1','k'],['t2','p'],['t3','h'],['t4','kol']])$('#'+id).classList.toggle('on',tab===t);
+  tab==='k'?kuponlar():tab==='p'?program():tab==='kol'?kolonlar():tumu()}
+
+
+// ---------- KOLON ----------
+// Kolon formu: atın son 30 gündeki koşularında, sonradan kazanan rakiplerinin önünde ya da ≤0,6 sn arkasında bitirmesi.
+function kolonlar(){const m=$('#m');const keys=Object.keys(G.kosular||{});
+  if(!keys.length){m.innerHTML='<p class="empty">Bu gün için program yok.</p>';return}
+  const cities=[...new Set(keys.map(k=>k.split('|')[0]))];city=city&&cities.includes(city)?city:cities[0];
+  const races=keys.filter(k=>k.startsWith(city+'|')).map(k=>G.kosular[k]).sort((a,b)=>a.no-b.no);
+  const strip=cities.length>1?`<div class="strip"><div class="scroll">${cities.map(c=>`<button class="chip ${c===city?'on':''}" onclick="city='${c}';kolonlar()">${cn(c)}</button>`).join('')}</div></div>`:'';
+  let n=0;
+  const body=races.map(r=>{
+    const sira={};r.atlar.filter(a=>!a.kosmaz).slice().sort((a,b)=>(b.puan??-1)-(a.puan??-1)).forEach((a,i)=>sira[a.no]=i+1);
+    const kc=inCoupon(r.city,r.no);
+    const L=r.atlar.filter(a=>!a.kosmaz&&(a.kolon||[]).length).sort((a,b)=>b.kolon.length-a.kolon.length||sira[a.no]-sira[b.no]);
+    if(!L.length)return '';
+    n+=L.length;const done=r.atlar.some(a=>a.sira);
+    return `<div class="card" style="padding:10px 12px"><div class="kh"><b>${r.no}. Koşu · ${r.time}</b> <span class="muted">${esc(r.type||'')} · ${r.dist||''} m ${esc(r.surface||'')}</span></div>
+      ${L.map(a=>{const ink=kc.filter(x=>x.legs.includes(a.no));const dg=a.kolon.filter(x=>x.dogu_buyuk).length;
+        const kaz=done&&a.sira===1;
+        return `<div class="kolr ${kaz?'kaz':''}"><div class="kolt">${chip(a.no,'sm')}<b>${esc(a.ad)}</b>
+          <span class="muted">puan ${a.puan!=null?Math.round(a.puan):'–'} · ${sira[a.no]}. sıra</span>
+          ${ink.length?ink.map(x=>`<span class="kb">${kb(x.bet)}${x.tek?' TEK':''}</span>`).join(''):'<span class="kd">KUPON DIŞI</span>'}
+          <span class="kn">Kolon ${a.kolon.length}</span>${done&&a.sira?`<span class="muted"> · bitiş ${a.sira}.</span>`:''}</div>
+          ${a.kolon.map(x=>`<div class="kold">${x.tarih} ${esc(x.sehir)} ${x.kosu}. koşu: ${x.bizim}. geldi, <b>${esc(x.rakip)}</b> (${x.onun}.) ${x.rel.includes('önünde')?'arkasında kaldı':'ile arası '+x.rel.replace(' arkasında bitirdi','')}; o at sonra ${x.sonra.join(', ')} kazandı${x.dogu_buyuk?' <span class="kw">doğudan gelen kolon – büyük hipodromda zayıf işaret</span>':''}</div>`).join('')}
+        </div>`}).join('')}</div>`}).join('');
+  m.innerHTML=strip+`<div class="card note" style="padding:10px 12px">Son 30 günde, sonradan kazanan bir rakibinin önünde ya da en çok 0,6 sn arkasında bitiren atlar. Testte puanımızda 5. sıra ve gerisindeki kolonlu atlar beklenenin 1,31 katı kazandı; kupon kuralı değil, bilgi amaçlı.</div>`+(n?body:'<p class="empty">Bugün bu şehirde kolon formu olan at yok.</p>')}
 
 // ---------- KUPONLAR ----------
 function durum(c){

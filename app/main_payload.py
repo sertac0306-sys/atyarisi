@@ -43,6 +43,14 @@ def coupon_dict(c: Coupon) -> dict:
                 dikkat=(c.detail or {}).get("dikkat"), odeme_text=(c.detail or {}).get("odeme_text"), odeme=(c.detail or {}).get("odeme"), sheet=(c.detail or {}).get("sheet"), dislama=(c.detail or {}).get("dislama_golge"), onceki=(c.detail or {}).get("onceki"), tekler=(c.detail or {}).get("tekler") or [c.tek_race])
 
 
+def _kolon(name, day, city):
+    try:
+        from . import kolon
+        return kolon.at(name, day, city)
+    except Exception:
+        return []
+
+
 def race_dict(r: Race) -> dict:
     return dict(city=r.city, no=r.no, time=r.time, type=r.type, dist=r.dist, surface=r.surface, pist=r.pist,
                 header=r.header, ekuri=r.ekuri, payouts=r.payouts, finished=r.finished, agf_seri=agf_seri(r),
@@ -50,5 +58,5 @@ def race_dict(r: Race) -> dict:
                             puan=h.puan, p=h.p, q_tek=h.q_tek, notlar=h.notes, kosmaz=h.scratched,
                             sira=h.pos, derece=h.time, m_ikili=h.m_ikili, m_cifte=h.m_cifte, ganyan=h.ganyan, ganyan_m=h.ganyan_m, erken=h.erken, orta=h.orta, son_duzluk=h.son_duzluk, stil=h.stil, galop=h.galop, galop_puan=h.galop_puan,
                             yorum=h.yorum, jokey_tam=h.jockey, antrenor=h.trainer, baba=h.sire, anne=h.dam,
-                            yas=h.age, kulvar=h.start, taki=h.taki)
+                            yas=h.age, kulvar=h.start, taki=h.taki, kolon=_kolon(h.name, r.date, r.city))
                        for h in sorted(r.runners, key=lambda x: -(x.p or 0))])
