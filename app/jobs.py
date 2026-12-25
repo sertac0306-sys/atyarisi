@@ -175,6 +175,15 @@ def _ap_and_puan(races: list[Race]) -> dict:
             from . import puan as PU
             ap[str(race.no)] = {r.no: dict(puan=(round(min(200.0, PU.ham(r.puan)), 1) if r.puan else r.puan),
                                            galop=None, stil=None) for r in race.runners}
+            # Sertaç 25.12: İzmir = 19.11 (208 bin) kurulumu → puan, eski sheetin At Puanları'ndan (varsa)
+            if (settings.rules()["sehirler"].get("izmir", {}) or {}).get("puan_kaynak") == "sheet":
+                from . import izmir_sheet as IS
+                sp = IS.puanlar(race.date).get(int(race.no)) or {}
+                if sp:
+                    for r in race.runners:
+                        v = sp.get(str(r.no))
+                        r.puan = v if v is not None else 0.5
+                        ap[str(race.no)][r.no] = dict(puan=r.puan if v is not None else 0.5, galop=None, stil=None)
         else:
             ap[str(race.no)] = {r.no: dict(puan=r.puan, galop=None, stil=None) for r in race.runners}
     if races:
@@ -255,10 +264,19 @@ def sabah(day: dt.date | None = None, tjk: Tjk | None = None, only: list[str] | 
                         erken = kalan > dt.timedelta(minutes=int(R["genel"].get("kupon_dk", 30)) + 10)
                         if erken and not R["genel"].get("on_kupon", True):
                             continue
+                        if cr.get("puan_kaynak") == "sheet":
+                            from . import izmir_sheet as IS
+                            if not IS.hazir(day, legs) and kalan > dt.timedelta(minutes=R["genel"]["dokunma_dk"] + 15):
+                                log.info("%s %s: sheet puanı henüz yok, bekleniyor", c.slug, bet)
+                                continue
                         from . import dislama as DS
                         dis = DS.dislananlar(races, legs) if R["genel"].get("dislama", True) else {}
                         k = eng.build_coupon(day, c.slug, cr.get("motor", "build"), out, work / f"{c.slug}_prog.txt",
                                              ap, dict(prog.bilgi(), dislama=dis), legs)
+                        if cr.get("puan_kaynak") == "sheet":
+                            from . import izmir_sheet as IS
+                            k.setdefault("notes", []).insert(0, "Puan: At Yarışı Sistem Takibi / At Puanları (19.11 – 208 bin kurulumu)"
+                                                             if IS.hazir(day, legs) else "UYARI: sheet puanı gelmedi, uygulama puanıyla kuruldu")
                         k.setdefault("notes", []).extend(f"Dışlandı: {kk}. koşuda {v['no']} numara (gelmez riski %{round(100 * v['risk'])})"
                                                          for kk, v in dis.items())
                         cp = Coupon(date=day, city=c.slug, bet=bet, first_race=start, first_time=first.time,

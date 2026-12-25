@@ -122,11 +122,12 @@ def build_coupon(day: dt.date, city: str, motor: str, out: dict, prog_path: Path
         for k, dis in ((bilgi or {}).get("dislama") or {}).items():
             if k in ap and dis["no"] in ap[k]:
                 ap[k][dis["no"]]["puan"] = 0.5
-        carpan = K.izm_carpan(day.isoformat() if hasattr(day, "isoformat") else str(day), str(prog_path))
+        carpan = (K.izm_carpan(day.isoformat() if hasattr(day, "isoformat") else str(day), str(prog_path))
+                  if (settings.rules()["sehirler"].get(city, {}) or {}).get("carpan", True) else None)
         r = K.build_su(out, ap, legs_s, bilgi, carpan=carpan, budget=budget)
         notes = [f"çarpan {k}: {v}" for k, v in (r.get("carpan") or {}).items()]
         return dict(legs=r["legs"], tek=int(r["tek"]), tekler=[int(r["tek"])], komb=r["komb"], cov=r["cov"],
-                    motor=r["motor"] + f" · en çok {budget} komb.", notes=notes, dikkat={})
+                    motor=(r["motor"] if carpan else "MA 211 su doldurma (19.11, çarpansız)") + f" · en çok {budget} komb.", notes=notes, dikkat={})
     if G.get("kupon_puan", True) and city not in (G.get("kupon_puan_haric") or ["izmir"]):
         return _puan_kuponu(ap, bilgi, legs_s, budget, max_tek, int(G.get("min_tek", 1)))
     shape = K.shape_for(city)
