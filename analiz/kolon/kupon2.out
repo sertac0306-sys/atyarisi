@@ -1,0 +1,141 @@
+2. yarı LL, yalnız puan: -2666.0
+Kolon 30 gün             katsayı 0.10  2. yarı LL -2665.4
+Kolon 120 gün            katsayı 0.08  2. yarı LL -2670.7
+Kaliteli kolon 30 gün    katsayı 0.10  2. yarı LL -2664.9
+Kaliteli kolon 120 gün   katsayı 0.08  2. yarı LL -2669.0
+
+========= TÜM DÖNEM (Ağu–21 Ara) =========
+-- TÜMÜ (535 altılı)
+   Şu anki (puan)           ayak %51.6  5+/6  60  6/6 14  ikramiye    84,622  net   -11,678  [325, 400, 510, 985, 1253, 1535, 1543, 1602, 2718, 3795, 4325, 8552, 21597, 35483]
+   Kolon 30 gün             ayak %51.3  5+/6  63  6/6 13  ikramiye   101,978  net    +5,738  [400, 510, 985, 1253, 1535, 1543, 2718, 3795, 4325, 8552, 19283, 21597, 35483]
+   Kolon 120 gün            ayak %52.2  5+/6  67  6/6  9  ikramiye    32,049  net   -64,231  [325, 400, 510, 985, 1360, 1535, 1543, 3795, 21597]
+   Kaliteli kolon 30 gün    ayak %51.3  5+/6  63  6/6 13  ikramiye   101,978  net    +5,738  [400, 510, 985, 1253, 1535, 1543, 2718, 3795, 4325, 8552, 19283, 21597, 35483]
+   Kaliteli kolon 120 gün   ayak %51.9  5+/6  65  6/6  9  ikramiye    32,049  net   -64,211  [325, 400, 510, 985, 1360, 1535, 1543, 3795, 21597]
+-- ISTANBUL (108 altılı)
+   Şu anki (puan)           ayak %51.9  5+/6  10  6/6  2  ikramiye    10,154  net    -9,286  [1602, 8552]
+   Kolon 30 gün             ayak %51.4  5+/6  10  6/6  1  ikramiye     8,552  net   -10,888  [8552]
+   Kolon 120 gün            ayak %53.1  5+/6  13  6/6  1  ikramiye     1,360  net   -18,080  [1360]
+   Kaliteli kolon 30 gün    ayak %51.4  5+/6  10  6/6  1  ikramiye     8,552  net   -10,888  [8552]
+   Kaliteli kolon 120 gün   ayak %52.9  5+/6  12  6/6  1  ikramiye     1,360  net   -18,080  [1360]
+-- IZMIR (82 altılı)
+   Şu anki (puan)           ayak %56.1  5+/6  11  6/6  5  ikramiye     9,542  net    -5,218  [510, 985, 1535, 2718, 3795]
+   Kolon 30 gün             ayak %56.5  5+/6  13  6/6  5  ikramiye     9,542  net    -5,218  [510, 985, 1535, 2718, 3795]
+   Kolon 120 gün            ayak %55.1  5+/6  12  6/6  4  ikramiye     6,825  net    -7,935  [510, 985, 1535, 3795]
+   Kaliteli kolon 30 gün    ayak %56.5  5+/6  13  6/6  5  ikramiye     9,542  net    -5,218  [510, 985, 1535, 2718, 3795]
+   Kaliteli kolon 120 gün   ayak %55.1  5+/6  12  6/6  4  ikramiye     6,825  net    -7,935  [510, 985, 1535, 3795]
+-- ANKARA (76 altılı)
+   Şu anki (puan)           ayak %53.5  5+/6   9  6/6  3  ikramiye     3,121  net   -10,559  [325, 1253, 1543]
+   Kolon 30 gün             ayak %53.5  5+/6  10  6/6  2  ikramiye     2,796  net   -10,884  [1253, 1543]
+   Kolon 120 gün            ayak %56.4  5+/6  10  6/6  2  ikramiye     1,868  net   -11,812  [325, 1543]
+   Kaliteli kolon 30 gün    ayak %53.5  5+/6  10  6/6  2  ikramiye     2,796  net   -10,884  [1253, 1543]
+   Kaliteli kolon 120 gün   ayak %55.7  5+/6  10  6/6  2  ikramiye     1,868  net   -11,812  [325, 1543]
+-- ADANA (67 altılı)
+   Şu anki (puan)           ayak %50.2  5+/6   9  6/6  2  ikramiye    35,883  net   +23,823  [400, 35483]
+   Kolon 30 gün             ayak %51.0  5+/6   9  6/6  2  ikramiye    35,883  net   +23,823  [400, 35483]
+   Kolon 120 gün            ayak %51.2  5+/6  11  6/6  1  ikramiye       400  net   -11,660  [400]
+   Kaliteli kolon 30 gün    ayak %50.7  5+/6   9  6/6  2  ikramiye    35,883  net   +23,823  [400, 35483]
+   Kaliteli kolon 120 gün   ayak %49.8  5+/6  10  6/6  1  ikramiye       400  net   -11,640  [400]
+-- BURSA (57 altılı)
+   Şu anki (puan)           ayak %52.0  5+/6   8  6/6  1  ikramiye    21,597  net   +11,337  [21597]
+   Kolon 30 gün             ayak %51.8  5+/6   9  6/6  2  ikramiye    40,880  net   +30,640  [19283, 21597]
+   Kolon 120 gün            ayak %52.3  5+/6   9  6/6  1  ikramiye    21,597  net   +11,357  [21597]
+   Kaliteli kolon 30 gün    ayak %51.8  5+/6   9  6/6  2  ikramiye    40,880  net   +30,640  [19283, 21597]
+   Kaliteli kolon 120 gün   ayak %52.6  5+/6   9  6/6  1  ikramiye    21,597  net   +11,357  [21597]
+-- ELAZIG (43 altılı)
+   Şu anki (puan)           ayak %48.1  5+/6   3  6/6  0  ikramiye         0  net    -7,740  []
+   Kolon 30 gün             ayak %45.3  5+/6   2  6/6  0  ikramiye         0  net    -7,740  []
+   Kolon 120 gün            ayak %48.4  5+/6   2  6/6  0  ikramiye         0  net    -7,740  []
+   Kaliteli kolon 30 gün    ayak %45.3  5+/6   2  6/6  0  ikramiye         0  net    -7,740  []
+   Kaliteli kolon 120 gün   ayak %48.4  5+/6   2  6/6  0  ikramiye         0  net    -7,740  []
+-- KOCAELI (38 altılı)
+   Şu anki (puan)           ayak %48.7  5+/6   5  6/6  1  ikramiye     4,325  net    -2,515  [4325]
+   Kolon 30 gün             ayak %49.1  5+/6   5  6/6  1  ikramiye     4,325  net    -2,515  [4325]
+   Kolon 120 gün            ayak %49.1  5+/6   5  6/6  0  ikramiye         0  net    -6,840  []
+   Kaliteli kolon 30 gün    ayak %49.1  5+/6   5  6/6  1  ikramiye     4,325  net    -2,515  [4325]
+   Kaliteli kolon 120 gün   ayak %49.1  5+/6   5  6/6  0  ikramiye         0  net    -6,840  []
+-- SANLIURFA (32 altılı)
+   Şu anki (puan)           ayak %43.2  5+/6   0  6/6  0  ikramiye         0  net    -5,760  []
+   Kolon 30 gün             ayak %43.2  5+/6   0  6/6  0  ikramiye         0  net    -5,760  []
+   Kolon 120 gün            ayak %41.7  5+/6   1  6/6  0  ikramiye         0  net    -5,760  []
+   Kaliteli kolon 30 gün    ayak %43.2  5+/6   0  6/6  0  ikramiye         0  net    -5,760  []
+   Kaliteli kolon 120 gün   ayak %41.7  5+/6   1  6/6  0  ikramiye         0  net    -5,760  []
+-- ANTALYA (18 altılı)
+   Şu anki (puan)           ayak %56.5  5+/6   4  6/6  0  ikramiye         0  net    -3,240  []
+   Kolon 30 gün             ayak %54.6  5+/6   4  6/6  0  ikramiye         0  net    -3,200  []
+   Kolon 120 gün            ayak %55.6  5+/6   3  6/6  0  ikramiye         0  net    -3,240  []
+   Kaliteli kolon 30 gün    ayak %54.6  5+/6   4  6/6  0  ikramiye         0  net    -3,200  []
+   Kaliteli kolon 120 gün   ayak %55.6  5+/6   3  6/6  0  ikramiye         0  net    -3,240  []
+-- DIYARBAKIR (14 altılı)
+   Şu anki (puan)           ayak %47.6  5+/6   1  6/6  0  ikramiye         0  net    -2,520  []
+   Kolon 30 gün             ayak %46.4  5+/6   1  6/6  0  ikramiye         0  net    -2,520  []
+   Kolon 120 gün            ayak %48.8  5+/6   1  6/6  0  ikramiye         0  net    -2,520  []
+   Kaliteli kolon 30 gün    ayak %46.4  5+/6   1  6/6  0  ikramiye         0  net    -2,520  []
+   Kaliteli kolon 120 gün   ayak %48.8  5+/6   1  6/6  0  ikramiye         0  net    -2,520  []
+
+========= YALNIZ 2. YARI (09.10–21.12, katsayının öğrenilmediği dönem) =========
+-- TÜMÜ (268 altılı)
+   Şu anki (puan)           ayak %52.6  5+/6  35  6/6  8  ikramiye    30,889  net   -17,351  [400, 510, 985, 1535, 1543, 1602, 2718, 21597]
+   Kolon 30 gün             ayak %52.2  5+/6  34  6/6  7  ikramiye    29,288  net   -18,892  [400, 510, 985, 1535, 1543, 2718, 21597]
+   Kolon 120 gün            ayak %52.5  5+/6  37  6/6  7  ikramiye    27,930  net   -20,290  [400, 510, 985, 1360, 1535, 1543, 21597]
+   Kaliteli kolon 30 gün    ayak %52.1  5+/6  34  6/6  7  ikramiye    29,288  net   -18,892  [400, 510, 985, 1535, 1543, 2718, 21597]
+   Kaliteli kolon 120 gün   ayak %52.4  5+/6  36  6/6  7  ikramiye    27,930  net   -20,270  [400, 510, 985, 1360, 1535, 1543, 21597]
+-- ISTANBUL (52 altılı)
+   Şu anki (puan)           ayak %55.4  5+/6   6  6/6  1  ikramiye     1,602  net    -7,758  [1602]
+   Kolon 30 gün             ayak %54.8  5+/6   5  6/6  0  ikramiye         0  net    -9,360  []
+   Kolon 120 gün            ayak %56.4  5+/6   8  6/6  1  ikramiye     1,360  net    -8,000  [1360]
+   Kaliteli kolon 30 gün    ayak %54.8  5+/6   5  6/6  0  ikramiye         0  net    -9,360  []
+   Kaliteli kolon 120 gün   ayak %56.1  5+/6   7  6/6  1  ikramiye     1,360  net    -8,000  [1360]
+-- ADANA (51 altılı)
+   Şu anki (puan)           ayak %49.7  5+/6   8  6/6  1  ikramiye       400  net    -8,780  [400]
+   Kolon 30 gün             ayak %50.3  5+/6   8  6/6  1  ikramiye       400  net    -8,780  [400]
+   Kolon 120 gün            ayak %50.3  5+/6   9  6/6  1  ikramiye       400  net    -8,780  [400]
+   Kaliteli kolon 30 gün    ayak %50.0  5+/6   8  6/6  1  ikramiye       400  net    -8,780  [400]
+   Kaliteli kolon 120 gün   ayak %49.7  5+/6   9  6/6  1  ikramiye       400  net    -8,760  [400]
+-- IZMIR (46 altılı)
+   Şu anki (puan)           ayak %56.5  5+/6   7  6/6  4  ikramiye     5,748  net    -2,532  [510, 985, 1535, 2718]
+   Kolon 30 gün             ayak %56.2  5+/6   7  6/6  4  ikramiye     5,748  net    -2,532  [510, 985, 1535, 2718]
+   Kolon 120 gün            ayak %55.4  5+/6   6  6/6  3  ikramiye     3,030  net    -5,250  [510, 985, 1535]
+   Kaliteli kolon 30 gün    ayak %56.2  5+/6   7  6/6  4  ikramiye     5,748  net    -2,532  [510, 985, 1535, 2718]
+   Kaliteli kolon 120 gün   ayak %55.4  5+/6   6  6/6  3  ikramiye     3,030  net    -5,250  [510, 985, 1535]
+-- BURSA (27 altılı)
+   Şu anki (puan)           ayak %48.8  5+/6   4  6/6  1  ikramiye    21,597  net   +16,737  [21597]
+   Kolon 30 gün             ayak %48.8  5+/6   4  6/6  1  ikramiye    21,597  net   +16,757  [21597]
+   Kolon 120 gün            ayak %46.9  5+/6   4  6/6  1  ikramiye    21,597  net   +16,757  [21597]
+   Kaliteli kolon 30 gün    ayak %48.8  5+/6   4  6/6  1  ikramiye    21,597  net   +16,757  [21597]
+   Kaliteli kolon 120 gün   ayak %46.9  5+/6   4  6/6  1  ikramiye    21,597  net   +16,757  [21597]
+-- SANLIURFA (25 altılı)
+   Şu anki (puan)           ayak %41.3  5+/6   0  6/6  0  ikramiye         0  net    -4,500  []
+   Kolon 30 gün             ayak %41.3  5+/6   0  6/6  0  ikramiye         0  net    -4,500  []
+   Kolon 120 gün            ayak %38.7  5+/6   0  6/6  0  ikramiye         0  net    -4,500  []
+   Kaliteli kolon 30 gün    ayak %41.3  5+/6   0  6/6  0  ikramiye         0  net    -4,500  []
+   Kaliteli kolon 120 gün   ayak %38.7  5+/6   0  6/6  0  ikramiye         0  net    -4,500  []
+-- ANKARA (22 altılı)
+   Şu anki (puan)           ayak %59.1  5+/6   4  6/6  1  ikramiye     1,543  net    -2,417  [1543]
+   Kolon 30 gün             ayak %59.1  5+/6   4  6/6  1  ikramiye     1,543  net    -2,417  [1543]
+   Kolon 120 gün            ayak %62.1  5+/6   5  6/6  1  ikramiye     1,543  net    -2,417  [1543]
+   Kaliteli kolon 30 gün    ayak %59.1  5+/6   4  6/6  1  ikramiye     1,543  net    -2,417  [1543]
+   Kaliteli kolon 120 gün   ayak %62.1  5+/6   5  6/6  1  ikramiye     1,543  net    -2,417  [1543]
+-- ANTALYA (18 altılı)
+   Şu anki (puan)           ayak %56.5  5+/6   4  6/6  0  ikramiye         0  net    -3,240  []
+   Kolon 30 gün             ayak %54.6  5+/6   4  6/6  0  ikramiye         0  net    -3,200  []
+   Kolon 120 gün            ayak %55.6  5+/6   3  6/6  0  ikramiye         0  net    -3,240  []
+   Kaliteli kolon 30 gün    ayak %54.6  5+/6   4  6/6  0  ikramiye         0  net    -3,200  []
+   Kaliteli kolon 120 gün   ayak %55.6  5+/6   3  6/6  0  ikramiye         0  net    -3,240  []
+-- ELAZIG (11 altılı)
+   Şu anki (puan)           ayak %51.5  5+/6   0  6/6  0  ikramiye         0  net    -1,980  []
+   Kolon 30 gün             ayak %45.5  5+/6   0  6/6  0  ikramiye         0  net    -1,980  []
+   Kolon 120 gün            ayak %50.0  5+/6   0  6/6  0  ikramiye         0  net    -1,980  []
+   Kaliteli kolon 30 gün    ayak %45.5  5+/6   0  6/6  0  ikramiye         0  net    -1,980  []
+   Kaliteli kolon 120 gün   ayak %50.0  5+/6   0  6/6  0  ikramiye         0  net    -1,980  []
+-- KOCAELI (10 altılı)
+   Şu anki (puan)           ayak %50.0  5+/6   1  6/6  0  ikramiye         0  net    -1,800  []
+   Kolon 30 gün             ayak %51.7  5+/6   1  6/6  0  ikramiye         0  net    -1,800  []
+   Kolon 120 gün            ayak %53.3  5+/6   1  6/6  0  ikramiye         0  net    -1,800  []
+   Kaliteli kolon 30 gün    ayak %51.7  5+/6   1  6/6  0  ikramiye         0  net    -1,800  []
+   Kaliteli kolon 120 gün   ayak %53.3  5+/6   1  6/6  0  ikramiye         0  net    -1,800  []
+-- DIYARBAKIR (6 altılı)
+   Şu anki (puan)           ayak %58.3  5+/6   1  6/6  0  ikramiye         0  net    -1,080  []
+   Kolon 30 gün             ayak %55.6  5+/6   1  6/6  0  ikramiye         0  net    -1,080  []
+   Kolon 120 gün            ayak %58.3  5+/6   1  6/6  0  ikramiye         0  net    -1,080  []
+   Kaliteli kolon 30 gün    ayak %55.6  5+/6   1  6/6  0  ikramiye         0  net    -1,080  []
+   Kaliteli kolon 120 gün   ayak %58.3  5+/6   1  6/6  0  ikramiye         0  net    -1,080  []
