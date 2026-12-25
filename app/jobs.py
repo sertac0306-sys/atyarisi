@@ -676,6 +676,10 @@ def yeniden(day: dt.date | None, sehir: str, tjk: Tjk | None = None, bets: list[
             dis = DS.dislananlar(races, lg) if R["genel"].get("dislama", True) else {}
             k = eng.build_coupon(day, sehir, cr.get("motor", "build"), out, work / f"{sehir}_prog.txt", ap,
                                  dict(prog.bilgi(), dislama=dis), lg)
+            if cr.get("puan_kaynak") == "sheet":
+                from . import izmir_sheet as IS
+                k.setdefault("notes", []).insert(0, "Puan: At Yarışı Sistem Takibi / At Puanları (19.11 – 208 bin kurulumu)"
+                                                 if IS.hazir(day, lg) else "UYARI: sheet puanı gelmedi, uygulama puanıyla kuruldu")
             k.setdefault("notes", []).extend(f"Dışlandı: {kk}. koşuda {v['no']} numara (gelmez riski %{round(100 * v['risk'])})"
                                              for kk, v in dis.items())
             cp.active = False

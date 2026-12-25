@@ -37,4 +37,4 @@ sehirler:
   diyarbakir: {motor: build, aktif: true}
   # İzmir: MA 211 + 212 + 213 – puan^1,3 × İzmir çarpanları, su doldurma, 288 kombinasyon / 360 TL.
   # AGF İzmir'de hiçbir aşamada kullanılmaz.
-  izmir:      {motor: build_su, aktif: true, agf_kullan: false, puan_kaynak: sheet, carpan: false}   # Sertaç 25.12: 208 bin (19.11) modeline dönüş
+  izmir:      {motor: build_su, aktif: true, agf_kullan: false, puan_kaynak: sheet, carpan: false, max_tl: 360}   # Sertaç 25.12: 208 bin (19.11) modeline dönüş

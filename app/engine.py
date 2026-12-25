@@ -112,7 +112,7 @@ def build_coupon(day: dt.date, city: str, motor: str, out: dict, prog_path: Path
     """Bir altılı kuponu kurar. Dönen sözlük: legs{koşu:[no]}, tek, tekler, komb, cov, motor, notes, dikkat.
     Bütçe: rules.yaml genel.max_tl (Sertaç 22.12: en çok 200 TL; gerekirse birden fazla tek)."""
     G = settings.rules()["genel"]
-    budget = int(G.get("max_tl", 360) / G["birim_tl"] + 1e-9)
+    budget = int(((settings.rules()["sehirler"].get(city, {}) or {}).get("max_tl") or G.get("max_tl", 360)) / G["birim_tl"] + 1e-9)
     max_tek = int(G.get("max_tek", 1))
     K = _kupon_kur(day)
     legs_s = [str(k) for k in legs]
