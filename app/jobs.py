@@ -266,7 +266,7 @@ def sabah(day: dt.date | None = None, tjk: Tjk | None = None, only: list[str] | 
                                     cost_tl=k["komb"] * R["genel"]["birim_tl"], cov=k["cov"],
                                     motor=f"{k['motor']} · {puan.VERSION}", shadow=shadow, notes=k["notes"],
                                     detail=dict(dikkat=k.get("dikkat"), bans=k.get("bans"), pist=prog.pist, tekler=k.get("tekler")))
-                        if erken:
+                        if erken and R["genel"].get("son_hal", False):
                             cp.notes = [f"Ön kupon ({now():%H:%M}); ilk ayağa ~{R['genel'].get('kupon_dk', 30)} dk kala son haline güncellenecek"] + list(cp.notes or [])
                         else:
                             cp.detail = dict(cp.detail, son_hal=True)
@@ -724,8 +724,8 @@ def oto(tjk: Tjk | None = None) -> str:
                         k = race_dt(day, fr.time) - now()
                         if dt.timedelta(minutes=G_["dokunma_dk"]) < k <= dt.timedelta(minutes=int(G_.get("kupon_dk", 30)) + 10):
                             kupon_vakti = True
-    # ön kuponu ilk ayağa ~30 dk kala son haline getir (bir kez)
-    if hm >= 9 * 60 + 30:
+    # ön kuponu ilk ayağa ~30 dk kala son haline getir (bir kez) — Sertaç 25.12 11:04: kapalı, kupon sabah kurulur ve kalır
+    if hm >= 9 * 60 + 30 and settings.rules()["genel"].get("son_hal", False):
         G_ = settings.rules()["genel"]
         with SessionLocal() as s0:
             bek = {}
