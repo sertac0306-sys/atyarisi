@@ -266,7 +266,7 @@ def sabah(day: dt.date | None = None, tjk: Tjk | None = None, only: list[str] | 
                             continue
                         if cr.get("puan_kaynak") == "sheet":
                             from . import izmir_sheet as IS
-                            if not IS.hazir(day, legs) and kalan > dt.timedelta(minutes=R["genel"]["dokunma_dk"] + 15):
+                            if not IS.hazir(day, legs) and kalan > dt.timedelta(minutes=max(R["genel"]["dokunma_dk"] + 15, int(cr.get("sheet_bekle_dk", 90)))):
                                 log.info("%s %s: sheet puanı henüz yok, bekleniyor", c.slug, bet)
                                 continue
                         from . import dislama as DS
