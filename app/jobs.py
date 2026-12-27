@@ -744,7 +744,8 @@ def oto(tjk: Tjk | None = None) -> str:
                     fr = next((r for r in L if r.no == st), None)
                     if fr and (city, bet) not in kup:
                         k = race_dt(day, fr.time) - now()
-                        if dt.timedelta(minutes=G_["dokunma_dk"]) < k <= dt.timedelta(minutes=int(G_.get("kupon_dk", 30)) + 10):
+                        # kupon eksikse: ilk ayağa 90 dk kalınca (İzmir sheet yedeği) her oto çalışmasında yeniden dene
+                        if dt.timedelta(minutes=G_["dokunma_dk"]) < k <= dt.timedelta(minutes=max(int(G_.get("kupon_dk", 30)) + 10, 95)):
                             kupon_vakti = True
     # ön kuponu ilk ayağa ~30 dk kala son haline getir (bir kez) — Sertaç 25.12 11:04: kapalı, kupon sabah kurulur ve kalır
     if hm >= 9 * 60 + 30 and settings.rules()["genel"].get("son_hal", False):
