@@ -51,6 +51,16 @@ def _kolon(name, day, city):
         return []
 
 
+def _ekuri_map(r: Race) -> dict:
+    """no -> aynı eküri grubundaki numaralar (kendisi dahil). Eküride bilet ortaktır: grubun AGF'si toplanır."""
+    m = {}
+    for g in (getattr(r, "ekuri", None) or []):
+        gg = [str(x) for x in (g if isinstance(g, (list, tuple)) else [g])]
+        for x in gg:
+            m[x] = gg
+    return m
+
+
 def _kesin_gelmez(r: Race) -> set:
     """Sertaç 28.12 onayı: AGF payı < %2 VE bizim puan şansımız (puan^1,3 payı) < %2 → 'kesin gelmez'.
     Ağu–Ara testi: koşu başı ~0,6 at, %99,3 gelmedi. Yalnız programdaki etiket; kupona girmez. Elazığ hariç (zayıf)."""
@@ -61,7 +71,9 @@ def _kesin_gelmez(r: Race) -> set:
     if any(h.agf is None for h in at) or sum(h.agf or 0 for h in at) < 80:
         return set()
     tot = sum(PU.ham(h.puan or 0.5) ** 1.3 for h in at) or 1
-    return {h.no for h in at if (h.agf or 0) < 2 and PU.ham(h.puan or 0.5) ** 1.3 / tot < 0.02}
+    E = _ekuri_map(r); A = {h.no: h.agf or 0 for h in at}; Pz = {h.no: PU.ham(h.puan or 0.5) ** 1.3 / tot for h in at}
+    grp = lambda no: E.get(str(no), [str(no)])
+    return {h.no for h in at if sum(A.get(x, 0) for x in grp(h.no)) < 2 and sum(Pz.get(x, 0) for x in grp(h.no)) < 0.02}
 
 
 def _surpriz(r: Race) -> dict:
@@ -72,8 +84,10 @@ def _surpriz(r: Race) -> dict:
         out = {}
         for h in at:
             a, e = SP.isaretler(h.name, h.jockey, h.age, r.date, r.dist or 0, sira[h.no])
-            uzak = h.agf is not None and h.agf < 11
-            out[h.no] = dict(arti=a, eksi=e, uzak=uzak, surpriz=uzak and len(a) >= 3)
+            E = _ekuri_map(r); grp = E.get(str(h.no), [str(h.no)])
+            agf_g = sum((x.agf or 0) for x in at if str(x.no) in grp) if h.agf is not None else None
+            uzak = agf_g is not None and agf_g < 11   # eküride grubun toplam AGF'si
+            out[h.no] = dict(arti=a, eksi=e, uzak=uzak, surpriz=uzak and len(a) >= 3, ekuri_agf=(round(agf_g, 1) if len(grp) > 1 and agf_g is not None else None))
         return out
     except Exception:
         return {}
