@@ -96,7 +96,8 @@ details.cmp summary::-webkit-details-marker{display:none}
 .kot{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}.kot td,.kot th{padding:4px 2px;text-align:right;border-bottom:1px solid #eef0f4}.kot td:first-child,.kot th:first-child{text-align:left}
 .dl{font-size:10.5px;font-weight:700;color:#0f766e;background:#ccfbf1;border-radius:6px;padding:1px 6px}
 .spz{display:inline-block;white-space:nowrap;margin-left:6px;padding:1px 6px;border-radius:6px;background:#ffedd5;color:#c2410c;font-size:10.5px;font-weight:800;vertical-align:2px}.spz2{display:inline-block;white-space:nowrap;margin-left:6px;padding:1px 6px;border-radius:6px;background:#fff7ed;color:#9a3412;font-size:10.5px;font-weight:700;vertical-align:2px}.isr{margin-top:6px;font-size:12px;line-height:1.5}.ip{color:#15803d;white-space:nowrap}.im{color:#b91c1c;white-space:nowrap}
-</style><script>const APPV="202612281600";
+.hr.spr{background:#fff1e6;box-shadow:inset 5px 0 0 #f97316}.hr.spr2{background:#fffaf5;box-shadow:inset 3px 0 0 #fdba74}.hr.spr2.in{box-shadow:inset 3px 0 0 #fdba74}
+</style><script>const APPV="202612281605";
 (async()=>{try{const t=await (await fetch('index.html?k='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APPV="(\d+)"/);
 if(m&&m[1]!==APPV&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}catch(e){}})();</script></head><body>
 <header>
@@ -325,7 +326,7 @@ function program(){const m=$('#m');const keys=Object.keys(G.kosular||{});
   const rows=atlar.map(a=>{const g=a.galop||{},gp=a.galop_puan,gv=done?a.ganyan:a.ganyan_m;
     const gl=g.tarih?`<span class="gp ${gp>=60?'g1':gp<40?'g0':''}">Galop ${gp??'–'}</span>${g.tarih.slice(0,5)} ${(g.hip||'').slice(0,3)}${g.mesafe?' '+g.mesafe+'m '+String(g.sure).replace('.',','):''}${g.s400?' / '+String(g.s400).replace('.',','):''}`:'galop yok';
     const gt=(g.liste||[]).length?`<table class="gtab"><tr><th>Galop</th><th>Yer</th><th>Mesafe</th><th>Süre</th><th>Son 400</th><th>Çaba</th></tr>${g.liste.map(x=>`<tr><td>${x.tarih}</td><td>${x.hip||''}</td><td>${x.mesafe||''}</td><td>${x.sure?String(x.sure).replace('.',','):''}</td><td>${x.s400?String(x.s400).replace('.',','):''}</td><td>${x.caba||''}</td></tr>`).join('')}</table>`:'';
-    return `<div class="hr ${picks.has(a.no)?'in':''} ${a.kesin_gelmez?'kgr':''}" onclick="this.classList.toggle('open')">${chip(a.no,a.kosmaz?'out':'')}
+    return `<div class="hr ${picks.has(a.no)?'in':''} ${a.kesin_gelmez?'kgr':''} ${a.isaret&&!a.kosmaz?(a.isaret.surpriz?'spr':(a.isaret.uzak&&(a.isaret.arti||[]).length>=2?'spr2':'')):''}" onclick="this.classList.toggle('open')">${chip(a.no,a.kosmaz?'out':'')}
       <div><div class="nm ${a.kosmaz?'ks':''}">${a.ad}${kc.filter(x=>x.legs.includes(a.no)).map(x=>`<span class="kb">${kb(x.bet)}${x.tek?' TEK':''}</span>`).join('')}${a.kesin_gelmez?'<span class="kgt">KESİN GELMEZ</span>':''}${(()=>{const i=a.isaret;if(!i||a.kosmaz)return '';const n=(i.arti||[]).length;if(i.surpriz)return `<span class="spz">★ SÜRPRİZ ${n}/5</span>`;if(i.uzak&&n>=2)return `<span class="spz2">İŞARET ${n}/5</span>`;return ''})()}${(()=>{const e=ekP(r,a.no);return e.length?`<span class="eb">EKÜRİ ${[a.no,...e].sort((x,y)=>x-y).join('-')}</span>`:''})()}${(a.m_ikili!=null&&a.agf!=null&&a.m_ikili-a.agf>=10&&!a.kosmaz)?`<span class="mb">İKİLİ +${Math.round(a.m_ikili-a.agf)}</span>`:''}${done&&a.sira?`<span class="pos ${a.sira===1?'p1':''}">${a.sira}</span>`:''}</div>
         <div class="sm">${jk(a.jokey)} · ${a.kilo} kg${kulv(a.kulvar)}</div><div class="sm">${a.kosmaz?'Koşmuyor':gl}</div></div>
       <span class="v ${a.p&&a.p===pmax?'top':''}">${a.puan==null||a.kosmaz?'–':Math.round(a.puan)}</span>
