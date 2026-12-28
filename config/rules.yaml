@@ -7,6 +7,7 @@ genel:
   max_tl: 180               # Sertaç 22.12 17:39: kupon en çok 180 TL (144 kombinasyon); önce 200 TL
   max_tek: 1                # Sertaç 23.12 17:53: en fazla 1 tek (testte 1-3 tekten iyi); önce 3
   dislama: true            # Sertaç 24.12 15:57: 'birinci atımız gelmez' riski ≥ 0,8 ise o at kupona yazılmaz (config/dislama.json)
+  kolon_dar: [adana]        # Sertaç 28.12: dar plan – ≤3 atlı ayağa puanda ilk 4 kolonlu atlar eklenir
   dislama_haric: [antalya, ankara, izmir]   # Sertaç 24.12: Antalya/Ankara zayıf; 25.12: İzmir 208 bin kurulumuna dışlama yok
   kupon_dk: 30              # (son_hal açıkken kullanılır) ilk ayağa kaç dk kala son hal
   on_kupon: true            # Sertaç 25.12 11:04: kupon sabah kurulur

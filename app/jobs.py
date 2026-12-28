@@ -163,6 +163,35 @@ def _puan_sansi(races: list[Race], city: str) -> None:
             r.q_tek = None
 
 
+
+def kolon_dar(day: dt.date, city: str, races: list[Race], k: dict) -> dict:
+    """Sertaç 28.12 'dar plan' (yalnız rules.yaml genel.kolon_dar şehirleri, ilk: Adana): kuponda 1–3 at olan ayağa,
+    puanda ilk 4'te olup kuponda olmayan kolonlu (son 30 gün) atları ekler. Test: Adana tüm dönem +23,8 bin → +60,5 bin."""
+    import math
+    if city not in (settings.rules()["genel"].get("kolon_dar") or []) or not k or not k.get("legs"):
+        return k
+    from . import kolon
+    byno = {str(r.no): r for r in races}
+    eklenen = []
+    for leg, v in k["legs"].items():
+        r = byno.get(str(leg))
+        if r is None or len(v) > 3:
+            continue
+        at = [h for h in r.runners if not h.scratched]
+        sira = {h.no: i + 1 for i, h in enumerate(sorted(at, key=lambda h: -(h.puan or 0)))}
+        for h in at:
+            if h.no in v or sira[h.no] > 4:
+                continue
+            if kolon.at(h.name, day, city):
+                v.append(h.no); eklenen.append(f"{leg}. koşu {h.no} ({h.name.title()}, puanda {sira[h.no]}.)")
+    if eklenen:
+        k["komb"] = math.prod(len(x) for x in k["legs"].values())
+        k["tekler"] = [int(l) for l, x in k["legs"].items() if len(x) == 1]
+        k["tek"] = k["tekler"][0] if k["tekler"] else 0
+        k.setdefault("notes", []).insert(0, "Dar plan (kolon): eklendi → " + "; ".join(eklenen))
+    return k
+
+
 def _ap_and_puan(races: list[Race]) -> dict:
     ap = {}
     for race in races:
@@ -273,6 +302,7 @@ def sabah(day: dt.date | None = None, tjk: Tjk | None = None, only: list[str] | 
                         dis = DS.dislananlar(races, legs) if R["genel"].get("dislama", True) else {}
                         k = eng.build_coupon(day, c.slug, cr.get("motor", "build"), out, work / f"{c.slug}_prog.txt",
                                              ap, dict(prog.bilgi(), dislama=dis), legs)
+                        k = kolon_dar(day, c.slug, races, k)
                         if cr.get("puan_kaynak") == "sheet":
                             from . import izmir_sheet as IS
                             k.setdefault("notes", []).insert(0, "Puan: At Yarışı Sistem Takibi / At Puanları (19.11 – 208 bin kurulumu)"
@@ -366,6 +396,7 @@ def tazele(day: dt.date | None = None, tjk: Tjk | None = None) -> None:
                 out = eng.run_canli(day, slug, prog.prog_txt(), ap, agf, prog.bilgi(), prog.pist, work)
                 k = eng.build_coupon(day, slug, cr.get("motor", "build"), out, work / f"{slug}_prog.txt", ap,
                                      prog.bilgi(), list(range(cp.first_race, cp.first_race + 6)))
+                k = kolon_dar(day, slug, races, k)
                 cp.active = False
                 new = Coupon(date=day, city=slug, bet=cp.bet, first_race=cp.first_race, first_time=cp.first_time,
                              legs=k["legs"], tek_race=k["tek"], komb=k["komb"],
@@ -676,6 +707,7 @@ def yeniden(day: dt.date | None, sehir: str, tjk: Tjk | None = None, bets: list[
             dis = DS.dislananlar(races, lg) if R["genel"].get("dislama", True) else {}
             k = eng.build_coupon(day, sehir, cr.get("motor", "build"), out, work / f"{sehir}_prog.txt", ap,
                                  dict(prog.bilgi(), dislama=dis), lg)
+            k = kolon_dar(day, sehir, races, k)
             if cr.get("puan_kaynak") == "sheet":
                 from . import izmir_sheet as IS
                 k.setdefault("notes", []).insert(0, "Puan: At Yarışı Sistem Takibi / At Puanları (19.11 – 208 bin kurulumu)"

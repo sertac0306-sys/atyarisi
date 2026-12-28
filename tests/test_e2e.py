@@ -19,6 +19,7 @@ def env(tmp_path, monkeypatch):
     import yaml  # testte kupon, altılıya 30 dk kalmasını beklemeden kurulsun
     _r = yaml.safe_load(open(Path(__file__).resolve().parents[1] / "config" / "rules.yaml", encoding="utf-8"))
     _r["genel"]["kupon_dk"] = 100000
+    _r["genel"]["kolon_dar"] = []  # dar plan gerçek geçmişe bağlı; uçtan uca testte kapalı
     (tmp_path / "rules.yaml").write_text(yaml.safe_dump(_r, allow_unicode=True), encoding="utf-8")
     monkeypatch.setenv("RULES_FILE", str(tmp_path / "rules.yaml"))
     import importlib
