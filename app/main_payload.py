@@ -51,12 +51,26 @@ def _kolon(name, day, city):
         return []
 
 
+def _kesin_gelmez(r: Race) -> set:
+    """Sertaç 28.12 onayı: AGF payı < %2 VE bizim puan şansımız (puan^1,3 payı) < %2 → 'kesin gelmez'.
+    Ağu–Ara testi: koşu başı ~0,6 at, %99,3 gelmedi. Yalnız programdaki etiket; kupona girmez. Elazığ hariç (zayıf)."""
+    from . import puan as PU
+    if r.city in ("elazig",):
+        return set()
+    at = [h for h in r.runners if not h.scratched]
+    if any(h.agf is None for h in at) or sum(h.agf or 0 for h in at) < 80:
+        return set()
+    tot = sum(PU.ham(h.puan or 0.5) ** 1.3 for h in at) or 1
+    return {h.no for h in at if (h.agf or 0) < 2 and PU.ham(h.puan or 0.5) ** 1.3 / tot < 0.02}
+
+
 def race_dict(r: Race) -> dict:
+    KG = _kesin_gelmez(r)
     return dict(city=r.city, no=r.no, time=r.time, type=r.type, dist=r.dist, surface=r.surface, pist=r.pist,
                 header=r.header, ekuri=r.ekuri, payouts=r.payouts, finished=r.finished, agf_seri=agf_seri(r),
                 atlar=[dict(no=h.no, ad=h.name, jokey=h.jockey, kilo=h.kg, hp=h.hp, son6=h.son6, agf=h.agf,
                             puan=h.puan, p=h.p, q_tek=h.q_tek, notlar=h.notes, kosmaz=h.scratched,
                             sira=h.pos, derece=h.time, m_ikili=h.m_ikili, m_cifte=h.m_cifte, ganyan=h.ganyan, ganyan_m=h.ganyan_m, erken=h.erken, orta=h.orta, son_duzluk=h.son_duzluk, stil=h.stil, galop=h.galop, galop_puan=h.galop_puan,
                             yorum=h.yorum, jokey_tam=h.jockey, antrenor=h.trainer, baba=h.sire, anne=h.dam,
-                            yas=h.age, kulvar=h.start, taki=h.taki, kolon=_kolon(h.name, r.date, r.city))
+                            yas=h.age, kulvar=h.start, taki=h.taki, kolon=_kolon(h.name, r.date, r.city), kesin_gelmez=h.no in KG)
                        for h in sorted(r.runners, key=lambda x: -(x.p or 0))])

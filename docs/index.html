@@ -92,7 +92,8 @@ details.cmp summary::-webkit-details-marker{display:none}
 .disl{padding:8px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mut);background:#fbf7ff}.disl b.ok{color:var(--ok)}.disl b.no{color:var(--no)}
 .eb{display:inline-block;white-space:nowrap;margin-left:6px;padding:1px 6px;border-radius:6px;background:#fef3c7;color:#92400e;font-size:10.5px;font-weight:800;vertical-align:2px}.ekl{font-size:10.5px;font-weight:800;color:#92400e;background:#fef3c7;border-radius:5px;padding:2px 5px;margin-left:2px}
 .kolr{padding:8px 0;border-top:1px solid #eef0f4}.kolr.kaz{background:#ecfdf5}.kolt{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.kold{font-size:12px;color:#475569;margin:4px 0 0 32px;line-height:1.35}.kn{font-size:10.5px;font-weight:800;color:#5b21b6;background:#ede9fe;border-radius:6px;padding:1px 6px}.kd{font-size:10px;font-weight:800;color:#64748b;background:#f1f5f9;border-radius:6px;padding:1px 6px}.kw{color:#b45309;font-weight:700}.kh{margin-bottom:4px}.note{font-size:12px;color:#475569}
-</style><script>const APPV="202612251830";
+.kgr{opacity:.5}.kgt{display:inline-block;white-space:nowrap;margin-left:6px;padding:1px 6px;border-radius:6px;background:#e5e7eb;color:#4b5563;font-size:10.5px;font-weight:800;vertical-align:2px}.kgbar{text-align:center;font-size:12.5px;font-weight:700;color:#475569;padding:10px;border-top:1px solid #eef0f4;cursor:pointer}
+</style><script>const APPV="202612281330";
 (async()=>{try{const t=await (await fetch('index.html?k='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APPV="(\d+)"/);
 if(m&&m[1]!==APPV&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}catch(e){}})();</script></head><body>
 <header>
@@ -105,6 +106,7 @@ if(m&&m[1]!==APPV&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('r
 const $=s=>document.querySelector(s);
 const NM={istanbul:'İstanbul',izmir:'İzmir',sanliurfa:'Şanlıurfa',elazig:'Elazığ',diyarbakir:'Diyarbakır',adana:'Adana',ankara:'Ankara',bursa:'Bursa',kocaeli:'Kocaeli',antalya:'Antalya'};
 const cn=c=>NM[c]||c;
+let kgGoster=false;
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const AY=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],GUN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 const tarih=s=>{const [y,m,d]=s.split('-').map(Number);const w=new Date(Date.UTC(y,m-1,d)).getUTCDay();return `${d} ${AY[m-1]} ${GUN[w]}`};
@@ -303,15 +305,16 @@ function program(){const m=$('#m');const keys=Object.keys(G.kosular||{});
   const strip=`<div class="strip">${cities.length>1?`<div class="scroll" style="margin-bottom:8px">${cities.map(c=>`<button class="chip ${c===city?'on':''}" onclick="city='${c}';program()">${cn(c)}</button>`).join('')}</div>`:''}
     <div class="scroll">${races.map(x=>`<button class="rchip ${x.no===r.no?'on':''} ${inCoupon(x.city,x.no).length?'k':''} ${x.atlar.some(a=>a.sira)?'done':''}" onclick="rno['${city}']=${x.no};program()">${x.no}. Koşu<small>${x.time}</small></button>`).join('')}</div></div>`;
   const top=done?r.atlar.filter(a=>a.sira&&a.sira<=3).sort((a,b)=>a.sira-b.sira):[];
-  const atlar=r.atlar.slice().sort((a,b)=>(!!a.kosmaz-!!b.kosmaz)||((b.puan??-1)-(a.puan??-1))||((+a.no)-(+b.no)));
+  const kgN=r.atlar.filter(a=>a.kesin_gelmez&&!a.kosmaz).length;
+  const atlar=r.atlar.slice().filter(a=>kgGoster||!a.kesin_gelmez||a.kosmaz||picks.has(a.no)).sort((a,b)=>(!!a.kosmaz-!!b.kosmaz)||(!!a.kesin_gelmez-!!b.kesin_gelmez)||((b.puan??-1)-(a.puan??-1))||((+a.no)-(+b.no)));
   const pmax=Math.max(...r.atlar.map(a=>a.p||0)),amax=Math.max(...r.atlar.map(a=>a.agf||0));
   const gmin=Math.min(...r.atlar.map(a=>(done?a.ganyan:a.ganyan_m)||999));
   const head=`<div class="th"><span></span><span style="text-align:left">At</span><span>Puan</span><span>Şans</span><span>AGF</span><span>${done?'Gny':'M.Gny'}</span></div>`;
   const rows=atlar.map(a=>{const g=a.galop||{},gp=a.galop_puan,gv=done?a.ganyan:a.ganyan_m;
     const gl=g.tarih?`<span class="gp ${gp>=60?'g1':gp<40?'g0':''}">Galop ${gp??'–'}</span>${g.tarih.slice(0,5)} ${(g.hip||'').slice(0,3)}${g.mesafe?' '+g.mesafe+'m '+String(g.sure).replace('.',','):''}${g.s400?' / '+String(g.s400).replace('.',','):''}`:'galop yok';
     const gt=(g.liste||[]).length?`<table class="gtab"><tr><th>Galop</th><th>Yer</th><th>Mesafe</th><th>Süre</th><th>Son 400</th><th>Çaba</th></tr>${g.liste.map(x=>`<tr><td>${x.tarih}</td><td>${x.hip||''}</td><td>${x.mesafe||''}</td><td>${x.sure?String(x.sure).replace('.',','):''}</td><td>${x.s400?String(x.s400).replace('.',','):''}</td><td>${x.caba||''}</td></tr>`).join('')}</table>`:'';
-    return `<div class="hr ${picks.has(a.no)?'in':''}" onclick="this.classList.toggle('open')">${chip(a.no,a.kosmaz?'out':'')}
-      <div><div class="nm ${a.kosmaz?'ks':''}">${a.ad}${kc.filter(x=>x.legs.includes(a.no)).map(x=>`<span class="kb">${kb(x.bet)}${x.tek?' TEK':''}</span>`).join('')}${(()=>{const e=ekP(r,a.no);return e.length?`<span class="eb">EKÜRİ ${[a.no,...e].sort((x,y)=>x-y).join('-')}</span>`:''})()}${(a.m_ikili!=null&&a.agf!=null&&a.m_ikili-a.agf>=10&&!a.kosmaz)?`<span class="mb">İKİLİ +${Math.round(a.m_ikili-a.agf)}</span>`:''}${done&&a.sira?`<span class="pos ${a.sira===1?'p1':''}">${a.sira}</span>`:''}</div>
+    return `<div class="hr ${picks.has(a.no)?'in':''} ${a.kesin_gelmez?'kgr':''}" onclick="this.classList.toggle('open')">${chip(a.no,a.kosmaz?'out':'')}
+      <div><div class="nm ${a.kosmaz?'ks':''}">${a.ad}${kc.filter(x=>x.legs.includes(a.no)).map(x=>`<span class="kb">${kb(x.bet)}${x.tek?' TEK':''}</span>`).join('')}${a.kesin_gelmez?'<span class="kgt">KESİN GELMEZ</span>':''}${(()=>{const e=ekP(r,a.no);return e.length?`<span class="eb">EKÜRİ ${[a.no,...e].sort((x,y)=>x-y).join('-')}</span>`:''})()}${(a.m_ikili!=null&&a.agf!=null&&a.m_ikili-a.agf>=10&&!a.kosmaz)?`<span class="mb">İKİLİ +${Math.round(a.m_ikili-a.agf)}</span>`:''}${done&&a.sira?`<span class="pos ${a.sira===1?'p1':''}">${a.sira}</span>`:''}</div>
         <div class="sm">${jk(a.jokey)} · ${a.kilo} kg${kulv(a.kulvar)}</div><div class="sm">${a.kosmaz?'Koşmuyor':gl}</div></div>
       <span class="v ${a.p&&a.p===pmax?'top':''}">${a.puan==null||a.kosmaz?'–':Math.round(a.puan)}</span>
       <span class="v ${a.p&&a.p===pmax?'top':''}">${a.kosmaz?'–':pct(a.p).replace('%','')}</span>
@@ -321,7 +324,7 @@ function program(){const m=$('#m');const keys=Object.keys(G.kosular||{});
   m.innerHTML=strip+`<div class="card"><div class="rhead"><b>${r.no}. Koşu · ${r.time}</b>${kc.map(x=>`<span class="tag" style="white-space:nowrap">${kb(x.bet)}${x.tek?' · TEK':''}</span>`).join(' ')}
     <div class="sub">${r.type||''} · ${r.dist} m ${r.surface||''}${r.pist?' · '+r.pist:''}</div></div>
     ${done?`<div class="rres">${top.map(a=>`<span>${a.sira}. ${chip(a.no,'sm')} ${a.ad}</span>`).join('')}${top[0]&&top[0].ganyan?`<span class="sub">ganyan ${gny(top[0].ganyan)}</span>`:''}</div>`:''}
-    ${agfGrafik(r,picks)}${head}${rows}</div><p class="hint">Şans ve AGF yüzde. AGF'nin altındaki ▲▼ sabahki ilk değerine göre değişim. Sarı EKÜRİ etiketi: aynı sahibin atları; biri kazanırsa kupondaki eküri ortağı da kazanmış sayılır. Mor İKİLİ etiketi: müşterek ikili payı AGF'den en az 10 puan fazla. Ata dokununca yorumu ve son galopları açılır.</p>`}
+    ${agfGrafik(r,picks)}${head}${rows}${kgN?`<div class="kgbar" onclick="kgGoster=!kgGoster;program()">${kgGoster?'Kesin gelmez '+kgN+' atı gizle':'Kesin gelmez '+kgN+' at gizlendi · göster'}</div>`:''}</div><p class="hint">Şans ve AGF yüzde. AGF'nin altındaki ▲▼ sabahki ilk değerine göre değişim. Kesin gelmez: AGF'si %2'nin ve bizim şansımız %2'nin altındaki atlar (testte %99,3 gelmedi); varsayılan olarak gizlenir. Sarı EKÜRİ etiketi: aynı sahibin atları; biri kazanırsa kupondaki eküri ortağı da kazanmış sayılır. Mor İKİLİ etiketi: müşterek ikili payı AGF'den en az 10 puan fazla. Ata dokununca yorumu ve son galopları açılır.</p>`}
 
 // ---------- GEÇMİŞ ----------
 let HS={},src='app';
