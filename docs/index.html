@@ -97,7 +97,7 @@ details.cmp summary::-webkit-details-marker{display:none}
 .dl{font-size:10.5px;font-weight:700;color:#0f766e;background:#ccfbf1;border-radius:6px;padding:1px 6px}
 .spz{display:inline-block;white-space:nowrap;margin-left:6px;padding:1px 6px;border-radius:6px;background:#4f46e5;color:#fff;font-size:10.5px;font-weight:800;vertical-align:2px}.spz2{display:inline-block;white-space:nowrap;margin-left:6px;padding:1px 6px;border-radius:6px;background:#e0e7ff;color:#3730a3;font-size:10.5px;font-weight:700;vertical-align:2px}.isr{margin-top:6px;font-size:12px;line-height:1.5}.ip{color:#15803d;white-space:nowrap}.im{color:#b91c1c;white-space:nowrap}
 .hr.spr{background:#eef2ff;box-shadow:inset 6px 0 0 #4f46e5}.hr.spr2{background:#f8f9ff;box-shadow:inset 3px 0 0 #a5b4fc}.hr.spr.in{background:linear-gradient(90deg,var(--orbg),#eef2ff 55%)}
-</style><script>const APPV="202612281700";
+</style><script>const APPV="202612281715";
 (async()=>{try{const t=await (await fetch('index.html?k='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APPV="(\d+)"/);
 if(m&&m[1]!==APPV&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}catch(e){}})();</script></head><body>
 <header>
@@ -180,7 +180,7 @@ function draw(){for(const [id,t] of [['t1','k'],['t2','p'],['t3','h'],['t4','kol
 
 // ---------- KOLON ----------
 // Kolon formu: atın son 30 gündeki koşularında, sonradan kazanan rakiplerinin önünde ya da ≤0,6 sn arkasında bitirmesi.
-let KO=null;
+let KO=null,SO=null;
 // bugünkü kolonlu atın karnedeki dilimi: A ilk 4 · B 5+ sıra · C 5+ sıra ve kupon dışı
 function dilim(rk,inKup){if(!KO)return '';const t=KO.tablo||{};const k=rk<=4?'kolonlu_ilk4':(inKup?'kolonlu_5':'kolonlu_5_kupondisi');const h=rk<=4?'A':(inKup?'B':'C');const v=t[k]||[0,0];
   return `<span class="dl">${h} dilimi${v[0]?` · geçmişte %${(100*v[1]/v[0]).toFixed(1).replace('.',',')} (${v[0]} atta ${v[1]})`:''}</span>`}
@@ -189,7 +189,13 @@ function koOzet(){if(!KO)return '';const t=KO.tablo||{};const L=(k,ad)=>{const v
   <table class="kot"><tr><th></th><th>At</th><th>Kazanan</th><th>Oran</th></tr>${L('kolonlu','Kolonlu atlar (tümü)')}${L('kolonsuz','Kolonsuz atlar (karşılaştırma)')}${L('kolonlu_ilk4','A · Kolonlu, puanda ilk 4')}${L('kolonlu_5','B · Kolonlu, puanda 5+ sıra')}${L('kolonlu_5_kupondisi','C · Kolonlu, 5+ sıra ve kupon dışı')}${L('kolonsuz_5','Kolonsuz, puanda 5+ sıra')}${L('kolonlu_kupondisi','Kolonlu, kupon dışı (tümü)')}</table>
   <div class="sm" style="margin:8px 0 4px"><b>Kazanan kolonlu atlar</b></div>
   ${(KO.kazananlar||[]).map(x=>`<div class="kold" style="margin-left:0">${x.tarih} ${esc(x.sehir)} ${x.kosu}. koşu: ${chip(x.no,'sm')} <b>${esc(x.ad)}</b> · puanda ${x.sira}. · ganyan ${x.ganyan?gny(x.ganyan):'–'} · ${x.kupon?'<span class="kb">KUPONDA</span>':'<span class="kd">KUPON DIŞI</span>'}<br><span class="muted">${esc(x.kanit)}</span></div>`).join('')||'<div class="muted">Henüz yok.</div>'}</details>`}
-async function kolonlar(){const m=$('#m');if(!KO)KO=await fetch('data/kolon_ozet.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>null);const keys=Object.keys(G.kosular||{});
+function soOzet(){if(!SO)return '';const t=SO.tablo||{};const L=(k,ad)=>{const v=t[k]||[0,0,0];return v[0]?`<tr><td>${ad}</td><td>${v[0]}</td><td>${v[1]}</td><td><b>%${(100*v[1]/v[0]).toFixed(1).replace('.',',')}</b></td><td>${(v[2]/v[0]).toFixed(2).replace('.',',')}</td></tr>`:''};
+  return `<details class="card" style="padding:10px 12px"><summary><b>Sürpriz karnesi · ${SO.bas}–${SO.son} (${SO.kosu} koşu)</b></summary>
+  <table class="kot"><tr><th></th><th>At</th><th>Kazanan</th><th>Oran</th><th>1 TL ganyan</th></tr>${L('surpriz','★ SÜRPRİZ (net +3)')}${L('isaret','İŞARET (net +2)')}${L('uzak_diger','Diğer uzak ihtimal atlar')}</table>
+  <div class="muted sm" style="margin-top:4px">Uzak ihtimal: AGF (eküride grup toplamı) %11'in altında. İzmir ve Kocaeli hariç.</div>
+  <div class="sm" style="margin:8px 0 4px"><b>Kazanan etiketli atlar</b></div>
+  ${(SO.kazananlar||[]).map(x=>`<div class="kold" style="margin-left:0">${x.tarih} ${esc(x.sehir)} ${x.kosu}. koşu: ${chip(x.no,'sm')} <b>${esc(x.ad)}</b> · ganyan ${x.ganyan?gny(x.ganyan):'–'} · ${x.etiket==='surpriz'?'<span class="spz">★ SÜRPRİZ +'+x.net+'</span>':'<span class="spz2">İŞARET +'+x.net+'</span>'}<br><span class="muted">${(x.arti||[]).join(' · ')}</span></div>`).join('')||'<div class="muted">Henüz yok.</div>'}</details>`}
+async function kolonlar(){const m=$('#m');if(!KO)KO=await fetch('data/kolon_ozet.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>null);if(!SO)SO=await fetch('data/surpriz_ozet.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>null);const keys=Object.keys(G.kosular||{});
   if(!keys.length){m.innerHTML='<p class="empty">Bu gün için program yok.</p>';return}
   const cities=[...new Set(keys.map(k=>k.split('|')[0]))];city=city&&cities.includes(city)?city:cities[0];
   const races=keys.filter(k=>k.startsWith(city+'|')).map(k=>G.kosular[k]).sort((a,b)=>a.no-b.no);
@@ -210,7 +216,7 @@ async function kolonlar(){const m=$('#m');if(!KO)KO=await fetch('data/kolon_ozet
           <span class="kn">Kolon ${a.kolon.length}</span>${dilim(sira[a.no],ink.length)}${done&&a.sira?`<span class="muted"> · bitiş ${a.sira}.</span>`:''}</div>
           ${a.kolon.map(x=>`<div class="kold">${x.tarih} ${esc(x.sehir)} ${x.kosu}. koşu: ${x.bizim}. geldi, <b>${esc(x.rakip)}</b> (${x.onun}.) ${x.rel.includes('önünde')?'arkasında kaldı':'ile arası '+x.rel.replace(' arkasında bitirdi','')}; o at sonra ${x.sonra.join(', ')} kazandı${x.dogu_buyuk?' <span class="kw">doğudan gelen kolon – büyük hipodromda zayıf işaret</span>':''}</div>`).join('')}
         </div>`}).join('')}</div>`}).join('');
-  m.innerHTML=strip+`<div class="card note" style="padding:10px 12px">Son 30 günde, sonradan kazanan bir rakibinin önünde ya da en çok 0,6 sn arkasında bitiren atlar. Testte puanımızda 5. sıra ve gerisindeki kolonlu atlar beklenenin 1,31 katı kazandı; kupon kuralı değil, bilgi amaçlı.</div>`+(n?body:'<p class="empty">Bugün bu şehirde kolon formu olan at yok.</p>')+koOzet()}
+  m.innerHTML=strip+`<div class="card note" style="padding:10px 12px">Son 30 günde, sonradan kazanan bir rakibinin önünde ya da en çok 0,6 sn arkasında bitiren atlar. Testte puanımızda 5. sıra ve gerisindeki kolonlu atlar beklenenin 1,31 katı kazandı; kupon kuralı değil, bilgi amaçlı.</div>`+(n?body:'<p class="empty">Bugün bu şehirde kolon formu olan at yok.</p>')+koOzet()+soOzet()}
 
 // ---------- KUPONLAR ----------
 function durum(c){
@@ -333,7 +339,7 @@ function program(){const m=$('#m');const keys=Object.keys(G.kosular||{});
       <span class="v ${a.p&&a.p===pmax?'top':''}">${a.kosmaz?'–':pct(a.p).replace('%','')}</span>
       <span class="v ${a.agf&&a.agf===amax?'top':''}">${a.agf==null?'–':Math.round(a.agf)}${agfFark(r,a)}</span>
       <span class="v ${gv&&gv===gmin?'top':'m'}">${gv?gny(gv):'–'}</span></div>
-      <div class="yor">${a.kosmaz?'Koşmuyor.':(a.yorum||'')}${gt}${(()=>{const i=a.isaret;if(!i||a.kosmaz)return '';const A=i.arti||[],E=i.eksi||[];if(!A.length&&!E.length)return '';return `<div class="isr"><b>Sürpriz işaretleri: ${A.length} artı, ${E.length} eksi → net ${A.length-E.length>0?'+':''}${A.length-E.length}</b> ${A.map(x=>'<span class="ip">+ '+x+'</span>').join(' ')}${E.map(x=>' <span class="im">− '+x+'</span>').join('')}${i.kapali?' <span class="muted">(bu şehirde sürpriz etiketi kapalı: testte işe yaramadı)</span>':''}${i.ekuri_agf!=null?' <span class="muted">(eküri grubunun toplam AGF\'si %'+String(i.ekuri_agf).replace('.',',')+(i.uzak?')':': uzak ihtimal sayılmıyor)')+'</span>':(i.uzak?'':' <span class="muted">(AGF %11 ve üstü: uzak ihtimal sayılmıyor)</span>')}</div>`})()}<div class="x">${a.baba?'Baba '+a.baba+' · Anne '+a.anne:''}${a.antrenor?' · Antrenör '+jk(a.antrenor):''}${a.hp?' · Handikap '+a.hp:''}${done&&a.stil?' · Koşu stili: '+a.stil:''}</div></div>`}).join('');
+      <div class="yor">${a.kosmaz?'Koşmuyor.':(a.yorum||'')}${gt}${(()=>{const i=a.isaret;if(!i||a.kosmaz)return '';const A=i.arti||[],E=i.eksi||[],IL=i.ilk||[];if(!A.length&&!E.length&&!IL.length)return '';return `<div class="isr"><b>Sürpriz işaretleri: ${A.length} artı, ${E.length} eksi → net ${A.length-E.length>0?'+':''}${A.length-E.length}</b> ${A.map(x=>'<span class="ip">+ '+x+'</span>').join(' ')}${E.map(x=>' <span class="im">− '+x+'</span>').join('')}${IL.length?'<div class="muted" style="margin-top:3px">İlk koşu bilgisi: '+IL.join(' · ')+'</div>':''}${i.kapali?' <span class="muted">(bu şehirde sürpriz etiketi kapalı: testte işe yaramadı)</span>':''}${i.ekuri_agf!=null?' <span class="muted">(eküri grubunun toplam AGF\'si %'+String(i.ekuri_agf).replace('.',',')+(i.uzak?')':': uzak ihtimal sayılmıyor)')+'</span>':(i.uzak?'':' <span class="muted">(AGF %11 ve üstü: uzak ihtimal sayılmıyor)</span>')}</div>`})()}<div class="x">${a.baba?'Baba '+a.baba+' · Anne '+a.anne:''}${a.antrenor?' · Antrenör '+jk(a.antrenor):''}${a.hp?' · Handikap '+a.hp:''}${done&&a.stil?' · Koşu stili: '+a.stil:''}</div></div>`}).join('');
   m.innerHTML=strip+`<div class="card"><div class="rhead"><b>${r.no}. Koşu · ${r.time}</b>${kc.map(x=>`<span class="tag" style="white-space:nowrap">${kb(x.bet)}${x.tek?' · TEK':''}</span>`).join(' ')}
     <div class="sub">${r.type||''} · ${r.dist} m ${r.surface||''}${r.pist?' · '+r.pist:''}</div></div>
     ${done?`<div class="rres">${top.map(a=>`<span>${a.sira}. ${chip(a.no,'sm')} ${a.ad}</span>`).join('')}${top[0]&&top[0].ganyan?`<span class="sub">ganyan ${gny(top[0].ganyan)}</span>`:''}</div>`:''}

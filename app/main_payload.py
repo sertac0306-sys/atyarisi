@@ -99,7 +99,10 @@ def _surpriz(r: Race) -> dict:
             agf_g = sum((x.agf or 0) for x in at if str(x.no) in grp) if h.agf is not None else None
             uzak = agf_g is not None and agf_g < 11   # eküride grubun toplam AGF'si
             kapali = r.city in ('izmir', 'kocaeli')  # testte bu şehirlerde işe yaramadı (1,0 / 0,9 kat)
-            out[h.no] = dict(arti=a, eksi=e, net=len(a) - len(e), uzak=uzak, kapali=kapali, surpriz=(not kapali) and uzak and len(a) - len(e) >= 3, isaret2=(not kapali) and uzak and len(a) - len(e) == 2, ekuri_agf=(round(agf_g, 1) if len(grp) > 1 and agf_g is not None else None))
+            gs = sorted([x.galop_puan for x in at if getattr(x, "galop_puan", None)], reverse=True)
+            gsira = (gs.index(h.galop_puan) + 1) if getattr(h, "galop_puan", None) in gs else None
+            ilk = SP.ilk_kosu_bilgi(h.name, h.jockey, getattr(h, "trainer", None) or "", r.date, gsira)
+            out[h.no] = dict(arti=a, eksi=e, net=len(a) - len(e), ilk=ilk, uzak=uzak, kapali=kapali, surpriz=(not kapali) and uzak and len(a) - len(e) >= 3, isaret2=(not kapali) and uzak and len(a) - len(e) == 2, ekuri_agf=(round(agf_g, 1) if len(grp) > 1 and agf_g is not None else None))
         return out
     except Exception:
         return {}

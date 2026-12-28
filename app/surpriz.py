@@ -10,6 +10,7 @@ ARTI = ["puanda ilk 4", "son 3 koşudan birini kazanmış", "jokey bu atla kazan
 # Test (ganyan 8+): net ≥3 → Ağu–8 Eki 1,75 kat, 9 Eki–21 Ara 1,39 kat piyasa; İzmir ve Kocaeli'de işe yaramadı.
 HIZ_YUKSEK, HIZ_DUSUK = 0.211, -0.389
 _JK = None
+_ILK = None
 
 
 def _jokey_orani(jk: str, day: dt.date) -> float:
@@ -71,3 +72,62 @@ def isaretler(name: str, jockey: str, age: str, day: dt.date, dist: int, puan_si
     if hp_geri is not None and hp_geri >= 26:
         eksi.append(f"handikap puanı alanın en yükseğinden {int(hp_geri)} geride")
     return arti, eksi
+
+
+def _antr_ilk(tr: str, day: dt.date) -> tuple[int, int]:
+    """Antrenörün ilk kez koşan atlarının (geçmişte) deneme ve ilk 3 sayısı."""
+    global _ILK
+    if _ILK is None:
+        races, _, _ = kolon._index()
+        _ILK, seen = {}, set()
+        for r in races:
+            for h in r["h"]:
+                if h["n"] not in seen:
+                    seen.add(h["n"])
+                    _ILK.setdefault((h.get("tr") or "").strip().upper(), []).append((r["d"], h["pos"] is not None and h["pos"] <= 3))
+    L = [t for d, t in _ILK.get((tr or "").strip().upper(), []) if d < day]
+    return len(L), sum(L)
+
+
+def ilk_kosu_bilgi(name: str, jockey: str, trainer: str, day: dt.date, galop_sira: int | None) -> list | None:
+    """İlk kez koşan at için bilgi satırları (sürpriz puanına sayılmaz; testte güvenilir işaret çıkmadı)."""
+    if _gecmis(name, day):
+        return None
+    out = ["ilk kez koşuyor: geçmişe dayalı işaretler hesaplanamaz"]
+    n, t3 = _antr_ilk(trainer, day)
+    if n >= 5:
+        out.append(f"antrenörün ilk koşucuları {n} denemede %{round(100 * t3 / n)} ilk 3" + (" (iyi)" if t3 / n >= 0.35 else ""))
+    if jockey:
+        out.append(f"jokeyin son 90 gün kazanma oranı %{round(100 * _jokey_orani(jockey, day))}")
+    if galop_sira:
+        out.append(f"galobu alanda {galop_sira}. sırada")
+    return out
+
+
+def ozet(session, today: dt.date, days: int = 30) -> dict:
+    """Son N gün: ★ SÜRPRİZ ve İŞARET etiketli atların sonuçları (etiket yarış sonu AGF'siyle yeniden hesaplanır)."""
+    from sqlalchemy import select
+    from .db import Race
+    from .main_payload import _surpriz
+    races = session.scalars(select(Race).where(Race.date >= today - dt.timedelta(days=days), Race.date <= today,
+                                               Race.finished.is_(True))).all()
+    T = {k: [0, 0, 0.0] for k in ("surpriz", "isaret", "uzak_diger")}
+    kaz = []
+    for r in races:
+        at = [h for h in r.runners if not h.scratched]
+        if not any(h.pos == 1 for h in at):
+            continue
+        S = _surpriz(r)
+        for h in at:
+            i = S.get(h.no) or {}
+            if not i.get("uzak") or i.get("kapali"):
+                continue
+            k = "surpriz" if i.get("surpriz") else ("isaret" if i.get("isaret2") else "uzak_diger")
+            w = h.pos == 1
+            T[k][0] += 1; T[k][1] += int(w); T[k][2] += (h.ganyan or 0) if w else 0
+            if w and k != "uzak_diger":
+                kaz.append(dict(tarih=r.date.strftime("%d.%m"), sehir=kolon.SEHIR.get(r.city, r.city), kosu=r.no, no=h.no,
+                                ad=h.name, ganyan=h.ganyan, etiket=k, net=i.get("net"), arti=i.get("arti")))
+    g = sorted({r.date for r in races})
+    return dict(bas=g[0].strftime("%d.%m") if g else "", son=g[-1].strftime("%d.%m") if g else "",
+                kosu=len(races), tablo=T, kazananlar=kaz[::-1])

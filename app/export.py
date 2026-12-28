@@ -50,6 +50,11 @@ def run(days: int = 14) -> None:
             (SITE / "kolon_ozet.json").write_text(json.dumps(kolon.ozet(s, today), ensure_ascii=False), encoding="utf-8")
         except Exception as e:  # istatistik eksik kalsa da dışa aktarım sürsün
             print("kolon özeti yazılamadı:", e)
+        try:
+            from . import surpriz
+            (SITE / "surpriz_ozet.json").write_text(json.dumps(surpriz.ozet(s, today), ensure_ascii=False), encoding="utf-8")
+        except Exception as e:
+            print("sürpriz özeti yazılamadı:", e)
     (SITE / "index.json").write_text(json.dumps(dict(dates=dates, guncel=jobs.now().isoformat()), ensure_ascii=False),
                                      encoding="utf-8")
 

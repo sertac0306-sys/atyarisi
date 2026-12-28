@@ -32,7 +32,7 @@ def _index():
         if len(p) < 13 or R is None:
             continue
         R["h"].append(dict(n=csvparse.norm(p[0].strip().upper()), ad=p[0].strip(),
-                           pos=int(p[2]) if p[2].isdigit() else None, t=_sec(p[7]), jk=p[5].strip()))
+                           pos=int(p[2]) if p[2].isdigit() else None, t=_sec(p[7]), jk=p[5].strip(), tr=p[6].strip()))
     for i, r in enumerate(races):
         for h in r["h"]:
             hist[h["n"]].append((r["d"], i))
