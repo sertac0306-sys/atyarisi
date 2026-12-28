@@ -64,13 +64,29 @@ def _kesin_gelmez(r: Race) -> set:
     return {h.no for h in at if (h.agf or 0) < 2 and PU.ham(h.puan or 0.5) ** 1.3 / tot < 0.02}
 
 
+def _surpriz(r: Race) -> dict:
+    try:
+        from . import surpriz as SP
+        at = [h for h in r.runners if not h.scratched]
+        sira = {h.no: i + 1 for i, h in enumerate(sorted(at, key=lambda h: -(h.puan or 0)))}
+        out = {}
+        for h in at:
+            a, e = SP.isaretler(h.name, h.jockey, h.age, r.date, r.dist or 0, sira[h.no])
+            uzak = h.agf is not None and h.agf < 11
+            out[h.no] = dict(arti=a, eksi=e, uzak=uzak, surpriz=uzak and len(a) >= 3)
+        return out
+    except Exception:
+        return {}
+
+
 def race_dict(r: Race) -> dict:
     KG = _kesin_gelmez(r)
+    SPZ = _surpriz(r)
     return dict(city=r.city, no=r.no, time=r.time, type=r.type, dist=r.dist, surface=r.surface, pist=r.pist,
                 header=r.header, ekuri=r.ekuri, payouts=r.payouts, finished=r.finished, agf_seri=agf_seri(r),
                 atlar=[dict(no=h.no, ad=h.name, jokey=h.jockey, kilo=h.kg, hp=h.hp, son6=h.son6, agf=h.agf,
                             puan=h.puan, p=h.p, q_tek=h.q_tek, notlar=h.notes, kosmaz=h.scratched,
                             sira=h.pos, derece=h.time, m_ikili=h.m_ikili, m_cifte=h.m_cifte, ganyan=h.ganyan, ganyan_m=h.ganyan_m, erken=h.erken, orta=h.orta, son_duzluk=h.son_duzluk, stil=h.stil, galop=h.galop, galop_puan=h.galop_puan,
                             yorum=h.yorum, jokey_tam=h.jockey, antrenor=h.trainer, baba=h.sire, anne=h.dam,
-                            yas=h.age, kulvar=h.start, taki=h.taki, kolon=_kolon(h.name, r.date, r.city), kesin_gelmez=h.no in KG)
+                            yas=h.age, kulvar=h.start, taki=h.taki, kolon=_kolon(h.name, r.date, r.city), kesin_gelmez=h.no in KG, isaret=SPZ.get(h.no))
                        for h in sorted(r.runners, key=lambda x: -(x.p or 0))])

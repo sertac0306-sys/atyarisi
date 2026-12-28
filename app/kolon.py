@@ -27,12 +27,12 @@ def _index():
         if ln.startswith("#"):
             d, c = ln[1:].split("|"); cur = (dt.date.fromisoformat(d), c); continue
         if ln.startswith("R|"):
-            f = ln.split("|"); R = dict(d=cur[0], c=cur[1], k=int(f[1] or 0), h=[]); races.append(R); continue
+            f = ln.split("|"); R = dict(d=cur[0], c=cur[1], k=int(f[1] or 0), dist=int(f[3] or 0) if len(f) > 3 and f[3].isdigit() else 0, h=[]); races.append(R); continue
         p = ln.split("|")
         if len(p) < 13 or R is None:
             continue
         R["h"].append(dict(n=csvparse.norm(p[0].strip().upper()), ad=p[0].strip(),
-                           pos=int(p[2]) if p[2].isdigit() else None, t=_sec(p[7])))
+                           pos=int(p[2]) if p[2].isdigit() else None, t=_sec(p[7]), jk=p[5].strip()))
     for i, r in enumerate(races):
         for h in r["h"]:
             hist[h["n"]].append((r["d"], i))
