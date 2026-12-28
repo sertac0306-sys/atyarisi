@@ -5,7 +5,23 @@ import datetime as dt, re
 from . import kolon
 
 ARTI = ["puanda ilk 4", "son 3 koşudan birini kazanmış", "jokey bu atla kazanmış", "mesafe 100–300 m kısalıyor",
-        "son 60 günde 4+ koşu"]
+        "son 60 günde 4+ koşu", "hızı yüksek"]
+# v2 (Sertaç 28.12 'daha detaylı incele'): 6 artı − 6 eksi; ★ SÜRPRİZ = uzak ihtimal ve net ≥ 3.
+# Test (ganyan 8+): net ≥3 → Ağu–8 Eki 1,75 kat, 9 Eki–21 Ara 1,39 kat piyasa; İzmir ve Kocaeli'de işe yaramadı.
+HIZ_YUKSEK, HIZ_DUSUK = 0.211, -0.389
+_JK = None
+
+
+def _jokey_orani(jk: str, day: dt.date) -> float:
+    global _JK
+    if _JK is None:
+        races, _, _ = kolon._index()
+        _JK = {}
+        for r in races:
+            for h in r["h"]:
+                _JK.setdefault((h.get("jk") or "").strip().upper(), []).append((r["d"], h["pos"] == 1))
+    L = [w for d, w in _JK.get((jk or "").strip().upper(), []) if day - dt.timedelta(days=90) <= d < day]
+    return (sum(L) + 1) / (len(L) + 10)
 
 
 def _gecmis(name: str, day: dt.date):
@@ -21,7 +37,8 @@ def _gecmis(name: str, day: dt.date):
     return out
 
 
-def isaretler(name: str, jockey: str, age: str, day: dt.date, dist: int, puan_sira: int) -> tuple[list, list]:
+def isaretler(name: str, jockey: str, age: str, day: dt.date, dist: int, puan_sira: int, hiz: float | None = None,
+              hp_geri: float | None = None) -> tuple[list, list]:
     past = _gecmis(name, day)
     arti, eksi = [], []
     if puan_sira and puan_sira <= 4:
@@ -45,4 +62,12 @@ def isaretler(name: str, jockey: str, age: str, day: dt.date, dist: int, puan_si
     m = re.match(r"(\d+)", age or "")
     if m and int(m[1]) >= 6:
         eksi.append(f"{m[1]} yaşında")
+    if hiz is not None and hiz >= HIZ_YUKSEK:
+        arti.append(ARTI[5])
+    if hiz is not None and hiz <= HIZ_DUSUK:
+        eksi.append("hızı düşük")
+    if jockey and _jokey_orani(jockey, day) < 0.05:
+        eksi.append("jokeyin son 90 gün kazanma oranı düşük")
+    if hp_geri is not None and hp_geri >= 26:
+        eksi.append(f"handikap puanı alanın en yükseğinden {int(hp_geri)} geride")
     return arti, eksi

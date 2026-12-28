@@ -82,12 +82,24 @@ def _surpriz(r: Race) -> dict:
         at = [h for h in r.runners if not h.scratched]
         sira = {h.no: i + 1 for i, h in enumerate(sorted(at, key=lambda h: -(h.puan or 0)))}
         out = {}
+        from . import puan as PU
+        try:
+            F = PU.features([dict(no=h.no, name=h.name, hp=h.hp, kg=h.kg, jockey=h.jockey, galop=getattr(h, "galop_puan", None))
+                             for h in at], r.date, r.dist or 0, r.surface or "")
+        except Exception:
+            F = {}
+        def _f(x):
+            try: return float(str(x).replace(",", "."))
+            except Exception: return None
+        hps = [_f(h.hp) for h in at if _f(h.hp) is not None]
         for h in at:
-            a, e = SP.isaretler(h.name, h.jockey, h.age, r.date, r.dist or 0, sira[h.no])
+            hg = (max(hps) - _f(h.hp)) if hps and _f(h.hp) is not None else None
+            a, e = SP.isaretler(h.name, h.jockey, h.age, r.date, r.dist or 0, sira[h.no], (F.get(h.no) or {}).get("hiz"), hg)
             E = _ekuri_map(r); grp = E.get(str(h.no), [str(h.no)])
             agf_g = sum((x.agf or 0) for x in at if str(x.no) in grp) if h.agf is not None else None
             uzak = agf_g is not None and agf_g < 11   # eküride grubun toplam AGF'si
-            out[h.no] = dict(arti=a, eksi=e, uzak=uzak, surpriz=uzak and len(a) >= 3, ekuri_agf=(round(agf_g, 1) if len(grp) > 1 and agf_g is not None else None))
+            kapali = r.city in ('izmir', 'kocaeli')  # testte bu şehirlerde işe yaramadı (1,0 / 0,9 kat)
+            out[h.no] = dict(arti=a, eksi=e, net=len(a) - len(e), uzak=uzak, kapali=kapali, surpriz=(not kapali) and uzak and len(a) - len(e) >= 3, isaret2=(not kapali) and uzak and len(a) - len(e) == 2, ekuri_agf=(round(agf_g, 1) if len(grp) > 1 and agf_g is not None else None))
         return out
     except Exception:
         return {}
