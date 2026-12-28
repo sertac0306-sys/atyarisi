@@ -95,6 +95,10 @@ def ozet(session, today: dt.date, days: int = 30) -> dict:
             keys = ["kolonlu" if k else "kolonsuz"]
             if k and rk[h.no] >= 5:
                 keys.append("kolonlu_5")
+            if k and rk[h.no] <= 4:
+                keys.append("kolonlu_ilk4")
+            if k and rk[h.no] >= 5 and h.no not in kup:
+                keys.append("kolonlu_5_kupondisi")
             if k and h.no not in kup:
                 keys.append("kolonlu_kupondisi")
             if not k and rk[h.no] >= 5:
