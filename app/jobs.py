@@ -802,7 +802,7 @@ def oto(tjk: Tjk | None = None) -> str:
         except Exception as e:  # sabah hatası günün geri kalanını durdurmasın
             log.exception("oto sabah: %s", e); done.append(f"sabah HATA {e}")
     if hm >= 9 * 60 + 40:  # AGF ve müşterek payların gün içi seyri sabahtan itibaren kaydedilir
-        if not _ran("tazele", day, since=dt.datetime.utcnow() - dt.timedelta(minutes=19)):  # koşmaz, AGF, muhtemeller
+        if not _ran("tazele", day, since=dt.datetime.utcnow() - dt.timedelta(minutes=9)):  # koşmaz, AGF, muhtemeller
             try:
                 tazele(day, tjk); done.append("tazele")
             except Exception as e:
