@@ -111,7 +111,7 @@ def ozet(session, today: dt.date, days: int = 30) -> dict:
     from .main_payload import _surpriz
     races = session.scalars(select(Race).where(Race.date >= today - dt.timedelta(days=days), Race.date <= today,
                                                Race.finished.is_(True))).all()
-    T = {k: [0, 0, 0.0] for k in ("surpriz", "isaret", "uzak_diger")}
+    T = {k: [0, 0, 0.0] for k in ("surpriz", "isaret", "uzak_diger", "deger", "orta_diger")}
     kaz = []
     for r in races:
         at = [h for h in r.runners if not h.scratched]
@@ -120,6 +120,13 @@ def ozet(session, today: dt.date, days: int = 30) -> dict:
         S = _surpriz(r)
         for h in at:
             i = S.get(h.no) or {}
+            g = i.get("deger") or {}
+            if g.get("orta") and not g.get("kapali"):
+                k2 = "deger" if g.get("etiket") else "orta_diger"; w2 = h.pos == 1
+                T[k2][0] += 1; T[k2][1] += int(w2); T[k2][2] += (h.ganyan or 0) if w2 else 0
+                if w2 and k2 == "deger":
+                    kaz.append(dict(tarih=r.date.strftime("%d.%m"), sehir=kolon.SEHIR.get(r.city, r.city), kosu=r.no, no=h.no,
+                                    ad=h.name, ganyan=h.ganyan, etiket="deger", net=g.get("net"), arti=g.get("arti")))
             if not i.get("uzak") or i.get("kapali"):
                 continue
             k = "surpriz" if i.get("surpriz") else ("isaret" if i.get("isaret2") else "uzak_diger")
@@ -131,3 +138,36 @@ def ozet(session, today: dt.date, days: int = 30) -> dict:
     g = sorted({r.date for r in races})
     return dict(bas=g[0].strftime("%d.%m") if g else "", son=g[-1].strftime("%d.%m") if g else "",
                 kosu=len(races), tablo=T, kazananlar=kaz[::-1])
+
+
+# ---------- DEĞER (Sertaç 29.12): orta fiyatlı atlar (AGF yaklaşık %8–22, ganyan ~4,5–12) ----------
+# Test (Ağu–Ara, ganyan 4,5–12): net ≥2 → 1,29 kat piyasa (1. yarı 1,38 · 2. yarı 1,23). İstanbul, üst handikap ve satışta kapalı.
+BUYUK = {"istanbul", "ankara", "izmir", "bursa", "adana", "kocaeli"}
+
+
+def tip(t: str) -> str:
+    T = (t or "").upper().replace("İ", "I")
+    if "MAIDEN" in T: return "maiden"
+    if "SATIS" in T or "SATIŞ" in T: return "satis"
+    if re.search(r"\bKV\b|KV-|\bG ?[123]\b|GRUP|ULS", T): return "kv_grup"
+    m = re.search(r"HANDIKAP\s*(\d+)", T)
+    if m: return "handikap_ust" if int(m[1]) >= 17 else "handikap_alt"
+    if "ŞARTLI" in (t or "").upper() or "SARTLI" in T: return "sartli"
+    if "HANDIKAP" in T: return "handikap_alt"
+    return "diger"
+
+
+def deger(name: str, day: dt.date, city: str, puan_sira: int, hiz: float | None, hp: float | None) -> tuple[list, list]:
+    past = _gecmis(name, day)
+    a, e = [], []
+    if puan_sira == 1: a.append("puanda 1.")
+    if kolon.at(name, day, city): a.append("son 30 günde kolonu var")
+    if past and past[-1][1]["c"] in BUYUK and city not in BUYUK: a.append("büyük hipodromdan küçüğe iniyor")
+    if hiz is not None and hiz >= 0.183: a.append("hızı yüksek")
+    if not past:
+        e.append("ilk koşu")
+    else:
+        if (day - past[-1][0]).days > 60: e.append("60+ gün ara")
+        h0 = past[-1][2].get("hp")
+        if hp is not None and h0 is not None and hp - h0 >= 2: e.append(f"handikap puanı {int(hp - h0)} arttı")
+    return a, e

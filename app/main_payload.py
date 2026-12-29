@@ -98,11 +98,16 @@ def _surpriz(r: Race) -> dict:
             E = _ekuri_map(r); grp = E.get(str(h.no), [str(h.no)])
             agf_g = sum((x.agf or 0) for x in at if str(x.no) in grp) if h.agf is not None else None
             uzak = agf_g is not None and agf_g < 11   # eküride grubun toplam AGF'si
+            # DEĞER: orta fiyatlı at (grup AGF %8–22), net ≥2; İstanbul, üst handikap, satış kapalı
+            da, de = SP.deger(h.name, r.date, r.city, sira[h.no], (F.get(h.no) or {}).get("hiz"), _f(h.hp))
+            orta = agf_g is not None and 8 <= agf_g <= 22
+            dkapali = r.city == "istanbul" or SP.tip(r.type or "") in ("handikap_ust", "satis")
+            dg = dict(arti=da, eksi=de, net=len(da) - len(de), orta=orta, kapali=dkapali, etiket=(not dkapali) and orta and len(da) - len(de) >= 2)
             kapali = r.city in ('izmir', 'kocaeli')  # testte bu şehirlerde işe yaramadı (1,0 / 0,9 kat)
             gs = sorted([x.galop_puan for x in at if getattr(x, "galop_puan", None)], reverse=True)
             gsira = (gs.index(h.galop_puan) + 1) if getattr(h, "galop_puan", None) in gs else None
             ilk = SP.ilk_kosu_bilgi(h.name, h.jockey, getattr(h, "trainer", None) or "", r.date, gsira)
-            out[h.no] = dict(arti=a, eksi=e, net=len(a) - len(e), ilk=ilk, uzak=uzak, kapali=kapali, surpriz=(not kapali) and uzak and len(a) - len(e) >= 3, isaret2=(not kapali) and uzak and len(a) - len(e) == 2, ekuri_agf=(round(agf_g, 1) if len(grp) > 1 and agf_g is not None else None))
+            out[h.no] = dict(arti=a, eksi=e, net=len(a) - len(e), ilk=ilk, deger=dg, uzak=uzak, kapali=kapali, surpriz=(not kapali) and uzak and len(a) - len(e) >= 3, isaret2=(not kapali) and uzak and len(a) - len(e) == 2, ekuri_agf=(round(agf_g, 1) if len(grp) > 1 and agf_g is not None else None))
         return out
     except Exception:
         return {}

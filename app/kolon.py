@@ -17,6 +17,11 @@ def _sec(t):
     return int(m[1]) * 60 + int(m[2]) + int(m[3]) / 100 if m else None
 
 
+def _hp(x):
+    try: return float(str(x).replace(",", "."))
+    except Exception: return None
+
+
 def _index():
     global _IDX
     if _IDX is not None:
@@ -32,7 +37,7 @@ def _index():
         if len(p) < 13 or R is None:
             continue
         R["h"].append(dict(n=csvparse.norm(p[0].strip().upper()), ad=p[0].strip(),
-                           pos=int(p[2]) if p[2].isdigit() else None, t=_sec(p[7]), jk=p[5].strip(), tr=p[6].strip()))
+                           pos=int(p[2]) if p[2].isdigit() else None, t=_sec(p[7]), jk=p[5].strip(), tr=p[6].strip(), hp=_hp(p[11])))
     for i, r in enumerate(races):
         for h in r["h"]:
             hist[h["n"]].append((r["d"], i))
