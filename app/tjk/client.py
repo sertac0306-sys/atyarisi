@@ -85,6 +85,8 @@ class Tjk:
     # --- CSV dosyaları ---
     def _csv(self, kind: str, day: dt.date, c: City) -> str | None:
         url = f"{CDN}/{day:%Y}/{day.isoformat()}/CSV/{kind}/{day:%d.%m.%Y}-{quote(c.name)}-{kind}-TR.csv"
+        if kind == "GunlukYarisSonuclari":  # CDN önbelleğini atla (uygulamanın sayfası da böyle okuyor; aksi halde 15-20 dk eski)
+            url += f"?t={int(time.time())}"
         r = self._get(url, "cdn")
         if r.status_code == 404:
             return None
