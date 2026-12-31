@@ -17,7 +17,8 @@ from .tjk import csvparse
 
 
 def _n(s):
-    return csvparse.norm((s or "").strip().upper())
+    s = (s or "").strip().replace("i", "İ").replace("ı", "I")
+    return csvparse.norm(s.upper())
 
 
 @lru_cache
