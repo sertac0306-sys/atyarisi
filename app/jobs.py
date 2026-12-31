@@ -918,6 +918,19 @@ def oto(tjk: Tjk | None = None) -> str:
                 done.append(f"nihai kupon {len(m)}")
         except Exception as e:
             log.exception("oto son kontrol: %s", e)
+        try:  # bankocu.net program sayfaları: saatte bir, bitmemiş koşular (31.12)
+            from . import bankocu
+            import json as _j
+            f = bankocu.DIR / f"{day.isoformat()}.json"
+            son_saat = max((max(v) for v in _j.loads(f.read_text(encoding="utf-8")).values()), default="00:00") if f.exists() else "00:00"
+            if (t.hour * 60 + t.minute) - (int(son_saat[:2]) * 60 + int(son_saat[3:])) >= 55:
+                with SessionLocal() as s0:
+                    ks = [(r.city, r.no) for r in s0.scalars(select(Race).where(Race.date == day)).all()
+                          if race_dt(day, r.time) > now() and not any(h.pos for h in r.runners)]
+                if ks:
+                    done.append(f"bankocu {bankocu.topla(day, ks)}")
+        except Exception as e:
+            log.exception("oto bankocu: %s", e)
         try:
             kacak_golge(day)
         except Exception as e:

@@ -49,10 +49,19 @@ def tek_kacak(s, race) -> set[str]:
     if alt_handikap(race.type or ""):
         return set()
     on = []
+    try:
+        from . import bankocu
+        bk = (bankocu.son(race.date, race.city, race.no) or {}).get("atlar")
+    except Exception:
+        bk = None
     for r in race.runners:
         if r.scratched:
             continue
         g = gecmis(s, r.name, race.date)
-        if g and sum(x == "Önde" for x in g) / len(g) >= 0.5:
-            on.append(r.no)
+        if g:
+            if sum(x == "Önde" for x in g) / len(g) >= 0.5:
+                on.append(r.no)
+        else:  # video verimiz yoksa bankocu.net stil etiketi (31.12)
+            if "kaçak" in ((bk or {}).get(r.no, {}).get("stil") or "").lower():
+                on.append(r.no)
     return set(on) if len(on) == 1 else set()
