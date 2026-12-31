@@ -10,11 +10,25 @@ from . import export, jobs
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 p = argparse.ArgumentParser()
-p.add_argument("is_", choices=["sabah", "tazele", "aksam", "isabet", "isabet-bildir", "export", "teshis", "zenginlestir", "karsilastir", "canli", "yeniden", "oto", "izle", "altig", "dislama", "ham"])
+p.add_argument("is_", choices=["sabah", "tazele", "aksam", "isabet", "isabet-bildir", "export", "teshis", "zenginlestir", "karsilastir", "canli", "yeniden", "oto", "izle", "altig", "dislama", "ham", "doldur"])
 p.add_argument("gun", nargs="?")
 p.add_argument("--sehir")
 a = p.parse_args()
 day = dt.date.fromisoformat(a.gun) if a.gun else None
+if a.is_ == "doldur":  # motor geçmişinde eksik günleri doldur: gun'den düne kadar, yil.txt'de olmayan her gün için program + sonuç
+    import datetime as _dt
+    from .settings import ENGINE_DIR
+    d0 = day or jobs.now().date() - _dt.timedelta(days=7)
+    have = {ln[1:11] for ln in (ENGINE_DIR / "yil.txt").read_text(encoding="utf-8").splitlines() if ln.startswith("#")}
+    d = d0
+    while d < jobs.now().date():
+        if d.isoformat() not in have:
+            try:
+                jobs.sabah(d); jobs.aksam(d); print("dolduruldu", d)
+            except Exception as e:
+                print("hata", d, e)
+        d += _dt.timedelta(days=1)
+    raise SystemExit(0)
 if a.is_ == "ham":  # bankocu.net sayfalarının ham hâli (ayrıştırıcı geliştirmek için, geçici)
     import pathlib, requests
     d = (day or jobs.now().date()).isoformat()
