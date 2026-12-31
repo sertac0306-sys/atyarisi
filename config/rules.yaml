@@ -22,6 +22,7 @@ genel:
   son_kontrol: true        # Sertaç 31.12: nihai kupon – puanda 2–5., AGF <%5 ve düşen at çıkarılır
   kacak_golge: [izmir]      # Sertaç 31.12: tek kaçak eklenmiş gölge kupon (gerçek kupon değişmez)
   sabit_ek: [izmir]         # Sertaç 31.12: nihai kuponda önde koşan + sabit ganyanı %40+ düşen at eklenir
+  ntfy_konu: atyarisi-sertac-k7q3x9   # nihai kupon telefon bildirimi (ntfy uygulamasında bu konuya abone ol)
   son_kontrol_dk: 45        # ilk ayağa kaç dk kala nihai kupon
   dokunma_dk: 20            # ilk ayağa bu kadar dakikadan az kalan altılı değiştirilmez
   kosmaz_kontrol_dk: 30     # gün içi koşmaz/AGF tazeleme aralığı

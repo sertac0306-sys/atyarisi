@@ -908,6 +908,15 @@ def nihai_bildir(day: dt.date | None = None) -> int:
                     ok = r.status_code < 300
                 except Exception as e:
                     log.warning("nihai bildirim (github): %s", e)
+            try:  # ntfy.sh telefon bildirimi (Sertaç 31.12: mail dışında, kurulumsuz)
+                topic = G.get("ntfy_konu")
+                if topic:
+                    r = requests.post(f"https://ntfy.sh/{topic}", data=body.replace("@sertac0306-sys", "").strip().encode("utf-8"),
+                                      headers={"Title": f"Nihai kupon: {BY_SLUG[cp.city].name} {cp.bet} ({cp.first_time})".encode("utf-8"),
+                                               "Tags": "horse", "Click": "https://sertac0306-sys.github.io/atyarisi/"}, timeout=20)
+                    ok = ok or r.status_code < 300
+            except Exception as e:
+                log.warning("nihai bildirim (ntfy): %s", e)
             if os.environ.get("SMTP_PASS"):
                 try:
                     import smtplib

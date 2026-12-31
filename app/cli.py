@@ -10,11 +10,17 @@ from . import export, jobs
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 p = argparse.ArgumentParser()
-p.add_argument("is_", choices=["sabah", "tazele", "aksam", "isabet", "isabet-bildir", "export", "teshis", "zenginlestir", "karsilastir", "canli", "yeniden", "oto", "izle", "altig", "dislama", "ham", "doldur"])
+p.add_argument("is_", choices=["sabah", "tazele", "aksam", "isabet", "isabet-bildir", "export", "teshis", "zenginlestir", "karsilastir", "canli", "yeniden", "oto", "izle", "altig", "dislama", "ham", "doldur", "bildirim-test"])
 p.add_argument("gun", nargs="?")
 p.add_argument("--sehir")
 a = p.parse_args()
 day = dt.date.fromisoformat(a.gun) if a.gun else None
+if a.is_ == "bildirim-test":
+    import requests
+    from . import settings as _st
+    r = requests.post(f"https://ntfy.sh/{_st.rules()['genel']['ntfy_konu']}", data="Deneme: nihai kupon bildirimleri bu kanaldan gelecek.".encode("utf-8"),
+                      headers={"Title": "At yarışı uygulaması".encode("utf-8"), "Tags": "horse"}, timeout=20)
+    print("ntfy", r.status_code); raise SystemExit(0)
 if a.is_ == "doldur":  # motor geçmişinde eksik günleri doldur: gun'den düne kadar, yil.txt'de olmayan her gün için program + sonuç
     import datetime as _dt
     from .settings import ENGINE_DIR
