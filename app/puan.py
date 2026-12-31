@@ -164,7 +164,7 @@ def ham(gor: float) -> float:
 def race_puan(runners: list[dict], day: dt.date | None = None, dist: int = 0, surface: str = "",
               city: str = "", breed: str = "") -> dict[str, float]:
     """runners: [{no, name, hp, kg, jockey, galop}] -> {no: puan}.
-    Tüm şehirlerde puan-v3 (ırka göre ağırlık); İzmir 31.12'de v3'e geçti.
+    Tüm şehirlerde puan-v3 (ırka göre ağırlık); İzmir 31.12'de v3'e geçti."""
     M = _model()
     M3 = _model3()
     if M3 and city not in (M.get("v3_haric") or ["izmir"]):
