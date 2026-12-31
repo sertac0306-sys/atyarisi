@@ -802,7 +802,7 @@ def oto(tjk: Tjk | None = None) -> str:
             except Exception as e:
                 log.exception("oto son hal %s: %s", city, e)
     # İzmir: uygulama puanıyla kurulan kupon, sheet puanı gelince bir kez yeniden kurulur (Sertaç 31.12)
-    if hm >= 9 * 60 + 30:
+    if hm >= 9 * 60 + 30 and (settings.rules()["sehirler"].get("izmir", {}) or {}).get("puan_kaynak") == "sheet":
         try:
             from . import izmir_sheet as IS
             G_ = settings.rules()["genel"]
