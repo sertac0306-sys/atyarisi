@@ -18,7 +18,7 @@ from functools import lru_cache
 
 from .settings import ENGINE_DIR, ROOT
 
-VERSION = "puan-v3 (hız dahil, Arap/İngiliz ayrı; İzmir hariç)"
+VERSION = "puan-v3 (hız dahil, Arap/İngiliz ayrı; tüm şehirler)"
 PTS = {1: 100, 2: 80, 3: 65, 4: 50, 5: 40, 6: 30, 7: 20, 8: 15, 9: 10}
 
 
@@ -29,7 +29,7 @@ def _model():
 
 @lru_cache
 def _model3():
-    """puan-v3 (23.12): v1 özellikleri + hız, Arap/İngiliz ayrı ağırlıklı; İzmir dışındaki şehirler."""
+    """puan-v3 (23.12): v1 özellikleri + hız, Arap/İngiliz ayrı ağırlıklı; tüm şehirler (İzmir 31.12'den beri)."""
     f = ROOT / "config" / "puan_v3.json"
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
 
@@ -164,7 +164,7 @@ def ham(gor: float) -> float:
 def race_puan(runners: list[dict], day: dt.date | None = None, dist: int = 0, surface: str = "",
               city: str = "", breed: str = "") -> dict[str, float]:
     """runners: [{no, name, hp, kg, jockey, galop}] -> {no: puan}.
-    İzmir dışında puan-v3 (ırka göre ağırlık); İzmir'de v1 (208 bin ayarı korunur)."""
+    Tüm şehirlerde puan-v3 (ırka göre ağırlık); İzmir 31.12'de v3'e geçti.
     M = _model()
     M3 = _model3()
     if M3 and city not in (M.get("v3_haric") or ["izmir"]):
