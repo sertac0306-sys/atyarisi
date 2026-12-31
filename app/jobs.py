@@ -795,6 +795,35 @@ def son_kontrol(day: dt.date | None = None) -> list[int]:
     return made
 
 
+def kacak_golge(day: dt.date | None = None) -> int:
+    """İzmir gölge kuponu (Sertaç 31.12): kupona alanın tek kaçağı eklenseydi ne olurdu. Gerçek kupon değişmez;
+    ilk ayağa 20 dk kalana kadar (son hal) yazılır ve sonuçla karnede karşılaştırılır."""
+    import math
+    from . import stil
+    day = day or now().date()
+    G = settings.rules()["genel"]
+    n = 0
+    with SessionLocal() as s:
+        for cp in s.scalars(select(Coupon).where(Coupon.date == day, Coupon.active.is_(True), Coupon.status == "Bekliyor",
+                                                 Coupon.city.in_(G.get("kacak_golge", ["izmir"])))).all():
+            if race_dt(day, cp.first_time) - now() < dt.timedelta(minutes=G["dokunma_dk"]):
+                continue
+            legs, ek = {k: list(v) for k, v in cp.legs.items()}, []
+            for k in cp.legs:
+                race = get_race(s, day, cp.city, int(k))
+                if not race:
+                    continue
+                for no in sorted(stil.tek_kacak(s, race)):
+                    if no not in legs[k]:
+                        legs[k].append(no); ek.append(f"{k}. koşu {no} {next((r.name for r in race.runners if r.no == no), '')}")
+            komb = math.prod(len(v) for v in legs.values())
+            g = dict(legs=legs, eklenen=ek, komb=komb, cost=komb * G["birim_tl"], saat=now().strftime("%H:%M"))
+            if (cp.detail or {}).get("kacak_golge") != g:
+                cp.detail = dict(cp.detail or {}, kacak_golge=g); n += 1
+        s.commit()
+    return n
+
+
 def _ran(job: str, day: dt.date, since: dt.datetime | None = None) -> bool:
     with SessionLocal() as s:
         q = select(JobLog).where(JobLog.job == job, JobLog.date == day, JobLog.ok.is_(True))
@@ -889,6 +918,10 @@ def oto(tjk: Tjk | None = None) -> str:
                 done.append(f"nihai kupon {len(m)}")
         except Exception as e:
             log.exception("oto son kontrol: %s", e)
+        try:
+            kacak_golge(day)
+        except Exception as e:
+            log.exception("oto kaçak gölge: %s", e)
     if hm >= 9 * 60 + 40:  # AGF ve müşterek payların gün içi seyri sabahtan itibaren kaydedilir
         if not _ran("tazele", day, since=dt.datetime.utcnow() - dt.timedelta(minutes=9)):  # koşmaz, AGF, muhtemeller
             try:
