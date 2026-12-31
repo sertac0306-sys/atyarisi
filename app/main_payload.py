@@ -40,7 +40,7 @@ def coupon_dict(c: Coupon) -> dict:
                 first_time=c.first_time, legs=c.legs, tek_race=c.tek_race, komb=c.komb, cost_tl=c.cost_tl,
                 cov=c.cov, motor=c.motor, shadow=c.shadow, is_main=c.is_main, status=c.status, hits=c.hits,
                 leg_results=c.leg_results, payout_tl=c.payout_tl, notes=c.notes, version=c.version,
-                dikkat=(c.detail or {}).get("dikkat"), odeme_text=(c.detail or {}).get("odeme_text"), odeme=(c.detail or {}).get("odeme"), sheet=(c.detail or {}).get("sheet"), dislama=(c.detail or {}).get("dislama_golge"), onceki=(c.detail or {}).get("onceki"), tekler=(c.detail or {}).get("tekler") or [c.tek_race], kacak_golge=(c.detail or {}).get("kacak_golge"))
+                dikkat=(c.detail or {}).get("dikkat"), odeme_text=(c.detail or {}).get("odeme_text"), odeme=(c.detail or {}).get("odeme"), sheet=(c.detail or {}).get("sheet"), dislama=(c.detail or {}).get("dislama_golge"), onceki=(c.detail or {}).get("onceki"), tekler=(c.detail or {}).get("tekler") or [c.tek_race], kacak_golge=(c.detail or {}).get("kacak_golge"), nihai=(c.detail or {}).get("son_kontrol"), sabit_eklenen=(c.detail or {}).get("sabit_eklenen"))
 
 
 def _kolon(name, day, city):

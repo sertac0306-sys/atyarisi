@@ -92,13 +92,13 @@ details.cmp summary::-webkit-details-marker{display:none}
 .disl{padding:8px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mut);background:#fbf7ff}.disl b.ok{color:var(--ok)}.disl b.no{color:var(--no)}
 .eb{display:inline-block;white-space:nowrap;margin-left:6px;padding:1px 6px;border-radius:6px;background:#fef3c7;color:#92400e;font-size:10.5px;font-weight:800;vertical-align:2px}.ekl{font-size:10.5px;font-weight:800;color:#92400e;background:#fef3c7;border-radius:5px;padding:2px 5px;margin-left:2px}
 .kolr{padding:8px 0;border-top:1px solid #eef0f4}.kolr.kaz{background:#ecfdf5}.kolt{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.kold{font-size:12px;color:#475569;margin:4px 0 0 32px;line-height:1.35}.kn{font-size:10.5px;font-weight:800;color:#5b21b6;background:#ede9fe;border-radius:6px;padding:1px 6px}.kd{font-size:10px;font-weight:800;color:#64748b;background:#f1f5f9;border-radius:6px;padding:1px 6px}.kw{color:#b45309;font-weight:700}.kh{margin-bottom:4px}.note{font-size:12px;color:#475569}
-.kgr{opacity:.5}.tkz{display:inline-block;white-space:nowrap;margin-left:6px;padding:1px 6px;border-radius:6px;background:#0e7490;color:#fff;font-size:10.5px;font-weight:800;vertical-align:2px}.kgt{display:inline-block;white-space:nowrap;margin-left:6px;padding:1px 6px;border-radius:6px;background:#e5e7eb;color:#4b5563;font-size:10.5px;font-weight:800;vertical-align:2px}.kgbar{text-align:center;font-size:12.5px;font-weight:700;color:#475569;padding:10px;border-top:1px solid #eef0f4;cursor:pointer}
+.kgr{opacity:.5}.nh{margin-top:3px;font-size:11.5px;color:#64748b;font-weight:600}.nh.ok{color:#047857;font-weight:800}.nbant{margin:8px 0 10px;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #10b981;color:#065f46;font-weight:700;font-size:14px;cursor:pointer}.nbant small{display:block;font-weight:500;color:#047857;margin-top:2px}.tkz{display:inline-block;white-space:nowrap;margin-left:6px;padding:1px 6px;border-radius:6px;background:#0e7490;color:#fff;font-size:10.5px;font-weight:800;vertical-align:2px}.kgt{display:inline-block;white-space:nowrap;margin-left:6px;padding:1px 6px;border-radius:6px;background:#e5e7eb;color:#4b5563;font-size:10.5px;font-weight:800;vertical-align:2px}.kgbar{text-align:center;font-size:12.5px;font-weight:700;color:#475569;padding:10px;border-top:1px solid #eef0f4;cursor:pointer}
 .kot{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}.kot td,.kot th{padding:4px 2px;text-align:right;border-bottom:1px solid #eef0f4}.kot td:first-child,.kot th:first-child{text-align:left}
 .dl{font-size:10.5px;font-weight:700;color:#0f766e;background:#ccfbf1;border-radius:6px;padding:1px 6px}
 .spz{display:inline-block;white-space:nowrap;margin-left:6px;padding:1px 6px;border-radius:6px;background:#4f46e5;color:#fff;font-size:10.5px;font-weight:800;vertical-align:2px}.spz2{display:inline-block;white-space:nowrap;margin-left:6px;padding:1px 6px;border-radius:6px;background:#e0e7ff;color:#3730a3;font-size:10.5px;font-weight:700;vertical-align:2px}.isr{margin-top:6px;font-size:12px;line-height:1.5}.ip{color:#15803d;white-space:nowrap}.im{color:#b91c1c;white-space:nowrap}
 .hr.spr{background:#eef2ff;box-shadow:inset 6px 0 0 #4f46e5}.hr.spr2{background:#f8f9ff;box-shadow:inset 3px 0 0 #a5b4fc}.hr.spr.in{background:linear-gradient(90deg,var(--orbg),#eef2ff 55%)}
 .dgz{display:inline-block;white-space:nowrap;margin-left:6px;padding:1px 6px;border-radius:6px;background:#059669;color:#fff;font-size:10.5px;font-weight:800;vertical-align:2px}.hr.dgr{background:#ecfdf5;box-shadow:inset 6px 0 0 #059669}.hr.dgr.in{background:linear-gradient(90deg,var(--orbg),#ecfdf5 55%)}
-</style><script>const APPV="202612311150";
+</style><script>const APPV="202612311405";
 (async()=>{try{const t=await (await fetch('index.html?k='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APPV="(\d+)"/);
 if(m&&m[1]!==APPV&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}catch(e){}})();</script></head><body>
 <header>
@@ -186,7 +186,7 @@ async function canliSonuc(){if(!G||d.value!==isoTR())return;const [y,m,dd]=d.val
 setInterval(canliSonuc,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)canliSonuc()});
 
 function draw(){for(const [id,t] of [['t1','k'],['t2','p'],['t3','h'],['t4','kol']])$('#'+id).classList.toggle('on',tab===t);
-  tab==='k'?kuponlar():tab==='p'?program():tab==='kol'?kolonlar():tumu()}
+  tab==='k'?kuponlar():tab==='p'?program():tab==='kol'?kolonlar():tumu();try{const b=nihaiBant();if(b)$('#m').insertAdjacentHTML('afterbegin',b)}catch(e){}}
 
 
 // ---------- KOLON ----------
@@ -302,6 +302,14 @@ function kacHtml(c){const g=c.kacak_golge;if(!g)return '';const lr=c.leg_results
   for(const k of Object.keys(g.legs)){const w=lr[k]&&lr[k].winner;if(w&&w.length){n++;if(w.some(x=>g.legs[k].includes(x)))h++}}
   const ek=g.eklenen&&g.eklenen.length?g.eklenen.join(', '):'eklenecek tek kaçak yok';
   return `<div class="disl"><div>Tek kaçak gölgesi: ${ek}${g.eklenen&&g.eklenen.length?` · ${TL(g.cost)}`:''}${n?` · biten ayaklarda ${h}/${n}`:''}</div></div>`}
+// Sertaç 31.12: nihai kupon göstergesi (ilk ayağa 45 dk kala kesinleşir)
+function nihaiSaat(c){const [h,m]=(c.first_time||'0.0').split(/[.:]/).map(Number);const t=h*60+m-45;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+function nihaiEt(c){if(c.nihai)return `<div class="nh ok">✓ NİHAİ KUPON · ${c.nihai}</div>`;if(c.status!=='Bekliyor')return '';return `<div class="nh">Nihai kupon ${nihaiSaat(c)}'de kesinleşecek</div>`}
+function nihaiBant(){const L=(G.kuponlar||[]).filter(c=>c.nihai&&c.status==='Bekliyor'&&!Object.keys(c.leg_results||{}).length);if(!L.length)return '';
+  let gor={};try{gor=JSON.parse(localStorage.getItem('nihaiGor')||'{}')}catch(e){}
+  const yeni=L.filter(c=>!gor[c.id]);if(!yeni.length)return '';
+  return `<div class="nbant" onclick="nihaiTamam()">🔔 Nihai kupon hazır: ${yeni.map(c=>cn(c.city)+' '+c.bet+' ('+c.first_time+')').join(', ')}<small>Gördüm, kapat</small></div>`}
+function nihaiTamam(){let gor={};try{gor=JSON.parse(localStorage.getItem('nihaiGor')||'{}')}catch(e){};for(const c of G.kuponlar||[])if(c.nihai)gor[c.id]=1;try{localStorage.setItem('nihaiGor',JSON.stringify(gor))}catch(e){};draw()}
 function tahHtml(c){if(c.status==='Tuttu'||c.odeme_text)return '';const t=tahmin(c);if(!t||t.bit>=t.n)return '';
   if(t.olu||c.status==='Yattı')return `<div class="tah"><span class="pill no">Yattı</span><span>Kupon devam etseydi tutarsa ≈ <b>${kTL(t.med)} TL</b> <small>(favoriler gelirse ${kTL(t.lo)}, en çok ${kTL(t.hi)})</small></span><span><small>${t.bit} ayak bitti, gerçek kazananlarla hesaplandı</small></span></div>`;
   const et={g:['Güçlü','ok'],o:['Orta','mid'],z:['Zayıf','no']}[t.et];const dus=t.med<10000;
@@ -323,7 +331,7 @@ function kuponlar(){const m=$('#m');
     const odeme=c.odeme_text?`6'lı ${c.odeme_text.replace(/ TL$/,'')} TL ödedi`:'';
     const foot=(c.payout_tl||odeme)?`<div class="foot"><span>${odeme}</span>${c.payout_tl?`<span>Kazanç <b>${TL(c.payout_tl)}</b></span>`:''}</div>`:'';
     return `<div class="card"><div class="ch"><div class="tt"><b>${cn(c.city)} ${c.bet}</b>${c.is_main?'<span class="tag">ANA</span>':''}
-      <div class="sub">${c.first_time} · ${c.komb} kombinasyon · ${TL(c.cost_tl)}</div></div>${durum(c)}</div>
+      <div class="sub">${c.first_time} · ${c.komb} kombinasyon · ${TL(c.cost_tl)}</div>${nihaiEt(c)}</div>${durum(c)}</div>
       ${tahHtml(c)}${dislHtml(c)}${kacHtml(c)}${legs}${foot}${cmp(c)}</div>`}).join('')}
 function cmp(c){const x=c.sheet;if(!x)return'';
   const rows=Object.keys(x.legs).sort((a,b)=>a-b).map((k,i)=>{const a=c.legs[k]||[],b=x.legs[k]||[];const same=a.slice().sort().join()===b.slice().sort().join();
