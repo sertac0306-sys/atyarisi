@@ -892,7 +892,7 @@ def nihai_bildir(day: dt.date | None = None) -> int:
             legs = " / ".join("-".join(v) for k, v in sorted(cp.legs.items(), key=lambda x: int(x[0])))
             body = (f"{BY_SLUG[cp.city].name} {cp.bet} – nihai kupon ({now():%H:%M}), ilk ayak {cp.first_time}\n\n"
                     f"{legs}\n\n{cp.komb} kombinasyon · {cp.cost_tl:.0f} TL\n\n" + "\n".join(f"- {x}" for x in (cp.notes or [])[:4])
-                    + "\n\nhttps://sertac0306-sys.github.io/atyarisi/")
+                    + "\n\nhttps://sertac0306-sys.github.io/atyarisi/\n\n@sertac0306-sys")
             ok = False
             tok, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
             if tok and repo:
