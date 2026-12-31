@@ -51,9 +51,9 @@ def tek_kacak(s, race) -> set[str]:
     on = []
     try:
         from . import bankocu
-        bk = (bankocu.son(race.date, race.city, race.no) or {}).get("atlar")
+        bk = {_n(v.get("ad")): v for v in ((bankocu.son(race.date, race.city, race.no) or {}).get("atlar") or {}).values()}
     except Exception:
-        bk = None
+        bk = {}
     for r in race.runners:
         if r.scratched:
             continue
@@ -62,6 +62,6 @@ def tek_kacak(s, race) -> set[str]:
             if sum(x == "Önde" for x in g) / len(g) >= 0.5:
                 on.append(r.no)
         else:  # video verimiz yoksa bankocu.net stil etiketi (31.12)
-            if "kaçak" in ((bk or {}).get(r.no, {}).get("stil") or "").lower():
+            if "kaçak" in ((bk.get(_n(r.name)) or {}).get("stil") or "").lower():
                 on.append(r.no)
     return set(on) if len(on) == 1 else set()

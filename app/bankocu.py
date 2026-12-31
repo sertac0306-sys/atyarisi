@@ -42,7 +42,7 @@ def parse(t: str) -> dict:
         no = re.findall(r'class="no no-duz[^"]*">(\d+)<', seg)
         if not no:
             continue
-        d = out["atlar"].setdefault(no[-1], {"ad": ad, "id": aid})
+        d = out["atlar"].setdefault(no[0], {"ad": ad, "id": aid})
         s = re.search(r'class="stil-rozet[^"]*" title="([^"]*)"><span class="at-sinyal-metin">([^<]*)<', seg)
         if s:
             ti = html.unescape(s[1])
