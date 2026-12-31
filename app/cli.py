@@ -10,11 +10,26 @@ from . import export, jobs
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 p = argparse.ArgumentParser()
-p.add_argument("is_", choices=["sabah", "tazele", "aksam", "isabet", "isabet-bildir", "export", "teshis", "zenginlestir", "karsilastir", "canli", "yeniden", "oto", "izle", "altig", "dislama"])
+p.add_argument("is_", choices=["sabah", "tazele", "aksam", "isabet", "isabet-bildir", "export", "teshis", "zenginlestir", "karsilastir", "canli", "yeniden", "oto", "izle", "altig", "dislama", "ham"])
 p.add_argument("gun", nargs="?")
 p.add_argument("--sehir")
 a = p.parse_args()
 day = dt.date.fromisoformat(a.gun) if a.gun else None
+if a.is_ == "ham":  # bankocu.net sayfalarının ham hâli (ayrıştırıcı geliştirmek için, geçici)
+    import pathlib, requests
+    d = (day or jobs.now().date()).isoformat()
+    out = pathlib.Path("docs/data/_ham"); out.mkdir(parents=True, exist_ok=True)
+    for ad, u in [("program", f"https://bankocu.net/program/izmir/{d}/1"), ("idman", "https://bankocu.net/idman.php"),
+                  ("gizli", "https://bankocu.net/gizli.php"), ("surpriz", "https://bankocu.net/surpriz.php"),
+                  ("agf", "https://bankocu.net/agf.php"), ("sabit", "https://bankocu.net/sabit.php"),
+                  ("deger", "https://bankocu.net/deger.php"), ("sanssiz", "https://bankocu.net/sanssiz.php"),
+                  ("hipodrom", "https://bankocu.net/hipodrom/izmir"), ("program_liste", "https://bankocu.net/program.php?h=IZMIR")]:
+        try:
+            r = requests.get(u, timeout=30, headers={"User-Agent": "Mozilla/5.0 (atyarisi; kisisel kullanim)"})
+            (out / f"{ad}.html").write_text(r.text, encoding="utf-8"); print(ad, r.status_code, len(r.text))
+        except Exception as e:
+            print(ad, "HATA", e)
+    raise SystemExit(0)
 if a.is_ == "dislama":
     print("gölge kupon:", jobs.dislama_golge(day))
     from . import export
