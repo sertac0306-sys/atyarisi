@@ -24,6 +24,7 @@ concurrency:            # iki iş aynı anda çalışmaz (aynı altılıya iki k
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   calis:
@@ -57,6 +58,9 @@ jobs:
       - name: Motor geçmişini kur
         run: cd engine && python build.py
       - name: Çalıştır
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
         run: |
           python -m app.cli ${{ steps.is.outputs.is }} ${{ github.event.inputs.gun }} ${{ github.event.inputs.sehir && format('--sehir {0}', github.event.inputs.sehir) || '' }}
           if [ "${{ steps.is.outputs.is }}" = "tazele" ]; then python -m app.cli canli || true; fi

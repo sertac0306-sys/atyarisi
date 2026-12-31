@@ -824,6 +824,108 @@ def kacak_golge(day: dt.date | None = None) -> int:
     return n
 
 
+def sabit_ek(day: dt.date | None = None) -> list[int]:
+    """Sertaç 31.12 ('izmire ekleyelim kesin'): nihai kupon anında (ilk ayağa 45–20 dk) kupon dışındaki atlardan
+    önde koşan (bankocu kaçak puanı ≥65) ve sabit ganyanı açılıştan %40+ düşenler kupona eklenir.
+    Test (151 altılı): 6/6 3→5, ortalama kupon 180→290 TL; kârın çoğu 19.11 İzmir 208 bin kuponundan."""
+    import math
+    from . import bankocu
+    from .stil import _n
+    day = day or now().date()
+    G = settings.rules()["genel"]
+    dk = int(G.get("son_kontrol_dk", 45))
+    made = []
+    with SessionLocal() as s:
+        for cp in s.scalars(select(Coupon).where(Coupon.date == day, Coupon.active.is_(True), Coupon.status == "Bekliyor",
+                                                 Coupon.city.in_(G.get("sabit_ek", ["izmir"])))).all():
+            if (cp.detail or {}).get("sabit_ek"):
+                continue
+            kalan = race_dt(day, cp.first_time) - now()
+            if not (dt.timedelta(minutes=G["dokunma_dk"]) < kalan <= dt.timedelta(minutes=dk)):
+                continue
+            try:
+                bankocu.topla(day, [(cp.city, int(k)) for k in cp.legs], bekle=1.0)
+            except Exception as e:
+                log.warning("sabit_ek bankocu: %s", e)
+            legs, ek = {k: list(v) for k, v in cp.legs.items()}, []
+            for k in cp.legs:
+                race = get_race(s, day, cp.city, int(k))
+                b = (bankocu.son(day, cp.city, int(k)) or {}).get("atlar") or {}
+                if not race or not b:
+                    continue
+                nm = {_n(r.name): r.no for r in race.runners if not r.scratched}
+                for a in b.values():
+                    no = nm.get(_n(a.get("ad")))
+                    ac, sb = a.get("sabit_acilis"), a.get("sabit")
+                    if no and no not in legs[k] and (a.get("kacak") or 0) >= 65 and ac and sb and (ac - sb) / ac >= 0.4:
+                        legs[k].append(no); ek.append(f"{k}. koşu {no} {a.get('ad')} (kaçak {a.get('kacak')}, sabit {ac:g} → {sb:g})")
+            if not ek:
+                cp.detail = dict(cp.detail or {}, sabit_ek=now().strftime("%H:%M"))
+                s.commit(); continue
+            komb = math.prod(len(v) for v in legs.values())
+            cp.active = False
+            new = Coupon(date=day, city=cp.city, bet=cp.bet, first_race=cp.first_race, first_time=cp.first_time,
+                         legs=legs, tek_race=cp.tek_race if len(legs.get(str(cp.tek_race), [])) == 1 else None, komb=komb,
+                         cost_tl=komb * G["birim_tl"], cov=cp.cov, motor=cp.motor, shadow=cp.shadow, is_main=cp.is_main,
+                         version=cp.version + 1,
+                         notes=[f"Nihai kupon {now():%H:%M}: önde koşan ve sabit ganyanı %40+ düşen at eklendi → " + "; ".join(ek)] + list(cp.notes or []),
+                         detail=dict(cp.detail or {}, onceki=cp.legs, sabit_ek=now().strftime("%H:%M"), sabit_eklenen=ek))
+            s.add(new); s.commit(); made.append(new.id)
+    return made
+
+
+def nihai_bildir(day: dt.date | None = None) -> int:
+    """Nihai kupon hazır olunca bildirim (Sertaç 31.12: mail): repodaki günlük 'Nihai kuponlar' konusuna yorum yazılır;
+    GitHub bunu repo sahibine e-posta ile iletir. Ayrıca SMTP bilgisi tanımlıysa doğrudan e-posta atılır."""
+    import os
+    import requests
+    day = day or now().date()
+    G = settings.rules()["genel"]
+    n = 0
+    with SessionLocal() as s:
+        for cp in s.scalars(select(Coupon).where(Coupon.date == day, Coupon.active.is_(True))).all():
+            d = cp.detail or {}
+            if d.get("bildirildi") or not d.get("son_kontrol"):
+                continue
+            if cp.city in G.get("sabit_ek", []) and not d.get("sabit_ek"):
+                continue
+            legs = " / ".join("-".join(v) for k, v in sorted(cp.legs.items(), key=lambda x: int(x[0])))
+            body = (f"{BY_SLUG[cp.city].name} {cp.bet} – nihai kupon ({now():%H:%M}), ilk ayak {cp.first_time}\n\n"
+                    f"{legs}\n\n{cp.komb} kombinasyon · {cp.cost_tl:.0f} TL\n\n" + "\n".join(f"- {x}" for x in (cp.notes or [])[:4])
+                    + "\n\nhttps://sertac0306-sys.github.io/atyarisi/")
+            ok = False
+            tok, repo = os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY")
+            if tok and repo:
+                try:
+                    H = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"}
+                    title = f"Nihai kuponlar {day:%d.%m.%Y}"
+                    q = requests.get(f"https://api.github.com/repos/{repo}/issues", headers=H, params={"state": "open", "per_page": 30}, timeout=20).json()
+                    num = next((i["number"] for i in q if i.get("title") == title), None)
+                    if num is None:
+                        num = requests.post(f"https://api.github.com/repos/{repo}/issues", headers=H,
+                                            json={"title": title, "body": "Uygulamanın nihai kuponları (ilk ayağa 45 dk kala)."}, timeout=20).json()["number"]
+                    r = requests.post(f"https://api.github.com/repos/{repo}/issues/{num}/comments", headers=H, json={"body": body}, timeout=20)
+                    ok = r.status_code < 300
+                except Exception as e:
+                    log.warning("nihai bildirim (github): %s", e)
+            if os.environ.get("SMTP_PASS"):
+                try:
+                    import smtplib
+                    from email.mime.text import MIMEText
+                    m = MIMEText(body, "plain", "utf-8")
+                    m["Subject"] = f"Nihai kupon: {BY_SLUG[cp.city].name} {cp.bet} ({cp.first_time})"
+                    m["From"] = m["To"] = os.environ.get("MAIL_TO", "sertac0306@gmail.com")
+                    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as sm:
+                        sm.login(m["From"], os.environ["SMTP_PASS"]); sm.send_message(m)
+                    ok = True
+                except Exception as e:
+                    log.warning("nihai bildirim (smtp): %s", e)
+            if ok:
+                cp.detail = dict(d, bildirildi=now().strftime("%H:%M")); n += 1
+        s.commit()
+    return n
+
+
 def _ran(job: str, day: dt.date, since: dt.datetime | None = None) -> bool:
     with SessionLocal() as s:
         q = select(JobLog).where(JobLog.job == job, JobLog.date == day, JobLog.ok.is_(True))
@@ -918,6 +1020,16 @@ def oto(tjk: Tjk | None = None) -> str:
                 done.append(f"nihai kupon {len(m)}")
         except Exception as e:
             log.exception("oto son kontrol: %s", e)
+        try:
+            m = sabit_ek(day)
+            if m:
+                done.append(f"sabit ek {len(m)}")
+        except Exception as e:
+            log.exception("oto sabit ek: %s", e)
+        try:
+            nihai_bildir(day)
+        except Exception as e:
+            log.exception("oto nihai bildirim: %s", e)
         try:  # bankocu.net program sayfaları: saatte bir, bitmemiş koşular (31.12)
             from . import bankocu
             import json as _j
