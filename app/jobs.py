@@ -183,7 +183,7 @@ def kolon_dar(day: dt.date, city: str, races: list[Race], k: dict) -> dict:
             if h.no in v or sira[h.no] > 4:
                 continue
             if kolon.at(h.name, day, city):
-                v.append(h.no); eklenen.append(f"{leg}. koşu {h.no} ({h.name.title()}, puanda {sira[h.no]}.)")
+                v.append(h.no); eklenen.append(f"{leg}. koşu {h.no} ({h.name}, puanda {sira[h.no]}.)")
     if eklenen:
         k["komb"] = math.prod(len(x) for x in k["legs"].values())
         k["tekler"] = [int(l) for l, x in k["legs"].items() if len(x) == 1]
@@ -935,6 +935,52 @@ def nihai_bildir(day: dt.date | None = None) -> int:
     return n
 
 
+def sonuc_bildir(day: dt.date | None = None) -> int:
+    """Sertaç 31.12: biten her koşunun kazananı ganyanıyla ve kuponlarımızın durumu ntfy'ye gönderilir (bir kez)."""
+    import json as _j
+    import requests
+    day = day or now().date()
+    topic = settings.rules()["genel"].get("ntfy_konu")
+    if not topic:
+        return 0
+    f = settings.DATA_DIR / "bildirim" / f"{day.isoformat()}.json"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    sent = set(_j.loads(f.read_text(encoding="utf-8"))) if f.exists() else set()
+    n = 0
+    with SessionLocal() as s:
+        cps = s.scalars(select(Coupon).where(Coupon.date == day, Coupon.active.is_(True))).all()
+        for r in s.scalars(select(Race).where(Race.date == day).order_by(Race.time)).all():
+            key = f"{r.city}|{r.no}"
+            w = [h for h in r.runners if h.pos == 1]
+            if key in sent or not w or not w[0].ganyan:
+                continue
+            h = w[0]
+            sat = []
+            for cp in cps:
+                if cp.city != r.city or str(r.no) not in cp.legs:
+                    continue
+                lr = (cp.leg_results or {}).get(str(r.no)) or {}
+                won = lr.get("won") if lr else (h.no in cp.legs[str(r.no)])
+                bit = [k for k, v in (cp.leg_results or {}).items() if v]
+                tut = sum(1 for k, v in (cp.leg_results or {}).items() if v and v.get("won"))
+                durum = "yattı" if any(v and v.get("won") is False for v in (cp.leg_results or {}).values()) else "devam"
+                sat.append(f"{cp.bet}: {'✓' if won else '✗'} ({tut}/{len(bit)} ayak, {durum})")
+            ikinci = sorted([x for x in r.runners if x.pos in (2, 3)], key=lambda x: x.pos)
+            body = (f"{h.no} {h.name} kazandı · ganyan {h.ganyan:.2f}".replace(".", ",")
+                    + ("\n" + ", ".join(f"{x.pos}. {x.no} {x.name}" for x in ikinci) if ikinci else "")
+                    + ("\n" + "\n".join(sat) if sat else ""))
+            try:
+                rr = requests.post(f"https://ntfy.sh/{topic}", data=body.encode("utf-8"),
+                                   headers={"Title": f"{BY_SLUG[r.city].name} {r.no}. koşu ({r.time})".encode("utf-8"),
+                                            "Tags": "checkered_flag", "Click": "https://sertac0306-sys.github.io/atyarisi/"}, timeout=20)
+                if rr.status_code < 300:
+                    sent.add(key); n += 1
+            except Exception as e:
+                log.warning("sonuç bildirimi: %s", e)
+    f.write_text(_j.dumps(sorted(sent)), encoding="utf-8")
+    return n
+
+
 def _ran(job: str, day: dt.date, since: dt.datetime | None = None) -> bool:
     with SessionLocal() as s:
         q = select(JobLog).where(JobLog.job == job, JobLog.date == day, JobLog.ok.is_(True))
@@ -1071,6 +1117,12 @@ def oto(tjk: Tjk | None = None) -> str:
             log.exception("oto harman: %s", e)
     if hm >= 11 * 60:
         canli(day, tjk); done.append("canlı")
+        try:
+            k = sonuc_bildir(day)
+            if k:
+                done.append(f"sonuç bildirimi {k}")
+        except Exception as e:
+            log.warning("sonuç bildirimi: %s", e)
         try:
             dislama_golge(day)
         except Exception as e:
