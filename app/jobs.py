@@ -736,6 +736,65 @@ def yeniden(day: dt.date | None, sehir: str, tjk: Tjk | None = None, bets: list[
     return made
 
 
+def son_kontrol(day: dt.date | None = None) -> list[int]:
+    """Nihai kupon (Sertaç 31.12): ilk ayağa `son_kontrol_dk` (45) dk kala bir kez çalışır.
+    Kupondaki at puanda 2–5. sıradaysa, son AGF'si %5'in altındaysa ve AGF'si sabahki ilk kayda göre düştüyse kupondan çıkarılır
+    (24–30.12 testinde böyle 61 atın hiçbiri kazanmadı). Ayak boş kalacaksa dokunulmaz; at eklenmez."""
+    day = day or now().date()
+    G = settings.rules()["genel"]
+    dk = int(G.get("son_kontrol_dk", 45))
+    made = []
+    with SessionLocal() as s:
+        for cp in s.scalars(select(Coupon).where(Coupon.date == day, Coupon.active.is_(True), Coupon.status == "Bekliyor")).all():
+            if (cp.detail or {}).get("son_kontrol"):
+                continue
+            kalan = race_dt(day, cp.first_time) - now()
+            if not (dt.timedelta(minutes=G["dokunma_dk"]) < kalan <= dt.timedelta(minutes=dk)):
+                continue
+            ikinci = cp.bet.startswith("2")
+            legs = {k: list(v) for k, v in cp.legs.items()}
+            cik = []
+            for k, v in cp.legs.items():
+                race = get_race(s, day, cp.city, int(k))
+                if not race:
+                    continue
+                H = sorted([r for r in race.runners if not r.scratched], key=lambda r: -(r.p or 0))
+                rk = {r.no: i for i, r in enumerate(H, 1)}
+                sn = s.scalars(select(AgfSnapshot).where(AgfSnapshot.date == day, AgfSnapshot.city == cp.city,
+                                                         AgfSnapshot.race_no == int(k)).order_by(AgfSnapshot.taken_at)).all()
+                ilk, son = {}, {}
+                for a in sn:
+                    val = (a.agf2 if ikinci and a.agf2 is not None else a.agf)
+                    if val is None:
+                        continue
+                    ilk.setdefault(a.no, val); son[a.no] = val
+                for no in v:
+                    if 2 <= rk.get(no, 0) <= 5 and no in son and no in ilk and son[no] < 5 and son[no] < ilk[no] \
+                            and len(legs[k]) > 1:
+                        legs[k].remove(no)
+                        cik.append(f"{k}. koşu {no} (puanda {rk[no]}., AGF %{ilk[no]:.1f} → %{son[no]:.1f})")
+            if not cik:
+                cp.detail = dict(cp.detail or {}, son_kontrol=now().strftime("%H:%M"))
+                cp.notes = list(cp.notes or []) + [f"Nihai kupon {now():%H:%M}: son kontrolde değişiklik yok"]
+                s.commit(); continue
+            import math
+            komb = math.prod(len(x) for x in legs.values())
+            tekler = [k for k, x in legs.items() if len(x) == 1]
+            cp.active = False
+            new = Coupon(date=day, city=cp.city, bet=cp.bet, first_race=cp.first_race, first_time=cp.first_time,
+                         legs=legs, tek_race=int(tekler[0]) if tekler else cp.tek_race, komb=komb,
+                         cost_tl=komb * G["birim_tl"], cov=cp.cov, motor=cp.motor, shadow=cp.shadow, is_main=cp.is_main,
+                         version=cp.version + 1,
+                         notes=[f"Nihai kupon {now():%H:%M}: AGF'si düşen zayıf atlar çıkarıldı → " + "; ".join(cik)] + list(cp.notes or []),
+                         detail=dict(cp.detail or {}, onceki=cp.legs, son_kontrol=now().strftime("%H:%M"), son_kontrol_cikan=cik))
+            s.add(new); s.commit(); made.append(new.id)
+            try:
+                annotate(s, day, cp.city)
+            except Exception as e:
+                log.warning("son kontrol annotate: %s", e)
+    return made
+
+
 def _ran(job: str, day: dt.date, since: dt.datetime | None = None) -> bool:
     with SessionLocal() as s:
         q = select(JobLog).where(JobLog.job == job, JobLog.date == day, JobLog.ok.is_(True))
@@ -823,6 +882,13 @@ def oto(tjk: Tjk | None = None) -> str:
             sabah(day, tjk); done.append("sabah" + (" (kupon vakti)" if kupon_vakti else ""))
         except Exception as e:  # sabah hatası günün geri kalanını durdurmasın
             log.exception("oto sabah: %s", e); done.append(f"sabah HATA {e}")
+    if hm >= 9 * 60 + 40 and settings.rules()["genel"].get("son_kontrol", True):
+        try:
+            m = son_kontrol(day)
+            if m:
+                done.append(f"nihai kupon {len(m)}")
+        except Exception as e:
+            log.exception("oto son kontrol: %s", e)
     if hm >= 9 * 60 + 40:  # AGF ve müşterek payların gün içi seyri sabahtan itibaren kaydedilir
         if not _ran("tazele", day, since=dt.datetime.utcnow() - dt.timedelta(minutes=9)):  # koşmaz, AGF, muhtemeller
             try:

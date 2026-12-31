@@ -19,6 +19,8 @@ genel:
   harman_b: 0.9
   harman_dk: 40
   harman_ekle: []
+  son_kontrol: true        # Sertaç 31.12: nihai kupon – puanda 2–5., AGF <%5 ve düşen at çıkarılır
+  son_kontrol_dk: 45        # ilk ayağa kaç dk kala nihai kupon
   dokunma_dk: 20            # ilk ayağa bu kadar dakikadan az kalan altılı değiştirilmez
   kosmaz_kontrol_dk: 30     # gün içi koşmaz/AGF tazeleme aralığı
   tjk_istek_arasi_sn: 15    # tjk.org sayfa istekleri arası bekleme (CSV/CDN için 2 sn)
