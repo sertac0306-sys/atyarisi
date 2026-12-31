@@ -64,6 +64,7 @@ jobs:
         run: |
           python -m app.cli ${{ steps.is.outputs.is }} ${{ github.event.inputs.gun }} ${{ github.event.inputs.sehir && format('--sehir {0}', github.event.inputs.sehir) || '' }}
           if [ "${{ steps.is.outputs.is }}" = "tazele" ]; then python -m app.cli canli || true; fi
+          if [ "${{ steps.is.outputs.is }}" = "oto" ]; then H=$(TZ=Europe/Istanbul date +%-H); if [ "$H" -ge 11 ] && [ "$H" -le 23 ]; then for i in 1 2 3; do sleep 120; python -m app.cli hizli || true; done; fi; fi
           if [ "${{ steps.is.outputs.is }}" = "aksam" ]; then SHEET_CSV_URL="${{ secrets.SHEET_CSV_URL }}" python -m app.cli karsilastir ${{ github.event.inputs.gun }} || true; fi
       - name: Kaydet
         if: always()

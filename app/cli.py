@@ -10,11 +10,19 @@ from . import export, jobs
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 p = argparse.ArgumentParser()
-p.add_argument("is_", choices=["sabah", "tazele", "aksam", "isabet", "isabet-bildir", "export", "teshis", "zenginlestir", "karsilastir", "canli", "yeniden", "oto", "izle", "altig", "dislama", "ham", "doldur", "bildirim-test"])
+p.add_argument("is_", choices=["sabah", "tazele", "aksam", "isabet", "isabet-bildir", "export", "teshis", "zenginlestir", "karsilastir", "canli", "yeniden", "oto", "izle", "altig", "dislama", "ham", "doldur", "bildirim-test", "hizli"])
 p.add_argument("gun", nargs="?")
 p.add_argument("--sehir")
 a = p.parse_args()
 day = dt.date.fromisoformat(a.gun) if a.gun else None
+if a.is_ == "hizli":  # yarış saatlerinde oto arası hafif tur: sonuçlar, nihai kupon, bildirimler (Sertaç 31.12)
+    d = day or jobs.now().date()
+    for f in (jobs.canli, jobs.son_kontrol, jobs.sabit_ek, jobs.nihai_bildir, jobs.sonuc_bildir):
+        try:
+            f(d)
+        except Exception as e:
+            print(f.__name__, "hata", e)
+    raise SystemExit(0)
 if a.is_ == "bildirim-test":
     import requests
     from . import settings as _st
