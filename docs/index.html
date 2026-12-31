@@ -98,7 +98,7 @@ details.cmp summary::-webkit-details-marker{display:none}
 .spz{display:inline-block;white-space:nowrap;margin-left:6px;padding:1px 6px;border-radius:6px;background:#4f46e5;color:#fff;font-size:10.5px;font-weight:800;vertical-align:2px}.spz2{display:inline-block;white-space:nowrap;margin-left:6px;padding:1px 6px;border-radius:6px;background:#e0e7ff;color:#3730a3;font-size:10.5px;font-weight:700;vertical-align:2px}.isr{margin-top:6px;font-size:12px;line-height:1.5}.ip{color:#15803d;white-space:nowrap}.im{color:#b91c1c;white-space:nowrap}
 .hr.spr{background:#eef2ff;box-shadow:inset 6px 0 0 #4f46e5}.hr.spr2{background:#f8f9ff;box-shadow:inset 3px 0 0 #a5b4fc}.hr.spr.in{background:linear-gradient(90deg,var(--orbg),#eef2ff 55%)}
 .dgz{display:inline-block;white-space:nowrap;margin-left:6px;padding:1px 6px;border-radius:6px;background:#059669;color:#fff;font-size:10.5px;font-weight:800;vertical-align:2px}.hr.dgr{background:#ecfdf5;box-shadow:inset 6px 0 0 #059669}.hr.dgr.in{background:linear-gradient(90deg,var(--orbg),#ecfdf5 55%)}
-</style><script>const APPV="202612311045";
+</style><script>const APPV="202612311105";
 (async()=>{try{const t=await (await fetch('index.html?k='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APPV="(\d+)"/);
 if(m&&m[1]!==APPV&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1])}}catch(e){}})();</script></head><body>
 <header>
@@ -106,7 +106,7 @@ if(m&&m[1]!==APPV&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('r
     <div class="date"><button id="dp" aria-label="Önceki gün">‹</button><label><span id="dl"></span><input type="date" id="d"></label><button id="dn" aria-label="Sonraki gün">›</button></div></div>
   <div class="seg"><button id="t1" class="on">Kuponlar</button><button id="t2">Program</button><button id="t4">Kolon</button><button id="t3">Geçmiş</button></div>
 </header>
-<main id="m"><p class="empty">Yükleniyor…</p></main>
+<main id="m"><p class="empty">Yükleniyor…</p></main><div id="yen" onclick="yenT=0;yenile()" style="cursor:pointer;text-align:center;color:#94a3b8;font-size:12px;padding:18px 0 28px">Güncellemek için sayfanın sonuna kaydır</div>
 <script>
 const $=s=>document.querySelector(s);
 const NM={istanbul:'İstanbul',izmir:'İzmir',sanliurfa:'Şanlıurfa',elazig:'Elazığ',diyarbakir:'Diyarbakır',adana:'Adana',ankara:'Ankara',bursa:'Bursa',kocaeli:'Kocaeli',antalya:'Antalya'};
@@ -137,6 +137,16 @@ async function init(){const ix=await fetch('data/index.json',{cache:'no-store'})
   d.value=(ix.dates||[]).includes(isoTR())?isoTR():(ix.dates[0]||isoTR());guncel=ix.guncel?ix.guncel.slice(11,16):'';setDL();upd(guncel?'güncel '+guncel:'');load()}
 function upd(t,live){$('#g').innerHTML=t?`${live?'<i></i>':''}${t}`:''}
 async function load(){G=await fetch('data/'+d.value+'.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>({kuponlar:[],kosular:{}}));city=null;draw();canliSonuc()}
+// Sertaç 31.12: sayfanın sonuna kaydırınca veriler yenilenir (açık sekme, seçili şehir ve kaydırma yeri korunur)
+let yenT=0,yenOn=false;
+async function yenile(){if(yenOn||Date.now()-yenT<20000)return;yenOn=true;yenT=Date.now();const bar=$('#yen');if(bar)bar.textContent='Güncelleniyor…';
+  try{const t=await (await fetch('index.html?k='+Date.now(),{cache:'no-store'})).text();const m=t.match(/APPV="(\d+)"/);
+    if(m&&m[1]!==APPV){location.replace(location.pathname+'?v='+m[1]);return}}catch(e){}
+  try{const ix=await fetch('data/index.json',{cache:'no-store'}).then(r=>r.json());if(ix.guncel){guncel=ix.guncel.slice(11,16);upd('güncel '+guncel)}}catch(e){}
+  const c0=city,y0=scrollY;const g=await fetch('data/'+d.value+'.json',{cache:'no-store'}).then(r=>r.json()).catch(()=>null);
+  if(g){G=g;KO=null;SO=null;city=c0;draw();canliSonuc();scrollTo(0,y0)}
+  yenOn=false;const b2=$('#yen');if(b2)b2.textContent='Güncellendi '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+' · yeniden güncellemek için sona kaydır'}
+addEventListener('scroll',()=>{if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)yenile()},{passive:true});
 const kb=b=>(b||'kupon').toLocaleUpperCase('tr');
 function inCoupon(c,no){const r=[];for(const k of G.kuponlar){const v=k.legs[no];if(v&&k.city===c)r.push({legs:v,tek:(k.tekler||[k.tek_race]).includes(+no),bet:k.bet})}return r}
 const R_=(c,k)=>(G.kosular||{})[c+'|'+k];
