@@ -295,9 +295,10 @@ def sabah(day: dt.date | None = None, tjk: Tjk | None = None, only: list[str] | 
                             continue
                         if cr.get("puan_kaynak") == "sheet":
                             from . import izmir_sheet as IS
-                            if not IS.hazir(day, legs) and kalan > dt.timedelta(minutes=max(R["genel"]["dokunma_dk"] + 15, int(cr.get("sheet_bekle_dk", 90)))):
-                                log.info("%s %s: sheet puanı henüz yok, bekleniyor", c.slug, bet)
-                                continue
+                            # Sertaç 31.12: İzmir kuponu beklemez; sheet puanı yoksa uygulama puanıyla hemen kurulur,
+                            # sheet puanı sonradan gelirse oto bir kez 208 bin modeliyle yeniden kurar
+                            if not IS.hazir(day, legs):
+                                log.info("%s %s: sheet puanı yok, uygulama puanıyla kuruluyor", c.slug, bet)
                         from . import dislama as DS
                         dis = DS.dislananlar(races, legs) if R["genel"].get("dislama", True) else {}
                         k = eng.build_coupon(day, c.slug, cr.get("motor", "build"), out, work / f"{c.slug}_prog.txt",
@@ -318,6 +319,11 @@ def sabah(day: dt.date | None = None, tjk: Tjk | None = None, only: list[str] | 
                             cp.notes = [f"Ön kupon ({now():%H:%M}); ilk ayağa ~{R['genel'].get('kupon_dk', 30)} dk kala son haline güncellenecek"] + list(cp.notes or [])
                         else:
                             cp.detail = dict(cp.detail, son_hal=True)
+                        if cr.get("puan_kaynak") == "sheet":
+                            from . import izmir_sheet as IS
+                            if not IS.hazir(day, legs):
+                                cp.detail = dict(cp.detail, sheet_bekle=True)
+                                cp.notes = list(cp.notes or []) + ["Sheet puanı gelirse kupon bir kez 208 bin modeliyle yeniden kurulacak (ilk ayağa 20 dk kalana kadar)"]
                         s.add(cp); s.commit(); made.append(cp.id)
                         msgs.append(notify.coupon_text(cp))
                     annotate(s, day, c.slug)
@@ -795,6 +801,22 @@ def oto(tjk: Tjk | None = None) -> str:
                 yeniden(day, city, tjk, bets=bets, son_hal=True); done.append(f"son hal {city} {','.join(bets)}")
             except Exception as e:
                 log.exception("oto son hal %s: %s", city, e)
+    # İzmir: uygulama puanıyla kurulan kupon, sheet puanı gelince bir kez yeniden kurulur (Sertaç 31.12)
+    if hm >= 9 * 60 + 30:
+        try:
+            from . import izmir_sheet as IS
+            G_ = settings.rules()["genel"]
+            with SessionLocal() as s0:
+                bek = []
+                for cp in s0.scalars(select(Coupon).where(Coupon.date == day, Coupon.city == "izmir",
+                                                          Coupon.active.is_(True), Coupon.status == "Bekliyor")).all():
+                    if (cp.detail or {}).get("sheet_bekle") and race_dt(day, cp.first_time) - now() > dt.timedelta(minutes=G_["dokunma_dk"]) \
+                            and IS.hazir(day, list(range(cp.first_race, cp.first_race + 6))):
+                        bek.append(cp.bet)
+            if bek:
+                yeniden(day, "izmir", tjk, bets=bek); done.append(f"izmir sheet {','.join(bek)}")
+        except Exception as e:
+            log.exception("oto izmir sheet: %s", e)
     sabah_saati = 9 * 60 + 30 <= hm <= 13 * 60 and not _ran("sabah", day, since=dt.datetime.utcnow() - dt.timedelta(minutes=55))
     if kupon_vakti or sabah_saati:
         try:
